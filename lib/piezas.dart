@@ -776,9 +776,18 @@ class BotonChico extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: C.tinta, width: 1.5),
       ),
-      child: Text(
-        texto,
-        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+      // Centrado si le dan ancho (Expanded); si no, del tamaño del texto.
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            texto,
+            maxLines: 1,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+          ),
+        ),
       ),
     ),
   );

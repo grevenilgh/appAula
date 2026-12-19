@@ -13,6 +13,7 @@ import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'examen_form.dart';
+import 'informes_page.dart';
 import 'piezas.dart';
 
 class FichaPage extends StatelessWidget {
@@ -57,7 +58,18 @@ class FichaPage extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                     children: [
-                      _Contacto(alumno: a, matricula: m, color: colorAlumno(aula, idAlumno)),
+                      _Contacto(
+                        alumno: a,
+                        matricula: m,
+                        color: colorAlumno(aula, idAlumno),
+                        onInforme: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (c) => Scaffold(
+                              body: InformesPage(aula: aula, hoy: hoy, idAlumno: idAlumno, onVolver: () => Navigator.pop(c)),
+                            ),
+                          ),
+                        ),
+                      ),
                       const TituloSeccion('Horario'),
                       _Horario(aula: aula, idAlumno: idAlumno, curso: curso),
                       const TituloSeccion('Asistencia por mes'),
@@ -106,10 +118,11 @@ String _euros(num n) =>
     '${(n == n.roundToDouble() ? n.toInt().toString() : n.toStringAsFixed(2)).replaceAll('.', ',')} €';
 
 class _Contacto extends StatelessWidget {
-  const _Contacto({required this.alumno, required this.matricula, required this.color});
+  const _Contacto({required this.alumno, required this.matricula, required this.color, required this.onInforme});
   final Alumno alumno;
   final Matricula? matricula;
   final Color color;
+  final VoidCallback onInforme;
 
   /// Teléfono para WhatsApp: con 34 delante si son 9 cifras.
   String get _tel {
@@ -170,10 +183,10 @@ class _Contacto extends StatelessWidget {
               ),
             ),
           ],
-          if (hayTel) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              if (hayTel) ...[
                 Expanded(
                   child: BotonChico(
                     texto: '💬 WhatsApp',
@@ -187,9 +200,11 @@ class _Contacto extends StatelessWidget {
                     onTap: () => _abrir(context, Uri(scheme: 'tel', path: alumno.telefono.trim())),
                   ),
                 ),
+                const SizedBox(width: 8),
               ],
-            ),
-          ],
+              Expanded(child: BotonChico(texto: '📄 Informe', onTap: onInforme)),
+            ],
+          ),
         ],
       ),
     );

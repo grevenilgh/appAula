@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'datos/aula.dart';
 import 'estilo.dart';
 import 'horario_page.dart';
+import 'informes_page.dart';
 import 'piezas.dart';
 
 class MasPage extends StatelessWidget {
@@ -25,7 +26,8 @@ class MasPage extends StatelessWidget {
     final opciones = [
       ('🗓️', 'Horario', 'La semana de un vistazo; para imprimir y colgar',
           () => _abrir(context, (v) => HorarioPage(aula: aula, hoy: hoy, onVolver: v))),
-      ('📨', 'Informes', 'Para los padres y de facturación, por WhatsApp', null),
+      ('📨', 'Informes', 'Para los padres y de facturación, por WhatsApp',
+          () => _abrir(context, (v) => InformesPage(aula: aula, hoy: hoy, onVolver: v))),
       ('🎉', 'Festivos del curso', 'Los días sin clase de todo el curso', null),
       ('❔', 'Ayuda', 'Qué hace cada pantalla', null),
       ('⚙️', 'Ajustes', 'Usuarios con acceso, copia de seguridad…', null),
