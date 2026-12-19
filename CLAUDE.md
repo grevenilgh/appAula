@@ -40,7 +40,7 @@ mientras esta se termina.
 
 ## Estilo elegido: «A+B, más toque»
 
-Maquetas en `appAcademia/maquetas-apk/` (`maqueta.html?t=e`; capturas en `capturas/`).
+Maquetas en `docs/maquetas/` (`maqueta.html?t=e`; capturas en `capturas/`; el original está en `appAcademia/maquetas-apk/`).
 Cabecera azul de la escuadra del logo (degradado, esquinas de abajo redondeadas, escuadra de
 marca de agua), amarillo de los carteles, **títulos y nombres a mano (Kalam)**, texto en
 Nunito, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
@@ -53,8 +53,14 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 1. ~~Elegir estilo~~: hecho.
 2. ~~Esqueleto~~: hecho (estilo, barra de seis secciones, **Hoy** funcionando con datos de ejemplo
    en memoria).
-3. Pasar el resto de pantallas una a una: Ficha del alumno, Pagos, Mes, Exámenes, Horario,
-   Informes, Festivos, Ayuda, Ajustes.
+3. Pasar el resto de pantallas una a una. Hechas: **Hoy**, **Alumnos** (lista + ficha con
+   contacto, horario, asistencia por mes, exámenes y últimas clases; alta y edición).
+   Faltan: Pagos (y con ella la **facturación** de la ficha y las **horas extra** del resumen
+   mensual: el cálculo es `calcularMesAlumno` de la app web), notas de evaluación de la ficha
+   (NOTAS_EVAL), Mes, Exámenes, Horario, Informes, Festivos, Ayuda, Ajustes, cambiar de curso,
+   alumnos compartidos y «Traer del curso anterior».
+   **Posible:** la misma app publicada como web (Firebase Hosting, gratis) para quien prefiera
+   el PC; lo preguntó el usuario. Decidirlo al llegar a Firebase.
 4. Firebase: guía para el usuario, login con Google, Firestore con caché sin conexión, lista
    de permitidos.
 5. Importar los datos de la hoja actual (exportación de la app web) y exportar a Sheets/Excel.
@@ -68,9 +74,13 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 |---|---|
 | `lib/main.dart` | Arranque. En el navegador: `?hoy=yyyy-MM-dd` fija el día y `?p=0..5` abre una sección (para capturas) |
 | `lib/estilo.dart` | Colores (`C`), letras (`F`), tema y el fondo de papel (`Papel`) |
-| `lib/piezas.dart` | `Pegatina`, `Cinta`, `TituloSeccion`, `Avatar`, `BotonMarca`, `Aviso`, `BordeDiscontinuo`, `Logo`, `Cabecera`, `hoja()`, `aviso()` |
+| `lib/piezas.dart` | `Pegatina`, `Cinta`, `TituloSeccion`, `Avatar`, `BotonMarca`, `Aviso`, `BordeDiscontinuo`, `Logo`, `Cabecera` (con `onVolver` y `accion`), `Campo`, `Opciones`, `BotonGrande`, `BotonChico`, `hoja()`, `aviso()`, `confirmar()`, `colorAlumno()`, `notaTexto()`, `fechaCorta()` |
 | `lib/inicio.dart` | Barra de abajo (Hoy, Mes, Alumnos, Exámenes, Pagos, Más) y secciones «en construcción» |
 | `lib/hoy_page.dart` | Pasar lista: resumen, Asiste/Falta, lo trabajado + horas, examen cercano, alumno no previsto |
+| `lib/alumnos_page.dart` | Mis alumnos del curso (activos primero), buscador sin acentos, ＋ Nuevo |
+| `lib/ficha_page.dart` | Ficha: contacto (WhatsApp con 34 delante si son 9 cifras, llamar), horario, asistencia por mes, exámenes con gráfica, últimas clases |
+| `lib/alumno_form.dart` | Formularios: datos del alumno + matrícula del curso (nivel, forma de pago, tarifas, activo) y horario semanal |
+| `lib/examen_form.dart` | Apuntar examen (sin nota = pendiente), poner nota, cambiar nota o borrar |
 | `lib/datos/modelo.dart` | Clases con **los mismos campos que las columnas de la hoja** (Alumno, Matricula, Horario, Sesion, Agenda, Examen…). Fechas como texto `yyyy-MM-dd` |
 | `lib/datos/aula.dart` | Todos los datos en memoria y las reglas (`filasHoy`, `marcar`, `guardarDiario`…). Cuando haya Firebase, cada método guardará además en la nube |
 | `lib/datos/ejemplo.dart` | Datos inventados |
@@ -82,5 +92,5 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 
 - `flutter analyze` y `flutter test` (todos en verde).
 - En el navegador: `flutter build web --release` y `node tool/servir.js` →
-  http://localhost:8771/?hoy=2026-12-17 (en appAcademia hay un `launch.json` con
+  http://localhost:8771/?hoy=2026-12-17 (`.claude/launch.json` tiene
   `appaula-web`). Probar con el tamaño de un móvil (412×915).

@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'datos/aula.dart';
 import 'estilo.dart';
 
 /// Tarjeta con borde de tinta y sombra dura, un poquito torcida. Con
@@ -340,9 +341,17 @@ class Cabecera extends StatelessWidget {
     this.onAtras,
     this.onAdelante,
     this.onTitulo,
+    this.onVolver,
+    this.accion,
   });
   final String titulo, sub, profesor;
   final VoidCallback? onAtras, onAdelante, onTitulo;
+
+  /// Si se da, sale «‹ Volver» encima del título.
+  final VoidCallback? onVolver;
+
+  /// Botón a la derecha del título (p. ej. «✏️ Editar»).
+  final Widget? accion;
 
   @override
   Widget build(BuildContext context) {
@@ -425,6 +434,22 @@ class Cabecera extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
+                if (onVolver != null)
+                  GestureDetector(
+                    onTap: onVolver,
+                    behavior: HitTestBehavior.opaque,
+                    child: const Padding(
+                      padding: EdgeInsets.only(bottom: 2),
+                      child: Text(
+                        '‹ Volver',
+                        style: TextStyle(
+                          color: Color(0xE6FFFFFF),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -458,6 +483,7 @@ class Cabecera extends StatelessWidget {
                         ),
                       ),
                     ),
+                    ?accion,
                     if (onAtras != null || onAdelante != null) ...[
                       Transform.rotate(
                         angle: .2,
@@ -570,4 +596,237 @@ void aviso(BuildContext context, String texto) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
+}
+
+/// Campo de texto con etiqueta y borde de tinta.
+class Campo extends StatelessWidget {
+  const Campo({
+    super.key,
+    required this.etiqueta,
+    required this.controller,
+    this.pista = '',
+    this.teclado,
+    this.lineas = 1,
+    this.mayusculas = TextCapitalization.sentences,
+    this.autofocus = false,
+  });
+  final String etiqueta, pista;
+  final TextEditingController controller;
+  final TextInputType? teclado;
+  final int lineas;
+  final TextCapitalization mayusculas;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          etiqueta,
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 12.5,
+            color: C.suave,
+          ),
+        ),
+        const SizedBox(height: 4),
+        TextField(
+          controller: controller,
+          keyboardType: teclado,
+          minLines: lineas,
+          maxLines: lineas == 1 ? 1 : 8,
+          autofocus: autofocus,
+          textCapitalization: mayusculas,
+          style: const TextStyle(fontSize: 15, color: C.texto),
+          decoration: InputDecoration(
+            hintText: pista,
+            isDense: true,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 11,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: C.tinta, width: 1.5),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: C.campoBorde, width: 1.5),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: C.azul, width: 2),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Fila de opciones de las que se elige una (como pestañas).
+class Opciones<T> extends StatelessWidget {
+  const Opciones({
+    super.key,
+    required this.valores,
+    required this.actual,
+    required this.onCambio,
+  });
+  final Map<T, String> valores;
+  final T actual;
+  final ValueChanged<T> onCambio;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: C.campo,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: C.tinta, width: 1.5),
+    ),
+    child: Row(
+      children: [
+        for (final e in valores.entries)
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onCambio(e.key),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: e.key == actual ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9),
+                  boxShadow: e.key == actual
+                      ? const [BoxShadow(color: Color(0x261F3B60), blurRadius: 4)]
+                      : null,
+                ),
+                child: Text(
+                  e.value,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                    color: e.key == actual ? C.texto : C.suave,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Botón ancho de pegatina (amarillo por defecto).
+class BotonGrande extends StatelessWidget {
+  const BotonGrande({
+    super.key,
+    required this.texto,
+    required this.onTap,
+    this.color = C.amarillo,
+    this.colorTexto = C.tinta,
+  });
+  final String texto;
+  final VoidCallback? onTap;
+  final Color color, colorTexto;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: onTap == null ? C.campo : color,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: C.tinta, width: 2),
+        boxShadow: const [BoxShadow(color: C.tinta, offset: Offset(2, 3))],
+      ),
+      child: Text(
+        texto,
+        style: TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: 15,
+          color: onTap == null ? C.suave : colorTexto,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Botón pequeño de contorno (acciones dentro de tarjetas).
+class BotonChico extends StatelessWidget {
+  const BotonChico({super.key, required this.texto, required this.onTap});
+  final String texto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: C.tinta, width: 1.5),
+      ),
+      child: Text(
+        texto,
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+      ),
+    ),
+  );
+}
+
+/// Pregunta sí/no con el estilo de la app. Devuelve true si se confirma.
+Future<bool> confirmar(
+  BuildContext context,
+  String pregunta, {
+  String si = 'Sí',
+}) async =>
+    await hoja<bool>(
+      context,
+      titulo: pregunta,
+      contenido: (c) => Row(
+        children: [
+          Expanded(
+            child: BotonGrande(
+              texto: 'Cancelar',
+              color: Colors.white,
+              onTap: () => Navigator.pop(c, false),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: BotonGrande(texto: si, onTap: () => Navigator.pop(c, true)),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// Nota con un decimal y coma: 6.25 → "6,3", 7 → "7".
+String notaTexto(num n) {
+  final r = (n * 10).round() / 10;
+  return (r == r.roundToDouble() ? r.toInt().toString() : r.toString())
+      .replaceAll('.', ',');
+}
+
+/// Fecha corta: "2026-12-17" → "17 dic".
+String fechaCorta(String f) {
+  const m = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  final d = DateTime.parse(f);
+  return '${d.day} ${m[d.month - 1]}';
+}
+
+/// El color de cada alumno: por su posición en la lista de alumnos.
+Color colorAlumno(Aula aula, String id) {
+  final i = aula.alumnos.indexWhere((a) => a.id == id);
+  return C.alumnos[(i < 0 ? 0 : i) % C.alumnos.length];
 }

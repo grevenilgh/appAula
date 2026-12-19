@@ -54,13 +54,11 @@ class Alumno {
     required this.nombre,
     this.telefono = '',
     this.observaciones = '',
-    this.activo = true,
   });
   final String id;
   String nombre;
   String telefono;
   String observaciones;
-  bool activo;
 
   /// Iniciales para el círculo: "Lucía Martínez" → "LM".
   String get iniciales {
@@ -69,8 +67,8 @@ class Alumno {
   }
 }
 
-/// Estar en un curso = tener matrícula. El nivel ("2º ESO") y las tarifas son
-/// del curso, porque cambian cada año.
+/// Estar en un curso = tener matrícula. El nivel ("2º ESO"), las tarifas y
+/// el estar activo son del curso, porque cambian cada año.
 class Matricula {
   Matricula({
     required this.id,
@@ -81,10 +79,12 @@ class Matricula {
     this.tarifaMes = 0,
     this.tarifaHora = 0,
     this.tarifaHoraExtra = 0,
+    this.activo = true,
   });
   final String id;
   final String idAlumno;
   final int curso;
+  bool activo; // inactivo = baja: fuera de previstos y pagos, historial intacto
   String nivel;
   String modoPago; // 'mes' | 'hora'
   num tarifaMes;
@@ -145,12 +145,14 @@ class Agenda {
     required this.fecha,
     required this.asignatura,
     this.descripcion = '',
+    this.hecho = false,
   });
   final String id;
   final String idAlumno;
-  final String fecha;
+  String fecha;
   final String asignatura;
   final String descripcion;
+  bool hecho; // calificado o archivado
 }
 
 /// Examen con nota.
@@ -165,9 +167,9 @@ class Examen {
   });
   final String id;
   final String idAlumno;
-  final String fecha;
+  String fecha;
   final String asignatura;
-  final num nota;
+  num nota;
   final String comentario;
 }
 

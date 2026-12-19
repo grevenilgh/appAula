@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquetas APK aula</title>
+<!--
+  Maquetas de estilo para la futura APK (Flutter). Solo para ELEGIR estilo: datos inventados.
+  Uso: maqueta.html?t=a|b|c&p=hoy|ficha|pagos   (capturas con capturar.ps1)
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:412px;height:915px;overflow:hidden}
+body{font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column;
+  background:var(--fondo);color:var(--texto)}
+.estado{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;
+  font-size:12px;font-weight:600;color:var(--estadoTxt);background:var(--cabFondo)}
+header{background:var(--cabFondo);color:var(--cabTxt);padding:6px 16px 14px;position:relative}
+.marca{display:flex;align-items:center;gap:10px}
+.marca svg{width:38px;height:38px}
+.marca .nom{font-size:20px;font-weight:700;line-height:1}
+.marca .nom small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:3px}
+.marca .yo{margin-left:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-weight:700;font-size:13px;background:var(--yoFondo);color:var(--yoTxt)}
+.titulo{margin-top:12px;display:flex;align-items:flex-end;justify-content:space-between}
+.titulo h1{font-size:24px;line-height:1.1}
+.titulo .sub{font-size:13px;opacity:.85;margin-top:2px}
+.flechas{display:flex;gap:6px}
+.flechas span{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+  background:var(--flechaFondo);color:var(--cabTxt)}
+main{flex:1;overflow:hidden;padding:12px 14px 0}
+.tarjeta{background:var(--tarjeta);border-radius:var(--radio);box-shadow:var(--sombra);
+  padding:12px 14px;margin-bottom:10px;position:relative;border:var(--tarjetaBorde)}
+.resumen{display:flex;gap:8px;margin-bottom:12px}
+.resumen div{flex:1;border-radius:12px;padding:8px 6px;text-align:center;background:var(--chipFondo);border:var(--chipBorde)}
+.resumen b{display:block;font-size:20px;line-height:1.1}
+.resumen span{font-size:11px;opacity:.8}
+.fila{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:14px}
+.nombre{font-weight:700;font-size:15px}
+.meta{font-size:12px;opacity:.75}
+.botones{display:flex;gap:6px;margin-left:auto}
+.btn{border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px;border:2px solid transparent;white-space:nowrap}
+.btn.si{background:var(--siFondo);color:var(--si);border-color:var(--siBorde)}
+.btn.no{background:var(--noFondo);color:var(--no);border-color:var(--noBorde)}
+.btn.si.on{background:var(--si);color:#fff;border-color:var(--si)}
+.btn.no.on{background:var(--no);color:#fff;border-color:var(--no)}
+.diario{margin-top:9px;border-radius:10px;padding:8px 10px;font-size:13px;background:var(--campo);border:var(--campoBorde);display:flex;gap:8px;align-items:center}
+.diario .h{margin-left:auto;font-weight:700;font-size:12px;padding:3px 8px;border-radius:8px;background:var(--acento);color:var(--acentoTxt);white-space:nowrap}
+.aviso{margin-top:8px;font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px;display:inline-block;background:var(--avisoFondo);color:var(--avisoTxt)}
+.seccion{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 8px;color:var(--seccion)}
+.fab{background:var(--acentoSuave);color:var(--texto);font-weight:700;text-align:center;border:2px dashed var(--acento);
+  border-radius:var(--radio);padding:12px;font-size:14px;margin-top:2px}
+nav{height:68px;display:flex;background:var(--navFondo);border-top:var(--navBorde);padding:0 4px}
+nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--navTxt);font-weight:600}
+nav div i{font-style:normal;font-size:20px;width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+nav div.on{color:var(--navOn)}
+nav div.on i{background:var(--navOnFondo)}
+.gestos{height:18px;background:var(--navFondo);display:grid;place-items:center}
+.gestos::after{content:"";width:110px;height:4px;border-radius:2px;background:var(--navTxt);opacity:.5}
+/* ficha */
+.perfil{display:flex;gap:14px;align-items:center}
+.perfil .avatar{width:52px;height:52px;font-size:19px}
+.perfil h2{font-size:21px}
+.contacto{display:flex;gap:8px;margin-top:10px}
+.contacto span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:8px 4px;border-radius:10px;background:var(--chipFondo);border:var(--chipBorde)}
+.semana{display:flex;gap:6px}
+.semana div{flex:1;text-align:center;border-radius:10px;padding:6px 0;background:var(--campo);border:var(--campoBorde);font-size:12px}
+.semana div b{display:block;font-size:15px}
+.semana div.vacio{opacity:.4}
+.semana div.lleno{background:var(--acentoSuave);border-color:var(--acento)}
+.examen{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--linea)}
+.examen:last-child{border-bottom:0}
+.nota{margin-left:auto;font-weight:800;font-size:16px;min-width:44px;text-align:center;border-radius:10px;padding:4px 0}
+.n-alta{background:var(--siFondo);color:var(--si)} .n-media{background:var(--avisoFondo);color:var(--avisoTxt)} .n-baja{background:var(--noFondo);color:var(--no)}
+.n-pend{background:var(--campo);color:var(--texto);opacity:.7;font-size:12px}
+.grafica{display:flex;align-items:flex-end;gap:10px;height:70px;margin:14px 0 22px;padding:0 4px;border-bottom:2px solid var(--linea)}
+.grafica div{flex:1;border-radius:6px 6px 2px 2px;background:var(--acento);position:relative}
+.grafica div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:12px;font-weight:700}
+.grafica div em{position:absolute;bottom:-19px;left:0;right:0;text-align:center;font-size:11px;font-style:normal;opacity:.75}
+.meses{display:flex;gap:6px}
+.meses div{flex:1;border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;font-weight:700}
+.meses div b{display:block;font-size:13px}
+.m-pag{background:var(--siFondo);color:var(--si);border:1.5px solid var(--siBorde)}
+.m-pend{background:var(--noFondo);color:var(--no);border:1.5px solid var(--noBorde)}
+/* pagos */
+.totales{display:flex;justify-content:space-between;text-align:center}
+.totales b{display:block;font-size:19px}
+.totales span{font-size:11px;opacity:.75}
+.barra{height:10px;border-radius:5px;background:var(--campo);margin-top:10px;overflow:hidden;border:var(--campoBorde)}
+.barra div{height:100%;background:var(--si);border-radius:5px}
+.importe{margin-left:auto;text-align:right}
+.importe b{font-size:16px;display:block}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;display:inline-block;margin-top:2px}
+.pill.ok{background:var(--siFondo);color:var(--si)} .pill.pend{background:var(--noFondo);color:var(--no)}
+.cobrar{font-size:12px;font-weight:700;padding:6px 10px;border-radius:10px;background:var(--acento);color:var(--acentoTxt);margin-left:8px}
+.pestanas{display:flex;background:var(--campo);border-radius:12px;padding:3px;margin-bottom:12px;border:var(--campoBorde)}
+.pestanas div{flex:1;text-align:center;padding:7px;border-radius:10px;font-weight:700;font-size:13px;opacity:.7}
+.pestanas div.on{background:var(--tarjeta);opacity:1;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+/* ============ A · ESCUADRA (claro, limpio, colores del logo) ============ */
+.tA{--fondo:#eef3f9;--texto:#1d2a3a;--cabFondo:#1f5fa8;--cabTxt:#fff;--estadoTxt:#fff;--yoFondo:#f7c815;--yoTxt:#1f3b60;
+  --flechaFondo:rgba(255,255,255,.18);--tarjeta:#fff;--radio:16px;--sombra:0 2px 8px rgba(31,95,168,.10);--tarjetaBorde:0;
+  --chipFondo:#fff;--chipBorde:1px solid #d9e4f1;--si:#1e8f55;--siFondo:#e6f5ec;--siBorde:#a9dcbf;--no:#cf3d3a;--noFondo:#fdecea;--noBorde:#f2b8b5;
+  --campo:#f3f6fa;--campoBorde:1px solid #e1e8f0;--acento:#f7c815;--acentoTxt:#1f3b60;--acentoSuave:#fff6d1;--avisoFondo:#fff3cd;--avisoTxt:#8a6200;
+  --seccion:#1f5fa8;--navFondo:#fff;--navBorde:1px solid #dde6f0;--navTxt:#5b6b80;--navOn:#1f5fa8;--navOnFondo:#dbe8f7;--linea:#dfe6ee}
+.tA header{border-radius:0 0 24px 24px;background:linear-gradient(160deg,#2a74c4,#1a4f8f)}
+.tA header::after{content:"";position:absolute;right:-30px;top:-10px;width:170px;height:170px;opacity:.10;
+  background:linear-gradient(135deg,transparent 50%,#fff 50%);border-radius:8px;transform:rotate(12deg)}
+.tA .estado{background:#2a6fbd}
+
+/* ============ B · CUADERNO (recargado, papel, letra a mano, pegatinas) ============ */
+.tB{--fondo:#fdf8ea;--texto:#23324a;--cabFondo:transparent;--cabTxt:#1f5fa8;--estadoTxt:#23324a;--yoFondo:#ff8a65;--yoTxt:#fff;
+  --flechaFondo:#fff;--tarjeta:#fffef9;--radio:6px;--sombra:2px 3px 0 rgba(35,50,74,.18);--tarjetaBorde:1.5px solid #23324a;
+  --chipFondo:#fff;--chipBorde:1.5px solid #23324a;--si:#2a9d5c;--siFondo:#dff5e6;--siBorde:#2a9d5c;--no:#e0473f;--noFondo:#ffe3df;--noBorde:#e0473f;
+  --campo:#fff;--campoBorde:1.5px dashed #9fb3cc;--acento:#ffd23f;--acentoTxt:#23324a;--acentoSuave:#fff3bf;--avisoFondo:#ffe9a8;--avisoTxt:#7a4f00;
+  --seccion:#e0473f;--navFondo:#fffdf5;--navBorde:2px solid #23324a;--navTxt:#5d6b80;--navOn:#1f5fa8;--navOnFondo:#cfe4ff;--linea:#c9d6e6}
+.tB body,body.tB{background:#fdf8ea repeating-linear-gradient(transparent 0 27px,#d6e4f5 27px 28px)}
+body.tB::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:#f3a3a0;z-index:0}
+.tB main,.tB header,.tB nav{position:relative;z-index:1}
+.tB .titulo h1,.tB .marca .nom,.tB .nombre,.tB .seccion,.tB .perfil h2,.tB .resumen b,.tB .totales b,.tB .importe b{font-family:"Segoe Print","Ink Free",cursive}
+.tB .titulo h1{font-size:27px;color:#23324a}
+.tB .seccion{text-transform:none;letter-spacing:0;font-size:17px;margin-top:16px}
+.tB .seccion::after{content:"";display:block;width:70px;height:6px;margin-top:-2px;border-radius:3px;background:#ffd23f;opacity:.8}
+.tB .tarjeta{transform:rotate(var(--giro,0deg))}
+.tB .tarjeta:nth-child(odd){--giro:-.4deg} .tB .tarjeta:nth-child(even){--giro:.35deg}
+.tB .tarjeta.cinta::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:18px;margin-left:-37px;
+  background:var(--cintaColor,rgba(255,210,63,.75));transform:rotate(-3deg);border-left:2px dotted rgba(255,255,255,.6);border-right:2px dotted rgba(255,255,255,.6)}
+.tB .btn{border-radius:20px;box-shadow:1.5px 2px 0 rgba(35,50,74,.25)}
+.tB .avatar{border:2px solid #23324a;box-shadow:1.5px 2px 0 rgba(35,50,74,.25)}
+.tB nav div i{border-radius:12px}
+.tB nav div.on i{border:1.5px solid #23324a;box-shadow:1.5px 2px 0 rgba(35,50,74,.25);transform:rotate(-3deg)}
+.tB .fab{border:2px solid #23324a;border-radius:24px;box-shadow:2px 3px 0 #23324a}
+.tB .resumen div{transform:rotate(-1deg)} .tB .resumen div:nth-child(2){transform:rotate(1.2deg)} .tB .resumen div:nth-child(4){transform:rotate(1deg)}
+.tB .flechas span{border:1.5px solid #23324a;color:#23324a}
+.tB .cobrar{border:1.5px solid #23324a;box-shadow:1.5px 2px 0 rgba(35,50,74,.3)}
+.tB .garabato{position:absolute;right:16px;top:44px;font-size:30px;transform:rotate(12deg)}
+
+/* ============ C · PIZARRA (oscuro, tiza y amarillo) ============ */
+.tC{--fondo:#17231f;--texto:#eef1ea;--cabFondo:#121b18;--cabTxt:#f4f1e6;--estadoTxt:#cfd8d2;--yoFondo:#f5d547;--yoTxt:#17231f;
+  --flechaFondo:rgba(255,255,255,.08);--tarjeta:#203029;--radio:14px;--sombra:0 2px 0 rgba(0,0,0,.3);--tarjetaBorde:1px solid rgba(255,255,255,.08);
+  --chipFondo:#203029;--chipBorde:1px solid rgba(255,255,255,.10);--si:#7fdc9c;--siFondo:rgba(127,220,156,.12);--siBorde:rgba(127,220,156,.45);
+  --no:#ff8f86;--noFondo:rgba(255,143,134,.12);--noBorde:rgba(255,143,134,.45);
+  --campo:rgba(255,255,255,.05);--campoBorde:1px solid rgba(255,255,255,.10);--acento:#f5d547;--acentoTxt:#17231f;--acentoSuave:rgba(245,213,71,.14);
+  --avisoFondo:rgba(245,213,71,.15);--avisoTxt:#f5d547;--seccion:#f5d547;--navFondo:#121b18;--navBorde:1px solid rgba(255,255,255,.08);
+  --navTxt:#93a39b;--navOn:#f5d547;--navOnFondo:rgba(245,213,71,.15);--linea:rgba(255,255,255,.12)}
+body.tC{background:radial-gradient(ellipse at 30% 20%,#22352e 0,#17231f 60%),#17231f}
+.tC header{border-bottom:6px solid #8a6a43;box-shadow:0 3px 0 #5e4528}
+.tC .titulo h1,.tC .marca .nom,.tC .seccion,.tC .perfil h2,.tC .nombre{font-family:"Ink Free","Segoe Print",cursive}
+.tC .titulo h1{font-size:28px}
+.tC .seccion{text-transform:none;letter-spacing:0;font-size:17px}
+.tC .nombre{font-size:17px}
+.tC .avatar{color:#17231f}
+.tC .grafica div{background:repeating-linear-gradient(-45deg,#f5d547 0 6px,#e6c22f 6px 9px)}
+.tC .tiza{position:absolute;right:18px;bottom:-14px;width:46px;height:9px;border-radius:3px;background:#f4f1e6;transform:rotate(-8deg);box-shadow:52px 4px 0 #f5d547}
+
+/* ============ D · A con detalles de B (toque ligero) ============ */
+.tD .titulo h1,.tD .marca .nom,.tD .nombre,.tD .seccion,.tD .resumen b,.tD .totales b,.tD .importe b{font-family:"Segoe Print","Ink Free",cursive}
+.tD .titulo h1{font-size:27px}
+.tD .nombre{font-size:15px}
+.tD .seccion{text-transform:none;letter-spacing:0;font-size:17px;margin-top:16px;color:#1f5fa8}
+.tD .seccion::after{content:"";display:block;width:74px;height:7px;margin-top:-3px;border-radius:4px;background:#f7c815;opacity:.85}
+.tD .tarjeta.cinta::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:18px;margin-left:-37px;
+  background:var(--cintaColor,rgba(247,200,21,.75));transform:rotate(-3deg);border-left:2px dotted rgba(255,255,255,.7);border-right:2px dotted rgba(255,255,255,.7)}
+.tD main{padding-top:16px}
+.tD .avatar{border:2.5px solid #fff;box-shadow:0 2px 5px rgba(31,59,96,.3)}
+.tD .btn,.tD .cobrar{border-radius:20px}
+.tD .garabato{position:absolute;right:112px;top:62px;font-size:26px;transform:rotate(12deg);z-index:2}
+.tD .fab{border-radius:24px}
+/* ============ E · A con más de B ============ */
+body.tE{background:#fbf9f1 repeating-linear-gradient(transparent 0 27px,#dfe9f5 27px 28px)}
+.tE .tarjeta{border:1.5px solid #1f3b60;box-shadow:2px 3px 0 rgba(31,59,96,.22);border-radius:12px}
+.tE .tarjeta:nth-child(odd){transform:rotate(-.35deg)} .tE .tarjeta:nth-child(even){transform:rotate(.3deg)}
+.tE .resumen div{border:1.5px solid #1f3b60;box-shadow:1.5px 2px 0 rgba(31,59,96,.2);transform:rotate(-1deg)}
+.tE .resumen div:nth-child(2){transform:rotate(1.2deg)} .tE .resumen div:nth-child(4){transform:rotate(.8deg)}
+.tE .btn{box-shadow:1.5px 2px 0 rgba(31,59,96,.25)}
+.tE .cobrar{border:1.5px solid #1f3b60;box-shadow:1.5px 2px 0 rgba(31,59,96,.3)}
+.tE nav{border-top:2px solid #1f3b60}
+.tE nav div.on i{border:1.5px solid #1f3b60;box-shadow:1.5px 2px 0 rgba(31,59,96,.25);transform:rotate(-3deg);border-radius:12px}
+.tE .fab{border:2px solid #1f3b60;border-style:solid;box-shadow:2px 3px 0 #1f3b60;background:#f7c815}
+.tE .pestanas{border:1.5px solid #1f3b60}
+.tE .diario{border:1.5px dashed #9fb3cc}
+</style>
+</head>
+<body>
+<div class="estado"><span>16:42</span><span>▲ ◢ ▮ 87%</span></div>
+<header id="cab"></header>
+<main id="cont"></main>
+<nav id="nav"></nav>
+<div class="gestos"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const T0 = (q.get('t') || 'a').toLowerCase(), P = q.get('p') || 'hoy';
+// d = A con toque ligero de B; e = A con más de B. Usan la base de A (colores, logo).
+const T = 'de'.includes(T0) ? 'a' : T0, CINTA = 'bde'.includes(T0);
+document.body.classList.add('t' + T.toUpperCase());
+if (T0 === 'd') document.body.classList.add('tD');
+if (T0 === 'e') document.body.classList.add('tD', 'tE');
+
+const logo = (c1, c2) => `<svg viewBox="0 0 100 100"><path d="M8 78 L74 8 L74 78 Z M44 66 L64 66 L64 44 Z" fill="${c1}" fill-rule="evenodd"/>
+  <path d="M74 78 L92 78" stroke="${c1}" stroke-width="8" stroke-linecap="round"/><path d="M20 90 L84 90" stroke="${c2}" stroke-width="3" stroke-linecap="round"/></svg>`;
+const L = {a: logo('#fff', '#f7c815'), b: logo('#1f5fa8', '#ffd23f'), c: logo('#f4f1e6', '#f5d547')}[T];
+const colores = {a: ['#2a74c4','#f0a500','#2e9e5b','#8e5cc2','#e05a5a','#17a2b8','#d4619c','#6c8a1f'],
+                 b: ['#4d96ff','#ffb703','#43c59e','#b388eb','#ff6b6b','#3ec1d3','#f78fb3','#9bc53d'],
+                 c: ['#9fd3ff','#f5d547','#7fdc9c','#c9a7ff','#ff8f86','#7fe3ee','#ffb0d0','#c7e37a']}[T];
+const av = (ini, i) => `<div class="avatar" style="background:${colores[i % 8]}">${ini}</div>`;
+
+function cabecera(titulo, sub, flechas) {
+  document.getElementById('cab').innerHTML = `
+    <div class="marca">${L}<div class="nom">Aula de estudio<small>Ana · Profesora</small></div><div class="yo">AG</div></div>
+    <div class="titulo"><div><h1>${titulo}</h1><div class="sub">${sub}</div></div>
+      ${flechas ? '<div class="flechas"><span>‹</span><span>›</span></div>' : ''}</div>
+    ${CINTA ? '<div class="garabato">✏️</div>' : ''}${T === 'c' ? '<div class="tiza"></div>' : ''}`;
+}
+function barra(on) {
+  const it = [['hoy','📋','Hoy'],['mes','📅','Mes'],['alumnos','🧒','Alumnos'],['examenes','📝','Exámenes'],['pagos','💶','Pagos'],['mas','☰','Más']];
+  document.getElementById('nav').innerHTML = it.map(([k, i, t]) => `<div class="${k === on ? 'on' : ''}"><i>${i}</i>${t}</div>`).join('');
+}
+const cintas = ['rgba(255,210,63,.8)','rgba(77,150,255,.55)','rgba(67,197,158,.6)','rgba(247,143,179,.65)'];
+
+function hoy() {
+  cabecera('Jueves 17', 'diciembre · 8 previstos', true); barra('hoy');
+  const al = [
+    ['LM','Lucía Martínez','2º ESO · 16:00','1,5 h','si','Ecuaciones de 2º grado, fichas 4-6','📝 Examen de Mates el lunes'],
+    ['HG','Hugo García','5º Primaria · 16:00','1 h','si','Lectura comprensiva + deberes',''],
+    ['ST','Sara Torres','4º ESO · 17:00','2 h','no','',''],
+    ['PR','Pablo Ruiz','1º ESO · 17:00','1 h','','',''],
+    ['MC','Martina Cano','6º Primaria · 18:00','1 h','','','📝 Examen de Inglés mañana'],
+  ];
+  document.getElementById('cont').innerHTML = `
+    <div class="resumen"><div><b>8</b><span>previstos</span></div><div><b style="color:var(--si)">5</b><span>asisten</span></div>
+      <div><b style="color:var(--no)">1</b><span>falta</span></div><div><b>2</b><span>sin marcar</span></div></div>` +
+    al.map(([ini, n, m, h, e, d, x], i) => `<div class="tarjeta ${CINTA && i < 2 ? 'cinta' : ''}" style="--cintaColor:${cintas[i % 4]}">
+      <div class="fila">${av(ini, i)}<div><div class="nombre">${n}</div><div class="meta">${m}</div></div>
+        <div class="botones"><span class="btn si ${e === 'si' ? 'on' : ''}">✓ Asiste</span><span class="btn no ${e === 'no' ? 'on' : ''}">✕</span></div></div>
+      ${e === 'si' ? `<div class="diario">✍️ ${d}<span class="h">${h}</span></div>` : ''}
+      ${x ? `<div class="aviso">${x}</div>` : ''}</div>`).join('') +
+    `<div class="fab">＋ Alumno no previsto</div>`;
+}
+
+function ficha() {
+  cabecera('Lucía Martínez', '2º ESO · desde sept. 2025', false); barra('alumnos');
+  document.getElementById('cont').innerHTML = `
+    <div class="tarjeta ${CINTA ? 'cinta' : ''}"><div class="perfil">${av('LM', 0)}<div>
+      <div class="meta">Madre: Carmen · 6xx xxx xxx</div><div class="meta">Tarifa: 12 €/h · Profe: Ana</div></div></div>
+      <div class="contacto"><span>💬 WhatsApp</span><span>📞 Llamar</span><span>📄 Informe</span></div></div>
+    <div class="seccion">Horario</div>
+    <div class="tarjeta"><div class="semana">
+      <div class="lleno">L<b>1,5h</b>16:00</div><div class="vacio">M<b>–</b>&nbsp;</div><div class="lleno">X<b>1,5h</b>16:00</div>
+      <div class="lleno">J<b>1,5h</b>16:00</div><div class="vacio">V<b>–</b>&nbsp;</div></div></div>
+    <div class="seccion">Exámenes</div>
+    <div class="tarjeta" style="--cintaColor:${cintas[2]}">
+      <div class="grafica"><div style="height:45%"><span>4,5</span><em>Sep</em></div><div style="height:62%"><span>6,2</span><em>Oct</em></div>
+        <div style="height:70%"><span>7</span><em>Nov</em></div><div style="height:81%"><span>8,1</span><em>Dic</em></div></div>
+      <div class="examen">📐<div><b>Matemáticas</b><div class="meta">Ecuaciones · lunes 21</div></div><span class="nota n-pend">pendiente</span></div>
+      <div class="examen">🧪<div><b>Física y Química</b><div class="meta">Tema 3 · 10 dic</div></div><span class="nota n-alta">8,1</span></div>
+      <div class="examen">📖<div><b>Inglés</b><div class="meta">Unit 4 · 2 dic</div></div><span class="nota n-media">5,5</span></div></div>
+    <div class="seccion">Facturación</div>
+    <div class="tarjeta"><div class="meses"><div class="m-pag">Sep<b>144 €</b></div><div class="m-pag">Oct<b>216 €</b></div>
+      <div class="m-pag">Nov<b>198 €</b></div><div class="m-pend">Dic<b>162 €</b></div></div></div>`;
+}
+
+function pagos() {
+  cabecera('Pagos', 'diciembre 2026', true); barra('pagos');
+  const al = [['LM','Lucía Martínez','13,5 h',162,0],['HG','Hugo García','8 h',96,1],['ST','Sara Torres','16 h + 2 extra',216,0],
+              ['PR','Pablo Ruiz','8 h',96,1],['MC','Martina Cano','6 h',72,1],['DL','Daniel López','12 h',144,1]];
+  document.getElementById('cont').innerHTML = `
+    <div class="pestanas"><div class="on">📅 Por mes</div><div>📊 Todo el curso</div></div>
+    <div class="tarjeta ${CINTA ? 'cinta' : ''}"><div class="totales"><div><b>1.240 €</b><span>a cobrar</span></div>
+      <div><b style="color:var(--si)">862 €</b><span>cobrado</span></div><div><b style="color:var(--no)">378 €</b><span>pendiente</span></div></div>
+      <div class="barra"><div style="width:69%"></div></div></div>` +
+    al.map(([ini, n, h, e, ok], i) => `<div class="tarjeta"><div class="fila">${av(ini, i)}<div><div class="nombre">${n}</div><div class="meta">${h}</div></div>
+      <div class="importe"><b>${e} €</b><span class="pill ${ok ? 'ok' : 'pend'}">${ok ? '✓ Pagado' : 'Pendiente'}</span></div>
+      ${ok ? '' : '<span class="cobrar">Cobrar</span>'}</div></div>`).join('');
+}
+({hoy, ficha, pagos}[P] || hoy)();
+</script>
+</body>
+</html>

@@ -87,7 +87,7 @@ void main() {
 
   test('alumno inactivo no sale previsto, pero sí si tiene sesión', () {
     final a = nueva();
-    a.alumno('alm1')!.activo = false;
+    a.matricula('alm1', 2026)!.activo = false;
     expect(a.filasHoy(f).any((x) => x.alumno.id == 'alm1'), isFalse);
     a.marcar(f, 'alm1', true);
     expect(a.filasHoy(f).any((x) => x.alumno.id == 'alm1'), isTrue);
@@ -98,5 +98,58 @@ void main() {
     expect(a.examenCerca('alm5', f)!.asignatura, 'Inglés');
     expect(a.examenCerca('alm5', '2026-12-30'), isNull);
     expect(a.examenCerca('alm2', f), isNull);
+  });
+
+  test('lista de alumnos: activos primero, buscador sin acentos', () {
+    final a = nueva();
+    final l = a.listaAlumnos(2026);
+    expect(l.last.nombre, 'Irene Vidal'); // de baja, al final
+    expect(a.listaAlumnos(2026, buscar: 'lucia').single.nombre, 'Lucía Martínez');
+    expect(a.listaAlumnos(2026, buscar: 'SÁN').single.nombre, 'Carla Sánchez');
+    expect(a.alumnosDelCurso(2026).any((x) => x.id == 'alm9'), isFalse);
+  });
+
+  test('alumno nuevo: matrícula del curso y horario conmigo', () {
+    final a = nueva();
+    final id = a.guardarAlumno(
+      curso: 2026, nombre: ' Ana Pérez ', nivel: '1º ESO', telefono: '', observaciones: '',
+      activo: true, modoPago: 'hora', tarifaMes: 0, tarifaHora: 10, tarifaHoraExtra: 0,
+    );
+    expect(a.alumno(id)!.nombre, 'Ana Pérez');
+    expect(a.matricula(id, 2026)!.tarifaHora, 10);
+    expect(a.esMio(id, 2026), isTrue);
+    a.guardarHorario(id, 2026, {'L': 1, 'M': 0}, {'L': '17:00', 'M': '18:00'});
+    final h = a.horario(id, 2026)!;
+    expect(h.horas, {'L': 1});
+    expect(h.entrada, {'L': '17:00'}); // sin horas ese día, sin hora de entrada
+    expect(a.filasHoy('2026-12-14').any((x) => x.alumno.id == id), isTrue); // lunes
+  });
+
+  test('examen sin nota queda pendiente; al calificar pasa a la ficha', () {
+    final a = nueva();
+    a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'mates', descripcion: 'T4');
+    a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'Lengua', nota: 7.5);
+    expect(a.examenesDe('alm2').last.nota, 7.5);
+    final g = a.pendientesDe('alm2').single;
+    a.calificar(g.id, 6);
+    expect(a.pendientesDe('alm2'), isEmpty);
+    final e = a.examenesDe('alm2').firstWhere((x) => x.asignatura == 'mates');
+    expect(e.nota, 6);
+    expect(e.comentario, 'T4');
+  });
+
+  test('asignatura con otras mayúsculas usa la que ya había', () {
+    final a = nueva();
+    a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'matemáticas ', nota: 5);
+    expect(a.examenesDe('alm2').last.asignatura, 'Matemáticas');
+  });
+
+  test('resumen mensual solo con clases marcadas', () {
+    final a = nueva();
+    a.marcar('2026-12-14', 'alm1', true);
+    a.marcar('2026-12-16', 'alm1', false);
+    a.guardarDiario('2026-12-17', 'alm1', 'solo nota', 1); // sin marcar
+    final r = a.resumenMensual('alm1', 2026)['2026-12']!;
+    expect((r.dias, r.asiste, r.faltas), (2, 1, 1));
   });
 }

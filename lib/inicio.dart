@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'alumnos_page.dart';
 import 'datos/aula.dart';
 import 'estilo.dart';
 import 'hoy_page.dart';
@@ -43,9 +44,12 @@ class _InicioState extends State<Inicio> {
       body: IndexedStack(
         index: actual,
         children: [
-          HoyPage(aula: widget.aula, hoy: widget.hoy),
-          for (final (icono, nombre) in _secciones.skip(1))
-            _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
+          for (final (i, (icono, nombre)) in _secciones.indexed)
+            switch (i) {
+              0 => HoyPage(aula: widget.aula, hoy: widget.hoy),
+              2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
+              _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
+            },
         ],
       ),
       bottomNavigationBar: _Barra(

@@ -20,12 +20,28 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
     ['alm6', 'Daniel López', '3º ESO', {'L': 1.5, 'M': 1.5, 'X': 1.5, 'J': 1.5, 'V': 1.5}, '18:00'],
     ['alm7', 'Carla Sánchez', '3º Primaria', {'L': 1, 'X': 1, 'V': 1}, '16:30'],
     ['alm8', 'Mario Navarro', '2º Bachillerato', {'M': 2, 'X': 2}, '19:00'],
+    ['alm9', 'Irene Vidal', '4º Primaria', {'L': 1}, '16:00'], // de baja
   ];
   for (final f in lista) {
     final id = f[0] as String;
-    aula.alumnos.add(Alumno(id: id, nombre: f[1] as String, telefono: '600000000'));
+    aula.alumnos.add(
+      Alumno(
+        id: id,
+        nombre: f[1] as String,
+        telefono: '600000000',
+        observaciones: id == 'alm1' ? 'Le cuestan los problemas con letra. Madre: Carmen.' : '',
+      ),
+    );
     aula.matriculas.add(
-      Matricula(id: 'm$id', idAlumno: id, curso: curso, nivel: f[2] as String, tarifaMes: 90, tarifaHoraExtra: 12),
+      Matricula(
+        id: 'm$id',
+        idAlumno: id,
+        curso: curso,
+        nivel: f[2] as String,
+        tarifaMes: 90,
+        tarifaHoraExtra: 12,
+        activo: id != 'alm9',
+      ),
     );
     final horas = (f[3] as Map).cast<String, num>();
     aula.horarios.add(
@@ -47,6 +63,40 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
     Agenda(id: 'ag2', idAlumno: 'alm5', fecha: dentro(1), asignatura: 'Inglés', descripcion: 'Unit 4'),
     Agenda(id: 'ag3', idAlumno: 'alm3', fecha: dentro(2), asignatura: 'Historia'),
   ]);
+
+  // Notas de Lucía y de Hugo en meses anteriores.
+  String haceDias(int d) => fechaTexto(hoy.subtract(Duration(days: d)));
+  aula.examenes.addAll([
+    Examen(id: 'ex1', idAlumno: 'alm1', fecha: haceDias(80), asignatura: 'Matemáticas', nota: 4.5, comentario: 'Fracciones'),
+    Examen(id: 'ex2', idAlumno: 'alm1', fecha: haceDias(55), asignatura: 'Inglés', nota: 5.5, comentario: 'Unit 2'),
+    Examen(id: 'ex3', idAlumno: 'alm1', fecha: haceDias(40), asignatura: 'Matemáticas', nota: 6.2),
+    Examen(id: 'ex4', idAlumno: 'alm1', fecha: haceDias(20), asignatura: 'Lengua', nota: 7),
+    Examen(id: 'ex5', idAlumno: 'alm1', fecha: haceDias(7), asignatura: 'Física y Química', nota: 8.1, comentario: 'Tema 3'),
+    Examen(id: 'ex6', idAlumno: 'alm2', fecha: haceDias(12), asignatura: 'Lengua', nota: 6),
+  ]);
+  aula.agenda.add(
+    Agenda(id: 'ag4', idAlumno: 'alm1', fecha: haceDias(3), asignatura: 'Inglés', descripcion: 'Unit 4'),
+  );
+
+  // Clases de las semanas anteriores: todos asisten salvo alguna falta.
+  final temas = [
+    'Deberes y repaso del día',
+    'Fichas de refuerzo',
+    'Preparar examen',
+    'Lectura comprensiva',
+    'Problemas',
+  ];
+  for (var d = 45; d >= 1; d--) {
+    final dia = hoy.subtract(Duration(days: d));
+    final fd = fechaTexto(dia);
+    for (final (i, fila) in aula.filasHoy(fd).indexed) {
+      final falta = (d + i) % 11 == 0;
+      aula.marcar(fd, fila.alumno.id, !falta);
+      if (!falta) {
+        aula.guardarDiario(fd, fila.alumno.id, temas[(d + i) % temas.length], fila.previstas);
+      }
+    }
+  }
 
   // Un par de alumnos ya marcados hoy, para que se vea cómo queda.
   for (final a in aula.filasHoy(h).take(2)) {

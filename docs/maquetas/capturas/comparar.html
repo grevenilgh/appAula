@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#e9ecf1;font-family:"Segoe UI",sans-serif;display:flex;gap:24px;padding:20px 24px 24px}
+div{text-align:center}h2{margin:0 0 10px;font-size:22px;color:#1d2a3a}img{width:412px;height:915px;border-radius:26px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+</style></head><body><script>
+const u=new URLSearchParams(location.search), p=u.get('p'), ts=(u.get('ts')||'abc').split('');
+const n={a:'A · Escuadra',b:'B · Cuaderno',c:'C · Pizarra',d:'A+B · toque ligero',e:'A+B · más toque'};
+document.body.innerHTML=ts.map(t=>`<div><h2>${n[t]}</h2><img src="${t}-${p}.png"></div>`).join('');
+</script></body></html>

@@ -121,7 +121,10 @@ class _HoyPageState extends State<HoyPage> {
   Future<void> _elegirNoPrevisto(BuildContext context, List<FilaHoy> filas) {
     final ya = filas.map((f) => f.alumno.id).toSet();
     final otros =
-        widget.aula.alumnos.where((a) => a.activo && !ya.contains(a.id)).toList()
+        widget.aula
+              .alumnosDelCurso(cursoDe(dia))
+              .where((a) => !ya.contains(a.id))
+              .toList()
           ..sort((a, b) => a.nombre.compareTo(b.nombre));
     return hoja<void>(
       context,
@@ -139,7 +142,7 @@ class _HoyPageState extends State<HoyPage> {
                     contentPadding: EdgeInsets.zero,
                     leading: Avatar(
                       iniciales: a.iniciales,
-                      color: _colorDe(widget.aula, a.id),
+                      color: colorAlumno(widget.aula, a.id),
                       tam: 38,
                     ),
                     title: Text(
@@ -163,10 +166,6 @@ class _HoyPageState extends State<HoyPage> {
   }
 }
 
-Color _colorDe(Aula aula, String id) {
-  final i = aula.alumnos.indexWhere((a) => a.id == id);
-  return C.alumnos[(i < 0 ? 0 : i) % C.alumnos.length];
-}
 
 class _Resumen extends StatelessWidget {
   const _Resumen({
@@ -322,7 +321,7 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
         children: [
           Row(
             children: [
-              Avatar(iniciales: a.iniciales, color: _colorDe(widget.aula, a.id)),
+              Avatar(iniciales: a.iniciales, color: colorAlumno(widget.aula, a.id)),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
