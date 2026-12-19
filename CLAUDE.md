@@ -1,0 +1,78 @@
+# Proyecto: AppAula
+
+App de Android (Flutter) para gestionar el aula de estudio: pasar lista, diario de clases,
+exámenes, horario, pagos e informes para padres. Es la versión de móvil de la app web
+`C:\git\appAcademia` (Apps Script + Google Sheets, código en `aula-app/`), que sigue viva
+mientras esta se termina.
+
+## Contexto imprescindible
+
+- El usuario es profesor de un aula de estudio (repaso con niños). **No es programador**: las
+  explicaciones se le dan en español, claras y sin jerga.
+- **Para decidir diseño quiere ver las opciones montadas y con captura**, no descritas.
+- **La usan 2 personas con los MISMOS datos.** Decisión (2026-12-19): base de datos en
+  **Firebase (Firestore) + inicio de sesión con Google**, no la hoja de Google. Motivo: la hoja
+  solo era almacén (no la abre a mano), y Firestore da tiempo real, funciona sin conexión y
+  resuelve los choques entre los dos. Además, en la app web los toques fallaban dentro del marco
+  de Google; en nativo eso no pasa.
+- **Firebase siempre gratis**: plan Spark, **sin tarjeta, nunca pasar a Blaze**. Servidor en
+  **Europa**. Acceso: lista de correos permitidos en las reglas de seguridad y una pantalla
+  «Usuarios con acceso» en Ajustes. Habrá un botón de exportar a Sheets/Excel y una copia en
+  Drive como salida de emergencia. Al usuario le da algo de miedo la consola de Firebase: darle
+  una guía paso a paso, con qué NO pulsar.
+- **Son datos de menores**: el repositorio será **privado** y nunca lleva datos reales. Los de
+  ejemplo (`lib/datos/ejemplo.dart`) son inventados. Los datos reales del usuario están en
+  `appAcademia/aula-app/local/datos.json` (no copiarlos aquí).
+- **Las reglas de la app web valen aquí** mientras no se diga otra cosa. Están en
+  `appAcademia/aula-app/docs/ARQUITECTURA.md` y `DECISIONES.md` (curso de sept. a agosto, horas
+  previstas selladas, horas extra, clases movidas, modo de pago mes/hora, lente de profesor…).
+  **Leerlas antes de pasar cada pantalla.**
+- **Modelo a seguir para la infraestructura**: `C:\git\AppRol` (Flutter, del mismo usuario):
+  aviso de actualización (`lib/updater.dart`), publicación de la APK con GitHub Actions
+  (`.github/workflows/publicar.yml`), firma con la clave de depuración del PC y login de Google
+  (`docs/DRIVE.md`).
+
+## Estilo elegido: «A+B, más toque»
+
+Maquetas en `appAcademia/maquetas-apk/` (`maqueta.html?t=e`; capturas en `capturas/`).
+Cabecera azul de la escuadra del logo (degradado, esquinas de abajo redondeadas, escuadra de
+marca de agua), amarillo de los carteles, **títulos y nombres a mano (Kalam)**, texto en
+Nunito, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
+dura, un poco torcidas) y **cinta adhesiva** en las primeras, barra de abajo con el botón activo
+como pegatina. Todo sale de `lib/estilo.dart` y `lib/piezas.dart`: las pantallas no llevan
+colores a mano. El logo es una aproximación dibujada; falta el logo real del aula.
+
+## Plan acordado (por fases)
+
+1. ~~Elegir estilo~~: hecho.
+2. ~~Esqueleto~~: hecho (estilo, barra de seis secciones, **Hoy** funcionando con datos de ejemplo
+   en memoria).
+3. Pasar el resto de pantallas una a una: Ficha del alumno, Pagos, Mes, Exámenes, Horario,
+   Informes, Festivos, Ayuda, Ajustes.
+4. Firebase: guía para el usuario, login con Google, Firestore con caché sin conexión, lista
+   de permitidos.
+5. Importar los datos de la hoja actual (exportación de la app web) y exportar a Sheets/Excel.
+6. APK automática con GitHub Actions y aviso de actualización (copiar de AppRol).
+
+## Mapa de ficheros
+
+| Fichero | Qué es |
+|---|---|
+| `lib/main.dart` | Arranque. En el navegador: `?hoy=yyyy-MM-dd` fija el día y `?p=0..5` abre una sección (para capturas) |
+| `lib/estilo.dart` | Colores (`C`), letras (`F`), tema y el fondo de papel (`Papel`) |
+| `lib/piezas.dart` | `Pegatina`, `Cinta`, `TituloSeccion`, `Avatar`, `BotonMarca`, `Aviso`, `BordeDiscontinuo`, `Logo`, `Cabecera`, `hoja()`, `aviso()` |
+| `lib/inicio.dart` | Barra de abajo (Hoy, Mes, Alumnos, Exámenes, Pagos, Más) y secciones «en construcción» |
+| `lib/hoy_page.dart` | Pasar lista: resumen, Asiste/Falta, lo trabajado + horas, examen cercano, alumno no previsto |
+| `lib/datos/modelo.dart` | Clases con **los mismos campos que las columnas de la hoja** (Alumno, Matricula, Horario, Sesion, Agenda, Examen…). Fechas como texto `yyyy-MM-dd` |
+| `lib/datos/aula.dart` | Todos los datos en memoria y las reglas (`filasHoy`, `marcar`, `guardarDiario`…). Cuando haya Firebase, cada método guardará además en la nube |
+| `lib/datos/ejemplo.dart` | Datos inventados |
+| `test/aula_test.dart` | Tests de las reglas |
+| `tool/bajar-letras.js` | Baja Kalam y Nunito (OFL) a `assets/fonts/` |
+| `tool/servir.js` | Sirve `build/web` en http://localhost:8771 |
+
+## Cómo se prueba
+
+- `flutter analyze` y `flutter test` (todos en verde).
+- En el navegador: `flutter build web --release` y `node tool/servir.js` →
+  http://localhost:8771/?hoy=2026-12-17 (en appAcademia hay un `launch.json` con
+  `appaula-web`). Probar con el tamaño de un móvil (412×915).

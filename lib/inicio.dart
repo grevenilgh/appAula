@@ -1,0 +1,185 @@
+// La pantalla principal: la sección elegida y la barra de abajo con las seis
+// secciones (Hoy, Mes, Alumnos, Exámenes, Pagos, Más).
+
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import 'datos/aula.dart';
+import 'estilo.dart';
+import 'hoy_page.dart';
+import 'piezas.dart';
+
+class Inicio extends StatefulWidget {
+  const Inicio({
+    super.key,
+    required this.aula,
+    required this.hoy,
+    this.seccion = 0,
+  });
+  final Aula aula;
+  final DateTime hoy;
+  final int seccion;
+
+  @override
+  State<Inicio> createState() => _InicioState();
+}
+
+const _secciones = [
+  ('📋', 'Hoy'),
+  ('📅', 'Mes'),
+  ('🧒', 'Alumnos'),
+  ('📝', 'Exámenes'),
+  ('💶', 'Pagos'),
+  ('☰', 'Más'),
+];
+
+class _InicioState extends State<Inicio> {
+  late int actual = widget.seccion.clamp(0, _secciones.length - 1);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: actual,
+        children: [
+          HoyPage(aula: widget.aula, hoy: widget.hoy),
+          for (final (icono, nombre) in _secciones.skip(1))
+            _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
+        ],
+      ),
+      bottomNavigationBar: _Barra(
+        actual: actual,
+        onTap: (i) => setState(() => actual = i),
+      ),
+    );
+  }
+}
+
+class _Barra extends StatelessWidget {
+  const _Barra({required this.actual, required this.onTap});
+  final int actual;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFFFFFDF7),
+        border: Border(top: BorderSide(color: C.tinta, width: 2)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 66,
+          child: Row(
+            children: [
+              for (final (i, (icono, nombre)) in _secciones.indexed)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onTap(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: 50,
+                          height: 30,
+                          alignment: Alignment.center,
+                          transform: i == actual
+                              ? (Matrix4.identity()..rotateZ(-3 * pi / 180))
+                              : Matrix4.identity(),
+                          transformAlignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: i == actual
+                                ? const Color(0xFFDBE8F7)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: i == actual
+                                  ? C.tinta
+                                  : Colors.transparent,
+                              width: 1.5,
+                            ),
+                            boxShadow: i == actual
+                                ? const [
+                                    BoxShadow(
+                                      color: Color(0x401F3B60),
+                                      offset: Offset(1.5, 2),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Text(
+                            icono,
+                            style: const TextStyle(fontSize: 19),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          nombre,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: i == actual ? C.azul : C.suave,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sección aún sin hacer.
+class _Pronto extends StatelessWidget {
+  const _Pronto({required this.aula, required this.icono, required this.nombre});
+  final Aula aula;
+  final String icono, nombre;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Cabecera(
+        titulo: nombre,
+        sub: 'en construcción',
+        profesor: aula.profesor?.nombre ?? '',
+      ),
+      Expanded(
+        child: Papel(
+          child: ListView(
+            padding: const EdgeInsets.all(14),
+            children: [
+              Pegatina(
+                cinta: C.cintas[1],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Column(
+                    children: [
+                      Text(icono, style: const TextStyle(fontSize: 40)),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Esta pantalla llega pronto',
+                        style: TextStyle(
+                          fontFamily: F.mano,
+                          fontSize: 21,
+                          color: C.suave,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
