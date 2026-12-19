@@ -1,0 +1,82 @@
+// Sección «Más»: lo que no cabe en la barra de abajo (Horario, Informes,
+// Festivos, Ayuda, Ajustes). Cada una se abre encima, con «‹ Volver».
+
+import 'package:flutter/material.dart';
+
+import 'datos/aula.dart';
+import 'estilo.dart';
+import 'horario_page.dart';
+import 'piezas.dart';
+
+class MasPage extends StatelessWidget {
+  const MasPage({super.key, required this.aula, required this.hoy});
+  final Aula aula;
+  final DateTime hoy;
+
+  void _abrir(BuildContext context, Widget Function(VoidCallback volver) pagina) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (c) => Scaffold(body: pagina(() => Navigator.pop(c))),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final opciones = [
+      ('🗓️', 'Horario', 'La semana de un vistazo; para imprimir y colgar',
+          () => _abrir(context, (v) => HorarioPage(aula: aula, hoy: hoy, onVolver: v))),
+      ('📨', 'Informes', 'Para los padres y de facturación, por WhatsApp', null),
+      ('🎉', 'Festivos del curso', 'Los días sin clase de todo el curso', null),
+      ('❔', 'Ayuda', 'Qué hace cada pantalla', null),
+      ('⚙️', 'Ajustes', 'Usuarios con acceso, copia de seguridad…', null),
+    ];
+    return Column(
+      children: [
+        Cabecera(titulo: 'Más', sub: 'el resto de la app', profesor: aula.profesor?.nombre ?? ''),
+        Expanded(
+          child: Papel(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 28),
+              children: [
+                for (final (i, (icono, titulo, sub, onTap)) in opciones.indexed)
+                  GestureDetector(
+                    onTap: onTap ?? () => aviso(context, '$titulo: llega pronto'),
+                    behavior: HitTestBehavior.opaque,
+                    child: Opacity(
+                      opacity: onTap == null ? .55 : 1,
+                      child: Pegatina(
+                        indice: i,
+                        cinta: i == 0 ? C.cintas[0] : null,
+                        child: Row(
+                          children: [
+                            SizedBox(width: 40, child: Center(child: Text(icono, style: const TextStyle(fontSize: 28)))),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    titulo,
+                                    style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 19, height: 1.15),
+                                  ),
+                                  Text(
+                                    onTap == null ? '$sub · pronto' : sub,
+                                    style: const TextStyle(fontSize: 12.5, color: C.suave),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Text('›', style: TextStyle(fontSize: 26, color: C.suave)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

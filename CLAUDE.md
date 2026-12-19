@@ -64,9 +64,12 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    destino suma también sus horas de horario (la web solo ponía las traídas). **Exámenes**
    (apuntar, para varios con código de grupo, próximos por día con los de esta semana
    resaltados, pasados sin nota, notas recientes; cambiar fecha ofreciendo cambiarla a los
-   compañeros de grupo en la misma fecha, hecho sin nota, quitar).
+   compañeros de grupo en la misma fecha, hecho sin nota, quitar), **Horario** (en «Más»:
+   parrilla L–V × medias horas, se desliza a los lados en el móvil; 🖨 hace un PDF apaisado con
+   el paquete `printing` → diálogo de imprimir/compartir de Android) y la sección **Más**
+   (Horario + lo que falta, marcado «pronto»).
    Faltan: notas de evaluación de la ficha
-   (NOTAS_EVAL), Horario, Informes, Festivos, Ayuda, Ajustes, cambiar de curso,
+   (NOTAS_EVAL), Informes, Festivos, Ayuda, Ajustes, cambiar de curso,
    alumnos compartidos y «Traer del curso anterior».
    **Decidido (2026-12-19):** la misma app se publicará TAMBIÉN como web en Firebase Hosting
    (gratis, plan Spark) para quien use el PC. Una sola app, mismos datos.
@@ -95,6 +98,8 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/examen_form.dart` | Apuntar examen (sin nota = pendiente), poner nota, cambiar nota o borrar, `cambiarFecha()` (con compañeros de grupo), `elegirAlumno()`, `examenVarios()` |
 | `lib/pagos_page.dart` | Pagos: por mes (lista de cobros) y todo el curso (alumnos × meses, filtro por alumno) |
 | `lib/examenes_page.dart` | La agenda de exámenes (= vistaAgenda de la web) |
+| `lib/horario_page.dart` | Parrilla semanal; `pdfHorario()` (PDF A4 apaisado con las letras de la app) e `imprimirHorario()` |
+| `lib/mas_page.dart` | Sección «Más»: Horario, Informes, Festivos, Ayuda, Ajustes |
 | `lib/mes_page.dart` | Calendario del mes, panel del día elegido, `moverClase()` (diálogo) |
 | `lib/cobro_form.dart` | `detalleMes()` (días, horas, extra; con o sin cobro), `cobrar()`, `euros()`, `desglose()`, colores de estado (pagado verde, con ajuste lima con borde rojo, pendiente rojo: los eligió el usuario) |
 | `lib/datos/modelo.dart` | Clases con **los mismos campos que las columnas de la hoja** (Alumno, Matricula, Horario, Sesion, Agenda, Examen…). Fechas como texto `yyyy-MM-dd` |
@@ -102,6 +107,7 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/datos/ejemplo.dart` | Datos inventados |
 | `test/aula_test.dart` | Tests de las reglas |
 | `tool/bajar-letras.js` | Baja Kalam y Nunito (OFL) a `assets/fonts/` |
+| `tool/pdf2png.ps1` | Pasa un PDF a PNG con el lector de Windows (para mirar los PDF que hace la app) |
 | `tool/servir.js` | Sirve `build/web` en http://localhost:8771 |
 
 ## Cómo se prueba

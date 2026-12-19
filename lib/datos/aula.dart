@@ -833,6 +833,54 @@ class Aula extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  // ───────────── Horario semanal (vista Horario) ─────────────
+
+  /// Mi horario semanal con los alumnos activos del curso: cada día, quién
+  /// entra a qué hora (minutos desde las 0:00) y hasta cuándo, y quién viene
+  /// sin hora de entrada. `desde`/`hasta`: el tramo ocupado, redondeado a
+  /// medias horas (null si nadie tiene hora).
+  ({
+    Map<String, List<({Alumno alumno, int ini, int fin})>> eventos,
+    Map<String, List<Alumno>> sinHora,
+    int? desde,
+    int? hasta,
+  }) horarioSemanal(int curso) {
+    final eventos = {for (final d in diasSemana) d: <({Alumno alumno, int ini, int fin})>[]};
+    final sinHora = {for (final d in diasSemana) d: <Alumno>[]};
+    int? minIni, maxFin;
+    for (final a in alumnosDelCurso(curso)) {
+      final h = horario(a.id, curso);
+      if (h == null) continue;
+      for (final d in diasSemana) {
+        final dur = h.horas[d] ?? 0;
+        if (dur <= 0) continue;
+        final e = h.entrada[d] ?? '';
+        final p = e.split(':');
+        final ini = p.length == 2 ? (int.tryParse(p[0]) ?? 0) * 60 + (int.tryParse(p[1]) ?? 0) : null;
+        if (e.isEmpty || ini == null) {
+          sinHora[d]!.add(a);
+          continue;
+        }
+        final fin = ini + (dur * 60).round();
+        eventos[d]!.add((alumno: a, ini: ini, fin: fin));
+        minIni = minIni == null ? ini : min(minIni, ini);
+        maxFin = maxFin == null ? fin : max(maxFin, fin);
+      }
+    }
+    for (final l in eventos.values) {
+      l.sort((x, y) {
+        final c = x.ini.compareTo(y.ini);
+        return c != 0 ? c : comparaNombres(x.alumno.nombre, y.alumno.nombre);
+      });
+    }
+    return (
+      eventos: eventos,
+      sinHora: sinHora,
+      desde: minIni == null ? null : (minIni ~/ 30) * 30,
+      hasta: maxFin == null ? null : ((maxFin + 29) ~/ 30) * 30,
+    );
+  }
 }
 
 /// Texto en minúsculas y sin acentos, para buscar.

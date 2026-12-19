@@ -10,6 +10,7 @@ import 'datos/aula.dart';
 import 'examenes_page.dart';
 import 'estilo.dart';
 import 'hoy_page.dart';
+import 'mas_page.dart';
 import 'mes_page.dart';
 import 'pagos_page.dart';
 import 'piezas.dart';
@@ -68,6 +69,7 @@ class _InicioState extends State<Inicio> {
               2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
               3 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
               4 => PagosPage(aula: widget.aula, hoy: widget.hoy),
+              5 => MasPage(aula: widget.aula, hoy: widget.hoy),
               _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
             },
         ],

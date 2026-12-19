@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  pdf: ^3.14.0
+  printing: ^6.0.0
   url_launcher: ^6.3.3
 
 dev_dependencies:

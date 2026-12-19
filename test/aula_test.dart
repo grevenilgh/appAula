@@ -358,4 +358,18 @@ void main() {
     final l = ['2º Bachillerato', '1º ESO', '6º Primaria', '3º Primaria', '4º ESO']..sort(comparaNiveles);
     expect(l, ['3º Primaria', '6º Primaria', '1º ESO', '4º ESO', '2º Bachillerato']);
   });
+
+  test('horario semanal: entradas, duración, sin hora y tramo ocupado', () {
+    final a = nueva();
+    a.guardarHorario('alm2', 2026, {'L': 1}, {}); // Hugo: lunes sin hora
+    final h = a.horarioSemanal(2026);
+    final lunes = h.eventos['L']!;
+    expect(lunes.first.alumno.nombre, 'Lucía Martínez'); // 16:00, antes que Carla 16:30
+    final lucia = lunes.firstWhere((e) => e.alumno.id == 'alm1');
+    expect((lucia.ini, lucia.fin), (16 * 60, 17 * 60 + 30));
+    expect(h.sinHora['L']!.map((x) => x.id), ['alm2']);
+    expect(h.desde, 16 * 60);
+    expect(h.hasta, 21 * 60); // Mario: 19:00 + 2 h
+    expect(h.eventos['L']!.any((e) => e.alumno.id == 'alm9'), isFalse); // de baja
+  });
 }
