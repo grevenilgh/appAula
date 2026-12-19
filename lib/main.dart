@@ -42,8 +42,12 @@ class AppAula extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Iconos claros sobre la cabecera azul.
-      value: SystemUiOverlayStyle.light,
+      // Iconos claros sobre la cabecera azul; la barra de gestos de abajo,
+      // del color de la barra de secciones.
+      value: SystemUiOverlayStyle.light.copyWith(
+        systemNavigationBarColor: const Color(0xFFFFFDF7),
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
       child: MaterialApp(
         title: 'Aula de estudio',
         debugShowCheckedModeBanner: false,

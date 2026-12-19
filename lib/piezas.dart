@@ -30,6 +30,7 @@ class Pegatina extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tarjeta = Container(
+      width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
         color: fondo,

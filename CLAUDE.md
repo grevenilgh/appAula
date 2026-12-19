@@ -20,9 +20,15 @@ mientras esta se termina.
   «Usuarios con acceso» en Ajustes. Habrá un botón de exportar a Sheets/Excel y una copia en
   Drive como salida de emergencia. Al usuario le da algo de miedo la consola de Firebase: darle
   una guía paso a paso, con qué NO pulsar.
-- **Son datos de menores**: el repositorio será **privado** y nunca lleva datos reales. Los de
-  ejemplo (`lib/datos/ejemplo.dart`) son inventados. Los datos reales del usuario están en
-  `appAcademia/aula-app/local/datos.json` (no copiarlos aquí).
+- **Son datos de menores.** El repositorio (<https://github.com/grevenilgh/appAula>) pasa a
+  **público** (2026-12-19, lo decidió el usuario) para que el aviso de actualización lea las
+  releases sin clave, igual que AppRol. Por eso: **nunca** datos reales en el repositorio (ni
+  capturas con ellos, ni exportaciones, ni `datos-reales/`); los de ejemplo
+  (`lib/datos/ejemplo.dart`) son inventados; los reales están en
+  `appAcademia/aula-app/local/datos.json` (no copiarlos aquí). **Los correos con acceso no van
+  en el código**: la lista de permitidos vive en Firestore, y las reglas la leen de ahí. La
+  configuración de Firebase (`google-services.json`) sí puede ir: no es secreta, protegen las
+  reglas.
 - **Las reglas de la app web valen aquí** mientras no se diga otra cosa. Están en
   `appAcademia/aula-app/docs/ARQUITECTURA.md` y `DECISIONES.md` (curso de sept. a agosto, horas
   previstas selladas, horas extra, clases movidas, modo de pago mes/hora, lente de profesor…).
@@ -52,7 +58,9 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 4. Firebase: guía para el usuario, login con Google, Firestore con caché sin conexión, lista
    de permitidos.
 5. Importar los datos de la hoja actual (exportación de la app web) y exportar a Sheets/Excel.
-6. APK automática con GitHub Actions y aviso de actualización (copiar de AppRol).
+6. **Al final** (lo pidió el usuario): APK automática con GitHub Actions y aviso de
+   actualización (copiar de AppRol). El repositorio ya es público, así que funcionará igual.
+   Mientras tanto se instala por depuración wifi (`adb pair` / `adb connect` + `adb install`).
 
 ## Mapa de ficheros
 
