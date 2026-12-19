@@ -133,8 +133,13 @@ class Sesion {
   bool? asiste;
   num duracion;
   String diario;
-  num horasPrevistas; // se sella al crearla
-  num horasMovidas;
+  /// Horas que le tocaban ese día según su horario: se SELLAN al crear la
+  /// sesión. null = sesión antigua importada, anterior al sellado.
+  num? horasPrevistas;
+
+  /// Horas recuperadas de otro día (clase movida). null = antigua, de antes
+  /// de existir este campo.
+  num? horasMovidas;
 }
 
 /// Examen apuntado y aún sin nota (la AGENDA de la hoja).
@@ -171,6 +176,27 @@ class Examen {
   final String asignatura;
   num nota;
   final String comentario;
+}
+
+/// Un cobro: uno por alumno y mes ('yyyy-MM'). El importe puede diferir del
+/// calculado (descuentos, medio mes…); `nota` lo explica.
+class Pago {
+  Pago({
+    required this.id,
+    required this.idAlumno,
+    required this.mes,
+    required this.importe,
+    this.pagado = true,
+    this.fechaPago = '',
+    this.nota = '',
+  });
+  final String id;
+  final String idAlumno;
+  final String mes;
+  num importe;
+  bool pagado;
+  String fechaPago;
+  String nota;
 }
 
 /// Curso escolar = año en que empieza: de septiembre a agosto.

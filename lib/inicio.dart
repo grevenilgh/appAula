@@ -9,6 +9,7 @@ import 'alumnos_page.dart';
 import 'datos/aula.dart';
 import 'estilo.dart';
 import 'hoy_page.dart';
+import 'pagos_page.dart';
 import 'piezas.dart';
 
 class Inicio extends StatefulWidget {
@@ -48,6 +49,7 @@ class _InicioState extends State<Inicio> {
             switch (i) {
               0 => HoyPage(aula: widget.aula, hoy: widget.hoy),
               2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
+              4 => PagosPage(aula: widget.aula, hoy: widget.hoy),
               _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
             },
         ],

@@ -13,6 +13,7 @@ void main() {
     cargarEjemplo(a, jueves);
     // Sin las marcas de ejemplo, para partir de limpio.
     a.sesiones.clear();
+    a.pagos.clear();
     return a;
   }
 
@@ -151,5 +152,109 @@ void main() {
     a.guardarDiario('2026-12-17', 'alm1', 'solo nota', 1); // sin marcar
     final r = a.resumenMensual('alm1', 2026)['2026-12']!;
     expect((r.dias, r.asiste, r.faltas), (2, 1, 1));
+  });
+
+  group('facturación', () {
+    // Lucía: mensualidad 90 €, extra 12 €/h; L X J 1,5 h.
+    test('mensualidad + horas extra (lo que pasa de su horario)', () {
+      final a = nueva();
+      a.marcar('2026-12-14', 'alm1', true); // lunes 1,5
+      a.guardarDiario('2026-12-16', 'alm1', 'largo', 2.5); // miércoles: 1 h extra
+      a.marcar('2026-12-16', 'alm1', true);
+      final f = a.calcularMes('alm1', '2026-12');
+      expect(f.horas, 4);
+      expect(f.horasExtra, 1);
+      expect(f.importeCalc, 90 + 12);
+      expect(f.estado, 'pendiente');
+    });
+
+    test('día suelto que no le tocaba: cuenta entero como extra', () {
+      final a = nueva();
+      a.anadirNoPrevisto('2026-12-15', 'alm1'); // martes, no viene
+      final f = a.calcularMes('alm1', '2026-12');
+      expect(f.horasExtra, 1);
+    });
+
+    test('clase movida: las horas recuperadas no son extra', () {
+      final a = nueva();
+      a.marcar('2026-12-14', 'alm1', true);
+      final s = a.sesion('2026-12-14', 'alm1')!
+        ..duracion = 3
+        ..horasMovidas = 1.5
+        ..diario = 'Repaso (Clase movida del 10/12)';
+      expect(s.horasPrevistas, 1.5);
+      expect(a.calcularMes('alm1', '2026-12').horasExtra, 0);
+      // Sesión antigua importada (sin HorasMovidas): exenta entera.
+      s
+        ..horasMovidas = null
+        ..duracion = 5;
+      expect(a.calcularMes('alm1', '2026-12').horasExtra, 0);
+    });
+
+    test('sesión antigua sin horas selladas: usa el horario', () {
+      final a = nueva();
+      a.marcar('2026-12-14', 'alm1', true);
+      a.sesion('2026-12-14', 'alm1')!
+        ..horasPrevistas = null
+        ..duracion = 2;
+      expect(a.calcularMes('alm1', '2026-12').horasExtra, .5);
+    });
+
+    test('por horas: horas asistidas × tarifa; las faltas no cuentan', () {
+      final a = nueva();
+      a.matricula('alm1', 2026)!
+        ..modoPago = 'hora'
+        ..tarifaHora = 10;
+      a.marcar('2026-12-14', 'alm1', true);
+      a.marcar('2026-12-16', 'alm1', false);
+      a.marcar('2026-12-17', 'alm1', true);
+      final f = a.calcularMes('alm1', '2026-12');
+      expect(f.horas, 3);
+      expect(f.importeCalc, 30);
+      expect(f.horasExtra, 0);
+    });
+
+    test('cobrar, cobro distinto (parcial) y quitar el cobro', () {
+      final a = nueva();
+      a.cobrar('alm2', '2026-12', importe: 90, fecha: '2026-12-05');
+      expect(a.calcularMes('alm2', '2026-12').estado, 'pagado');
+      a.cobrar('alm2', '2026-12', importe: 45, fecha: '2026-12-05', nota: 'medio mes');
+      final f = a.calcularMes('alm2', '2026-12');
+      expect(f.estado, 'parcial');
+      expect(f.importe, 45);
+      expect(a.pagos.length, 1);
+      a.quitarCobro('alm2', '2026-12');
+      final g = a.calcularMes('alm2', '2026-12');
+      expect(g.estado, 'pendiente');
+      expect(g.importe, 90);
+      expect(g.pago!.nota, 'medio mes');
+    });
+
+    test('lista del mes: activos sí; de baja solo con clases o pago', () {
+      final a = nueva();
+      List<String> ids() => a.facturasMes('2026-12').map((f) => f.alumno.id).toList();
+      expect(ids(), isNot(contains('alm9')));
+      expect(ids(), contains('alm1'));
+      a.anadirNoPrevisto('2026-12-14', 'alm9');
+      expect(ids(), contains('alm9'));
+      expect(a.facturasMes('2026-12').firstWhere((f) => f.alumno.id == 'alm9').baja, isTrue);
+    });
+
+    test('todo el curso: meses con clases o pagos de cada alumno', () {
+      final a = nueva();
+      a.marcar('2026-10-05', 'alm1', true);
+      a.marcar('2026-12-14', 'alm1', true);
+      a.cobrar('alm1', '2026-10', importe: 90, fecha: '2026-10-03');
+      final fila = a.cursoPagos(2026).firstWhere((x) => x.alumno.id == 'alm1');
+      expect(fila.meses.map((f) => f.mes), ['2026-10', '2026-12']);
+      expect(a.cursoPagos(2025), isEmpty);
+    });
+
+    test('el resumen mensual trae las horas extra', () {
+      final a = nueva();
+      a.guardarDiario('2026-12-16', 'alm1', '', 2.5);
+      a.marcar('2026-12-16', 'alm1', true);
+      expect(a.resumenMensual('alm1', 2026)['2026-12']!.extra, 1);
+    });
   });
 }

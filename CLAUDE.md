@@ -54,16 +54,19 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 2. ~~Esqueleto~~: hecho (estilo, barra de seis secciones, **Hoy** funcionando con datos de ejemplo
    en memoria).
 3. Pasar el resto de pantallas una a una. Hechas: **Hoy**, **Alumnos** (lista + ficha con
-   contacto, horario, asistencia por mes, exámenes y últimas clases; alta y edición).
-   Faltan: Pagos (y con ella la **facturación** de la ficha y las **horas extra** del resumen
-   mensual: el cálculo es `calcularMesAlumno` de la app web), notas de evaluación de la ficha
+   contacto, horario, asistencia por mes con horas extra, exámenes, últimas clases y
+   facturación; alta y edición) y **Pagos** (por mes y todo el curso, detalle, cobrar y quitar
+   el cobro; el cálculo es `calcularMes` = `calcularMesAlumno` de la app web).
+   Faltan: notas de evaluación de la ficha
    (NOTAS_EVAL), Mes, Exámenes, Horario, Informes, Festivos, Ayuda, Ajustes, cambiar de curso,
    alumnos compartidos y «Traer del curso anterior».
-   **Posible:** la misma app publicada como web (Firebase Hosting, gratis) para quien prefiera
-   el PC; lo preguntó el usuario. Decidirlo al llegar a Firebase.
+   **Decidido (2026-12-19):** la misma app se publicará TAMBIÉN como web en Firebase Hosting
+   (gratis, plan Spark) para quien use el PC. Una sola app, mismos datos.
 4. Firebase: guía para el usuario, login con Google, Firestore con caché sin conexión, lista
    de permitidos.
-5. Importar los datos de la hoja actual (exportación de la app web) y exportar a Sheets/Excel.
+5. **Importar los datos de la hoja de Google actual a Firestore** (imprescindible, lo recordó el
+   usuario): cada pestaña → una colección, cada fila → un documento con las mismas columnas
+   (los IDs se conservan, así las relaciones siguen valiendo). Y exportar a Sheets/Excel.
 6. **Al final** (lo pidió el usuario): APK automática con GitHub Actions y aviso de
    actualización (copiar de AppRol). El repositorio ya es público, así que funcionará igual.
    Mientras tanto se instala por depuración wifi (`adb pair` / `adb connect` + `adb install`).
@@ -81,6 +84,8 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/ficha_page.dart` | Ficha: contacto (WhatsApp con 34 delante si son 9 cifras, llamar), horario, asistencia por mes, exámenes con gráfica, últimas clases |
 | `lib/alumno_form.dart` | Formularios: datos del alumno + matrícula del curso (nivel, forma de pago, tarifas, activo) y horario semanal |
 | `lib/examen_form.dart` | Apuntar examen (sin nota = pendiente), poner nota, cambiar nota o borrar |
+| `lib/pagos_page.dart` | Pagos: por mes (lista de cobros) y todo el curso (alumnos × meses, filtro por alumno) |
+| `lib/cobro_form.dart` | `detalleMes()` (días, horas, extra; con o sin cobro), `cobrar()`, `euros()`, `desglose()`, colores de estado (pagado verde, con ajuste lima con borde rojo, pendiente rojo: los eligió el usuario) |
 | `lib/datos/modelo.dart` | Clases con **los mismos campos que las columnas de la hoja** (Alumno, Matricula, Horario, Sesion, Agenda, Examen…). Fechas como texto `yyyy-MM-dd` |
 | `lib/datos/aula.dart` | Todos los datos en memoria y las reglas (`filasHoy`, `marcar`, `guardarDiario`…). Cuando haya Firebase, cada método guardará además en la nube |
 | `lib/datos/ejemplo.dart` | Datos inventados |

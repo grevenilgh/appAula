@@ -9,6 +9,8 @@
 //   (asiste = null), sin borrar la sesión ni el diario.
 // - Las horas previstas se SELLAN al crear la sesión.
 
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import 'modelo.dart';
@@ -41,6 +43,7 @@ class Aula extends ChangeNotifier {
   final sesiones = <Sesion>[];
   final agenda = <Agenda>[];
   final examenes = <Examen>[];
+  final pagos = <Pago>[];
   final festivos = <String>{};
 
   Profesor? get profesor =>
@@ -134,7 +137,8 @@ class Aula extends ChangeNotifier {
     } else {
       s.asiste = s.asiste == valor ? null : valor;
       if (s.asiste == true && s.duracion == 0) {
-        s.duracion = s.horasPrevistas > 0 ? s.horasPrevistas : 1;
+        final p = s.horasPrevistas ?? 0;
+        s.duracion = p > 0 ? p : 1;
       }
     }
     notifyListeners();
@@ -304,9 +308,9 @@ class Aula extends ChangeNotifier {
           .toList()
         ..sort((a, b) => b.fecha.compareTo(a.fecha));
 
-  /// Asistencia por mes del curso ('yyyy-MM' → días, asiste, faltas). Solo
-  /// cuentan las sesiones marcadas (asiste o falta).
-  Map<String, ({int dias, int asiste, int faltas})> resumenMensual(
+  /// Asistencia por mes del curso ('yyyy-MM' → días, asiste, faltas y horas
+  /// extra). Solo cuentan las sesiones marcadas (asiste o falta).
+  Map<String, ({int dias, int asiste, int faltas, num extra})> resumenMensual(
     String idAlumno,
     int curso,
   ) {
@@ -321,9 +325,17 @@ class Aula extends ChangeNotifier {
         faltas: x.faltas + (s.asiste! ? 0 : 1),
       );
     }
-    return Map.fromEntries(
-      r.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
-    );
+    final meses = r.keys.toList()..sort();
+    return {
+      for (final mes in meses)
+        mes: (
+          dias: r[mes]!.dias,
+          asiste: r[mes]!.asiste,
+          faltas: r[mes]!.faltas,
+          // El mismo cálculo que la facturación, con las clases de la lente.
+          extra: calcularMes(idAlumno, mes, soloMias: true).horasExtra,
+        ),
+    };
   }
 
   // ───────────── Exámenes ─────────────
@@ -423,6 +435,193 @@ class Aula extends ChangeNotifier {
     if (nota != null) e.nota = nota;
     notifyListeners();
   }
+
+  // ───────────── Facturación (= calcularMesAlumno de la app web) ─────────────
+
+  Profesor? profesorDe(String id) =>
+      profesores.where((p) => p.id == id).firstOrNull;
+
+  Pago? pago(String idAlumno, String mes) => pagos
+      .where((p) => p.idAlumno == idAlumno && p.mes == mes)
+      .firstOrNull;
+
+  /// Lo que paga un alumno un mes. Cuenta las clases de TODOS sus profesores
+  /// (la facturación es global), salvo `soloMias` (para la ficha, que enseña
+  /// lo de la lente).
+  FacturaMes calcularMes(String idAlumno, String mes, {bool soloMias = false}) {
+    final a = alumno(idAlumno)!;
+    final curso = cursoDe(fechaDe('$mes-15'));
+    final m = matricula(idAlumno, curso);
+    final modo = (m?.modoPago == 'hora' || m?.modoPago == 'dia') ? 'hora' : 'mes';
+    final asistidas =
+        sesiones
+            .where(
+              (s) =>
+                  s.idAlumno == idAlumno &&
+                  s.fecha.startsWith(mes) &&
+                  s.asiste == true &&
+                  (!soloMias || s.idProfesor == idProfesor),
+            )
+            .toList()
+          ..sort((x, y) => x.fecha.compareTo(y.fecha));
+    num horas = 0, extra = 0;
+    final porProf = <String, ({num horas, num extra})>{};
+    final detalle = <DiaFactura>[];
+    for (final s in asistidas) {
+      final dia = diaDe(fechaDe(s.fecha));
+      // Las horas que le tocaban: las SELLADAS; si es una sesión antigua, las
+      // del horario actual con ese profesor.
+      final previstas =
+          s.horasPrevistas ??
+          (dia == null
+              ? 0
+              : horarios
+                        .where(
+                          (h) =>
+                              h.idAlumno == idAlumno &&
+                              h.idProfesor == s.idProfesor &&
+                              h.curso == curso,
+                        )
+                        .firstOrNull
+                        ?.horas[dia] ??
+                    0);
+      final dur = s.duracion > 0 ? s.duracion : (previstas > 0 ? previstas : 1);
+      final movida = RegExp(r'\(Clase movida del \d').hasMatch(s.diario);
+      final recuperadas = s.horasMovidas ?? 0;
+      // Movidas de antes de existir HorasMovidas: no cuentan como extra.
+      final legado = movida && s.horasMovidas == null;
+      final e = legado ? 0 : max(0, dur - previstas - recuperadas);
+      horas += dur;
+      extra += e;
+      final prof = profesorDe(s.idProfesor)?.nombre ?? '';
+      final x = porProf[prof] ?? (horas: 0, extra: 0);
+      porProf[prof] = (horas: x.horas + dur, extra: x.extra + e);
+      detalle.add(
+        DiaFactura(
+          fecha: s.fecha,
+          horas: dur,
+          previstas: previstas,
+          recuperadas: recuperadas,
+          extra: e,
+          movida: movida,
+          profesor: prof,
+        ),
+      );
+    }
+    final tMes = m?.tarifaMes ?? 0;
+    final tHora = m?.tarifaHora ?? 0;
+    final tExtra = m?.tarifaHoraExtra ?? 0;
+    return FacturaMes(
+      alumno: a,
+      mes: mes,
+      modo: modo,
+      baja: !(m?.activo ?? false),
+      horas: horas,
+      horasExtra: extra,
+      tarifaMes: tMes,
+      tarifaHora: tHora,
+      tarifaExtra: tExtra,
+      importeCalc: modo == 'hora' ? horas * tHora : tMes + extra * tExtra,
+      detalle: detalle,
+      porProfesor: porProf,
+      pago: pago(idAlumno, mes),
+    );
+  }
+
+  /// La lista de cobros de un mes: mis alumnos (o con los que di clase ese
+  /// mes), activos, o de baja con clases o pago ese mes.
+  List<FacturaMes> facturasMes(String mes) {
+    final curso = cursoDe(fechaDe('$mes-15'));
+    bool conSesiones(String id, {bool mias = false}) => sesiones.any(
+      (s) =>
+          s.idAlumno == id &&
+          s.fecha.startsWith(mes) &&
+          (!mias || s.idProfesor == idProfesor),
+    );
+    final l = alumnos
+        .where(
+          (a) =>
+              (esMio(a.id, curso) || conSesiones(a.id, mias: true)) &&
+              (esActivo(a.id, curso) ||
+                  conSesiones(a.id) ||
+                  pago(a.id, mes) != null),
+        )
+        .map((a) => calcularMes(a.id, mes))
+        .toList();
+    l.sort((x, y) => comparaNombres(x.alumno.nombre, y.alumno.nombre));
+    return l;
+  }
+
+  /// Los meses del curso con algo que cobrar (o cobrado) de un alumno.
+  List<FacturaMes> facturacionAlumno(
+    String idAlumno,
+    int curso, {
+    bool soloMias = false,
+  }) {
+    bool delCurso(String mes) => cursoDe(fechaDe('$mes-15')) == curso;
+    final meses = <String>{
+      for (final s in sesiones)
+        if (s.idAlumno == idAlumno && s.asiste == true) s.fecha.substring(0, 7),
+      for (final p in pagos)
+        if (p.idAlumno == idAlumno) p.mes,
+    }.where(delCurso).toList()..sort();
+    return meses
+        .map((m) => calcularMes(idAlumno, m, soloMias: soloMias))
+        .where((f) => f.importeCalc > 0 || f.pago != null)
+        .toList();
+  }
+
+  /// Todo el curso: una fila por alumno (míos o con clases conmigo) con sus
+  /// meses facturados.
+  List<({Alumno alumno, List<FacturaMes> meses})> cursoPagos(int curso) {
+    final l = <({Alumno alumno, List<FacturaMes> meses})>[];
+    for (final a in alumnos) {
+      final mio =
+          esMio(a.id, curso) ||
+          sesiones.any(
+            (s) =>
+                s.idAlumno == a.id &&
+                s.idProfesor == idProfesor &&
+                cursoDe(fechaDe(s.fecha)) == curso,
+          );
+      if (!mio) continue;
+      final meses = facturacionAlumno(a.id, curso);
+      if (meses.isNotEmpty) l.add((alumno: a, meses: meses));
+    }
+    l.sort((x, y) => comparaNombres(x.alumno.nombre, y.alumno.nombre));
+    return l;
+  }
+
+  /// Apunta el cobro de un mes (o lo corrige si ya estaba).
+  void cobrar(
+    String idAlumno,
+    String mes, {
+    required num importe,
+    required String fecha,
+    String nota = '',
+  }) {
+    var p = pago(idAlumno, mes);
+    if (p == null) {
+      p = Pago(id: uid(), idAlumno: idAlumno, mes: mes, importe: importe);
+      pagos.add(p);
+    }
+    p
+      ..importe = importe
+      ..pagado = true
+      ..fechaPago = fecha
+      ..nota = nota.trim();
+    notifyListeners();
+  }
+
+  /// Quita el cobro: queda pendiente (se conserva el registro y su nota).
+  void quitarCobro(String idAlumno, String mes) {
+    final p = pago(idAlumno, mes);
+    if (p == null) return;
+    p
+      ..pagado = false
+      ..fechaPago = '';
+    notifyListeners();
+  }
 }
 
 /// Texto en minúsculas y sin acentos, para buscar.
@@ -441,4 +640,56 @@ String sinAcentos(String s) {
 int comparaNombres(String x, String y) {
   final c = sinAcentos(x).compareTo(sinAcentos(y));
   return c != 0 ? c : x.compareTo(y);
+}
+
+/// Un día asistido dentro de la facturación del mes.
+class DiaFactura {
+  DiaFactura({
+    required this.fecha,
+    required this.horas,
+    required this.previstas,
+    required this.recuperadas,
+    required this.extra,
+    required this.movida,
+    required this.profesor,
+  });
+  final String fecha, profesor;
+  final num horas, previstas, recuperadas, extra;
+  final bool movida;
+}
+
+/// La facturación de un alumno en un mes.
+class FacturaMes {
+  FacturaMes({
+    required this.alumno,
+    required this.mes,
+    required this.modo,
+    required this.baja,
+    required this.horas,
+    required this.horasExtra,
+    required this.tarifaMes,
+    required this.tarifaHora,
+    required this.tarifaExtra,
+    required this.importeCalc,
+    required this.detalle,
+    required this.porProfesor,
+    required this.pago,
+  });
+  final Alumno alumno;
+  final String mes, modo; // modo: 'mes' | 'hora'
+  final bool baja;
+  final num horas, horasExtra, tarifaMes, tarifaHora, tarifaExtra, importeCalc;
+  final List<DiaFactura> detalle;
+  final Map<String, ({num horas, num extra})> porProfesor;
+  final Pago? pago;
+
+  bool get pagado => pago?.pagado ?? false;
+
+  /// Lo cobrado si está pagado (manda sobre lo calculado); si no, lo calculado.
+  num get importe => pagado ? pago!.importe : importeCalc;
+
+  /// pagado / parcial (cobrado distinto de lo calculado) / pendiente.
+  String get estado => !pagado
+      ? 'pendiente'
+      : ((pago!.importe - importeCalc).abs() > 0.005 ? 'parcial' : 'pagado');
 }

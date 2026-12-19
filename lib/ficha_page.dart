@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'alumno_form.dart';
+import 'cobro_form.dart';
 import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
@@ -65,6 +66,8 @@ class FichaPage extends StatelessWidget {
                       _Examenes(aula: aula, idAlumno: idAlumno, hoy: fechaTexto(hoy)),
                       const TituloSeccion('Últimas clases'),
                       _Sesiones(aula: aula, idAlumno: idAlumno),
+                      const TituloSeccion('Facturación'),
+                      _Facturacion(aula: aula, idAlumno: idAlumno, curso: curso, hoy: fechaTexto(hoy)),
                     ],
                   ),
                 ),
@@ -268,6 +271,9 @@ class _Asistencia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = aula.resumenMensual(idAlumno, curso);
+    final m = aula.matricula(idAlumno, curso);
+    // Horas extra: solo en mensualidad (por horas, cada hora vale igual).
+    final conExtra = !(m?.modoPago == 'hora' || m?.modoPago == 'dia');
     if (r.isEmpty) {
       return const Pegatina(
         child: Text('Aún no hay clases este curso.', style: TextStyle(color: C.suave)),
@@ -284,6 +290,7 @@ class _Asistencia extends StatelessWidget {
               Expanded(flex: 2, child: Text('Clases', style: cab, textAlign: TextAlign.center)),
               Expanded(flex: 2, child: Text('Asiste', style: cab, textAlign: TextAlign.center)),
               Expanded(flex: 2, child: Text('Faltas', style: cab, textAlign: TextAlign.center)),
+              if (conExtra) Expanded(flex: 2, child: Text('Extra', style: cab, textAlign: TextAlign.center)),
             ],
           ),
           const Divider(height: 12),
@@ -326,6 +333,18 @@ class _Asistencia extends StatelessWidget {
                             ),
                     ),
                   ),
+                  if (conExtra)
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        e.value.extra > 0 ? horasTexto(e.value.extra) : '0',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: e.value.extra > 0 ? C.avisoTexto : C.suave,
+                          fontWeight: e.value.extra > 0 ? FontWeight.w800 : FontWeight.w500,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -583,6 +602,93 @@ class _Sesiones extends StatelessWidget {
                   ),
               ],
             ),
+    );
+  }
+}
+
+/// La facturación del curso: una casilla por mes (verde pagado, lima con
+/// ajuste, rojo pendiente). Solo consulta: se cobra desde Pagos.
+class _Facturacion extends StatelessWidget {
+  const _Facturacion({required this.aula, required this.idAlumno, required this.curso, required this.hoy});
+  final Aula aula;
+  final String idAlumno, hoy;
+  final int curso;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = aula.facturacionAlumno(idAlumno, curso);
+    if (l.isEmpty) {
+      return const Pegatina(
+        child: Text('Nada facturado este curso.', style: TextStyle(color: C.suave)),
+      );
+    }
+    final total = l.fold<num>(0, (t, f) => t + f.importeCalc);
+    final pagado = l.where((f) => f.pagado).fold<num>(0, (t, f) => t + f.importe);
+    final pendiente = l.where((f) => !f.pagado).fold<num>(0, (t, f) => t + f.importeCalc);
+    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    return Pegatina(
+      indice: 5,
+      cinta: C.cintas[3],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(
+            TextSpan(
+              style: const TextStyle(fontSize: 13.5),
+              children: [
+                const TextSpan(text: 'Facturado '),
+                TextSpan(text: euros(total), style: const TextStyle(fontWeight: FontWeight.w800)),
+                const TextSpan(text: ' · Pagado '),
+                TextSpan(text: euros(pagado), style: const TextStyle(fontWeight: FontWeight.w800, color: C.si)),
+                if (pendiente > 0) ...[
+                  const TextSpan(text: ' · Debe '),
+                  TextSpan(text: euros(pendiente), style: const TextStyle(fontWeight: FontWeight.w800, color: C.no)),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final f in l)
+                GestureDetector(
+                  onTap: () => detalleMes(context, aula, idAlumno, f.mes, conCobro: false, hoy: hoy),
+                  child: Builder(
+                    builder: (_) {
+                      final col = coloresEstado(f.estado);
+                      return Container(
+                        width: 70,
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(
+                          color: col.fondo,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: col.borde, width: f.estado == 'parcial' ? 2 : 1.5),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              meses[int.parse(f.mes.substring(5)) - 1],
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: col.texto),
+                            ),
+                            Text(
+                              euros(f.importe),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: col.texto),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text('Toca un mes para ver el detalle. Se cobra desde Pagos.',
+              style: TextStyle(fontSize: 12, color: C.suave)),
+        ],
+      ),
     );
   }
 }

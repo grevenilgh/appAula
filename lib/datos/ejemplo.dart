@@ -98,6 +98,32 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
     }
   }
 
+  // Algún día que se quedó más rato (horas extra) y la tarifa por horas de Mario.
+  final ultimoJueves = aula.sesionesDe('alm3').where((x) => x.asiste == true).firstOrNull;
+  if (ultimoJueves != null) ultimoJueves.duracion = 3;
+  aula.matricula('alm8', curso)!
+    ..modoPago = 'hora'
+    ..tarifaHora = 14;
+
+  // Cobros: el mes pasado casi todo pagado (Hugo, medio mes; Sara, pendiente);
+  // este mes, algunos ya han pagado.
+  final mesPasado = fechaTexto(DateTime(hoy.year, hoy.month - 1, 1)).substring(0, 7);
+  final esteMes = h.substring(0, 7);
+  for (final f in aula.facturasMes(mesPasado)) {
+    final id = f.alumno.id;
+    if (id == 'alm3') continue;
+    aula.cobrar(
+      id,
+      mesPasado,
+      importe: id == 'alm2' ? f.importeCalc / 2 : f.importeCalc,
+      fecha: '$mesPasado-05',
+      nota: id == 'alm2' ? 'Entró a mitad de mes' : '',
+    );
+  }
+  for (final id in ['alm2', 'alm4', 'alm5', 'alm6']) {
+    aula.cobrar(id, esteMes, importe: aula.calcularMes(id, esteMes).importeCalc, fecha: '$esteMes-03');
+  }
+
   // Un par de alumnos ya marcados hoy, para que se vea cómo queda.
   for (final a in aula.filasHoy(h).take(2)) {
     aula.marcar(h, a.alumno.id, true);
