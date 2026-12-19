@@ -44,7 +44,8 @@ class Aula extends ChangeNotifier {
   final agenda = <Agenda>[];
   final examenes = <Examen>[];
   final pagos = <Pago>[];
-  final festivos = <String>{};
+  /// Festivos: fecha → motivo (puede ir vacío). Solo informan, no bloquean.
+  final festivos = <String, String>{};
 
   Profesor? get profesor =>
       profesores.where((p) => p.id == idProfesor).firstOrNull;
@@ -67,7 +68,7 @@ class Aula extends ChangeNotifier {
       )
       .firstOrNull;
 
-  bool esFestivo(String fecha) => festivos.contains(fecha);
+  bool esFestivo(String fecha) => festivos.containsKey(fecha);
 
   Sesion? sesion(String fecha, String idAlumno) => sesiones
       .where(
@@ -622,6 +623,129 @@ class Aula extends ChangeNotifier {
       ..fechaPago = '';
     notifyListeners();
   }
+
+  // ───────────── Calendario (vista Mes) ─────────────
+
+  /// Lo que se ve un día del calendario: una entrada por alumno. Los
+  /// previstos por horario solo de `hoy` en adelante (en días pasados, solo lo
+  /// apuntado de verdad: el horario actual falsearía el histórico). En
+  /// festivo, nadie previsto (como en Hoy).
+  List<DiaAlumno> diaCalendario(String fecha, {required String hoy}) {
+    final d = fechaDe(fecha);
+    final dia = diaDe(d);
+    final curso = cursoDe(d);
+    final ids = <String>{};
+    if (dia != null && fecha.compareTo(hoy) >= 0 && !esFestivo(fecha)) {
+      for (final a in alumnosDelCurso(curso)) {
+        if ((horario(a.id, curso)?.horas[dia] ?? 0) > 0) ids.add(a.id);
+      }
+    }
+    for (final s in sesiones) {
+      if (s.fecha == fecha && s.idProfesor == idProfesor) ids.add(s.idAlumno);
+    }
+    final l = <DiaAlumno>[];
+    for (final id in ids) {
+      final a = alumno(id);
+      if (a == null) continue;
+      final s = sesion(fecha, id);
+      final estado = s == null
+          ? 'previsto'
+          : RegExp(r'\(Movida al \d').hasMatch(s.diario)
+          ? 'movida'
+          : s.asiste == true
+          ? 'asiste'
+          : s.asiste == false
+          ? 'falta'
+          : 'previsto';
+      l.add(
+        DiaAlumno(
+          alumno: a,
+          estado: estado,
+          entrada: dia == null ? '' : (horario(id, curso)?.entrada[dia] ?? ''),
+          sesion: s,
+        ),
+      );
+    }
+    l.sort((x, y) {
+      final ex = x.entrada.isEmpty ? '99' : x.entrada;
+      final ey = y.entrada.isEmpty ? '99' : y.entrada;
+      final c = ex.compareTo(ey);
+      return c != 0 ? c : comparaNombres(x.alumno.nombre, y.alumno.nombre);
+    });
+    return l;
+  }
+
+  /// Exámenes del día de mis alumnos: apuntados sin nota y ya calificados.
+  ({List<Agenda> pendientes, List<Examen> notas}) examenesDia(String fecha) {
+    final curso = cursoDe(fechaDe(fecha));
+    bool mio(String id) => esMio(id, curso);
+    return (
+      pendientes: agenda.where((g) => g.fecha == fecha && !g.hecho && mio(g.idAlumno)).toList(),
+      notas: examenes.where((e) => e.fecha == fecha && mio(e.idAlumno)).toList(),
+    );
+  }
+
+  /// Marca o quita un festivo.
+  void ponerFestivo(String fecha, String? motivo) {
+    if (motivo == null) {
+      festivos.remove(fecha);
+    } else {
+      festivos[fecha] = motivo.trim();
+    }
+    notifyListeners();
+  }
+
+  /// Mueve la clase de un día a otro (no es falta). El origen queda sin
+  /// marcar con «(Movida al dd/mm)»; el destino ACUMULA las horas y anota
+  /// «(Clase movida del dd/mm)»; las horas traídas van a `horasMovidas` para
+  /// que no cuenten como extra. (= apiMoverSesion de la web, con una mejora:
+  /// si el destino era día de clase pero aún sin apuntar, también suma sus
+  /// horas de horario; la web solo ponía las traídas.)
+  void moverClase(String idAlumno, String origen, String destino) {
+    String dm(String f) => '${f.substring(8, 10)}/${f.substring(5, 7)}';
+    final notaO = '(Movida al ${dm(destino)})';
+    final notaD = '(Clase movida del ${dm(origen)})';
+    String junta(String a, String b) => a.isEmpty ? b : '$a $b';
+    final so = sesion(origen, idAlumno);
+    final sd = sesion(destino, idAlumno);
+    final hO = horasPrevistas(idAlumno, origen);
+    final hD = horasPrevistas(idAlumno, destino);
+    final dur = (so != null && so.duracion > 0) ? so.duracion : (hO > 0 ? hO : 1);
+    if (sd != null) {
+      sd.duracion = (sd.duracion > 0 ? sd.duracion : (hD > 0 ? hD : 1)) + dur;
+      sd.horasMovidas = (sd.horasMovidas ?? 0) + dur;
+      sd.diario = junta(sd.diario, notaD);
+    } else {
+      sesiones.add(
+        Sesion(
+          id: uid(),
+          fecha: destino,
+          idAlumno: idAlumno,
+          idProfesor: idProfesor,
+          duracion: hD + dur,
+          diario: notaD,
+          horasPrevistas: hD,
+          horasMovidas: dur,
+        ),
+      );
+    }
+    if (so != null) {
+      so.asiste = null;
+      so.diario = junta(so.diario, notaO);
+    } else {
+      sesiones.add(
+        Sesion(
+          id: uid(),
+          fecha: origen,
+          idAlumno: idAlumno,
+          idProfesor: idProfesor,
+          diario: notaO,
+          horasPrevistas: hO,
+        ),
+      );
+    }
+    notifyListeners();
+  }
 }
 
 /// Texto en minúsculas y sin acentos, para buscar.
@@ -692,4 +816,13 @@ class FacturaMes {
   String get estado => !pagado
       ? 'pendiente'
       : ((pago!.importe - importeCalc).abs() > 0.005 ? 'parcial' : 'pagado');
+}
+
+/// Un alumno en un día del calendario. `estado`: asiste, falta, previsto
+/// (o sin marcar) o movida.
+class DiaAlumno {
+  DiaAlumno({required this.alumno, required this.estado, required this.entrada, this.sesion});
+  final Alumno alumno;
+  final String estado, entrada;
+  final Sesion? sesion;
 }

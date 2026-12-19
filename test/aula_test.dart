@@ -49,7 +49,7 @@ void main() {
   test('fin de semana y festivo: nadie previsto', () {
     final a = nueva();
     expect(a.filasHoy('2026-12-19'), isEmpty);
-    a.festivos.add(f);
+    a.festivos[f] = 'Puente';
     expect(a.filasHoy(f), isEmpty);
   });
 
@@ -255,6 +255,64 @@ void main() {
       a.guardarDiario('2026-12-16', 'alm1', '', 2.5);
       a.marcar('2026-12-16', 'alm1', true);
       expect(a.resumenMensual('alm1', 2026)['2026-12']!.extra, 1);
+    });
+  });
+
+  group('calendario', () {
+    test('previstos solo de hoy en adelante; en el pasado, solo lo apuntado', () {
+      final a = nueva();
+      // Lucía viene L X J. Hoy = jueves 17.
+      List<String> dia(String fe) =>
+          a.diaCalendario(fe, hoy: f).map((x) => x.alumno.id).toList();
+      expect(dia('2026-12-21'), contains('alm1')); // lunes futuro
+      expect(dia('2026-12-14'), isNot(contains('alm1'))); // lunes pasado sin apuntar
+      a.marcar('2026-12-14', 'alm1', false);
+      final x = a.diaCalendario('2026-12-14', hoy: f).single;
+      expect((x.alumno.id, x.estado), ('alm1', 'falta'));
+    });
+
+    test('mover una clase: origen «movida», destino con las horas', () {
+      final a = nueva();
+      a.moverClase('alm1', '2026-12-14', '2026-12-15'); // lunes → martes
+      final o = a.sesion('2026-12-14', 'alm1')!;
+      expect(o.asiste, isNull);
+      expect(o.diario, '(Movida al 15/12)');
+      final d = a.sesion('2026-12-15', 'alm1')!;
+      expect(d.duracion, 1.5);
+      expect(d.horasMovidas, 1.5);
+      expect(d.diario, '(Clase movida del 14/12)');
+      expect(
+        a.diaCalendario('2026-12-14', hoy: '2026-12-01').firstWhere((x) => x.alumno.id == 'alm1').estado,
+        'movida',
+      );
+      // Al venir el martes, esas horas no son extra.
+      a.marcar('2026-12-15', 'alm1', true);
+      expect(a.calcularMes('alm1', '2026-12').horasExtra, 0);
+    });
+
+    test('mover a un día que ya tenía clase: se acumulan las horas', () {
+      final a = nueva();
+      a.moverClase('alm1', '2026-12-14', '2026-12-16'); // lunes → miércoles (ya viene)
+      final d = a.sesion('2026-12-16', 'alm1')!;
+      expect(d.duracion, 3);
+      expect(d.horasMovidas, 1.5);
+      a.marcar('2026-12-16', 'alm1', true);
+      expect(a.calcularMes('alm1', '2026-12').horasExtra, 0);
+    });
+
+    test('exámenes del día y festivos', () {
+      final a = nueva();
+      a.apuntarExamen(idAlumno: 'alm1', fecha: f, asignatura: 'Inglés');
+      a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'Lengua', nota: 8);
+      final x = a.examenesDia(f);
+      expect(x.pendientes.length, 1);
+      expect(x.notas.single.nota, 8);
+      a.ponerFestivo('2026-12-21', 'Fiesta local');
+      expect(a.esFestivo('2026-12-21'), isTrue);
+      expect(a.diaCalendario('2026-12-21', hoy: f), isEmpty); // festivo: nadie previsto
+      a.ponerFestivo(f, 'x');
+      a.ponerFestivo(f, null);
+      expect(a.esFestivo(f), isFalse);
     });
   });
 }

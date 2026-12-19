@@ -9,6 +9,7 @@ import 'alumnos_page.dart';
 import 'datos/aula.dart';
 import 'estilo.dart';
 import 'hoy_page.dart';
+import 'mes_page.dart';
 import 'pagos_page.dart';
 import 'piezas.dart';
 
@@ -39,6 +40,20 @@ const _secciones = [
 class _InicioState extends State<Inicio> {
   late int actual = widget.seccion.clamp(0, _secciones.length - 1);
 
+  /// El día de Hoy, compartido con Mes («Abrir este día en Hoy»).
+  late final dia = ValueNotifier<DateTime>(widget.hoy);
+
+  @override
+  void dispose() {
+    dia.dispose();
+    super.dispose();
+  }
+
+  void _abrirEnHoy(DateTime d) => setState(() {
+    dia.value = d;
+    actual = 0;
+  });
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,7 +62,8 @@ class _InicioState extends State<Inicio> {
         children: [
           for (final (i, (icono, nombre)) in _secciones.indexed)
             switch (i) {
-              0 => HoyPage(aula: widget.aula, hoy: widget.hoy),
+              0 => HoyPage(aula: widget.aula, hoy: widget.hoy, dia: dia),
+              1 => MesPage(aula: widget.aula, hoy: widget.hoy, onAbrirDia: _abrirEnHoy),
               2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
               4 => PagosPage(aula: widget.aula, hoy: widget.hoy),
               _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),

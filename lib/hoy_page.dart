@@ -10,22 +10,26 @@ import 'estilo.dart';
 import 'piezas.dart';
 
 class HoyPage extends StatefulWidget {
-  const HoyPage({super.key, required this.aula, required this.hoy});
+  const HoyPage({super.key, required this.aula, required this.hoy, required this.dia});
   final Aula aula;
   final DateTime hoy;
+
+  /// El día que se está viendo (compartido: el calendario Mes lo cambia).
+  final ValueNotifier<DateTime> dia;
 
   @override
   State<HoyPage> createState() => _HoyPageState();
 }
 
 class _HoyPageState extends State<HoyPage> {
-  late DateTime dia = widget.hoy;
+  DateTime get dia => widget.dia.value;
+  set dia(DateTime d) => widget.dia.value = d;
 
   String get fecha => fechaTexto(dia);
 
   void _mover(int dias) {
     FocusScope.of(context).unfocus();
-    setState(() => dia = dia.add(Duration(days: dias)));
+    dia = dia.add(Duration(days: dias));
   }
 
   Future<void> _elegirDia() async {
@@ -36,14 +40,14 @@ class _HoyPageState extends State<HoyPage> {
       lastDate: DateTime(2100),
       locale: const Locale('es'),
     );
-    if (d != null) setState(() => dia = d);
+    if (d != null) dia = d;
   }
 
   @override
   Widget build(BuildContext context) {
     final aula = widget.aula;
     return ListenableBuilder(
-      listenable: aula,
+      listenable: Listenable.merge([aula, widget.dia]),
       builder: (context, _) {
         final filas = aula.filasHoy(fecha);
         final asisten = filas.where((f) => f.sesion?.asiste == true).length;
@@ -313,6 +317,9 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
       if (f.previstas == 0) 'no previsto',
     ].where((s) => s.isNotEmpty).join(' · ');
     final examen = _textoExamen();
+    final diarioTxt = f.sesion?.diario ?? '';
+    final movidaAl = RegExp(r'\(Movida al (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
+    final movidaDel = RegExp(r'\(Clase movida del (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     return Pegatina(
       indice: widget.indice,
       cinta: widget.indice < 2 ? C.cintas[widget.indice] : null,
@@ -436,6 +443,8 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
               ),
           ],
           if (examen != null) Aviso(examen),
+          if (movidaAl != null) Aviso('↪ Clase movida al $movidaAl'),
+          if (movidaDel != null) Aviso('↪ Recupera la clase del $movidaDel'),
         ],
       ),
     );

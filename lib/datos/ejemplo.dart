@@ -78,6 +78,10 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
     Agenda(id: 'ag4', idAlumno: 'alm1', fecha: haceDias(3), asignatura: 'Inglés', descripcion: 'Unit 4'),
   );
 
+  // Festivos (antes de las clases: esos días no hay).
+  aula.festivos['${hoy.year}-12-08'] = 'Inmaculada';
+  aula.festivos['${hoy.year}-12-25'] = 'Navidad';
+
   // Clases de las semanas anteriores: todos asisten salvo alguna falta.
   final temas = [
     'Deberes y repaso del día',
@@ -123,6 +127,10 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
   for (final id in ['alm2', 'alm4', 'alm5', 'alm6']) {
     aula.cobrar(id, esteMes, importe: aula.calcularMes(id, esteMes).importeCalc, fecha: '$esteMes-03');
   }
+
+  // Pablo cambia una clase de la semana que viene (de lunes a martes).
+  final lunes = hoy.add(Duration(days: 8 - hoy.weekday));
+  aula.moverClase('alm4', fechaTexto(lunes), fechaTexto(lunes.add(const Duration(days: 1))));
 
   // Un par de alumnos ya marcados hoy, para que se vea cómo queda.
   for (final a in aula.filasHoy(h).take(2)) {
