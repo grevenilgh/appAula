@@ -67,9 +67,10 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    compañeros de grupo en la misma fecha, hecho sin nota, quitar), **Horario** (en «Más»:
    parrilla L–V × medias horas, se desliza a los lados en el móvil; 🖨 hace un PDF apaisado con
    el paquete `printing` → diálogo de imprimir/compartir de Android) y la sección **Más**
-   (Horario + lo que falta, marcado «pronto»).
+   (Horario + lo que falta, marcado «pronto») e **Informes** (para padres y de facturación,
+   mismos textos que la web; Copiar y WhatsApp; desde «Más» o con «📄 Informe» en la ficha).
    Faltan: notas de evaluación de la ficha
-   (NOTAS_EVAL), Informes, Festivos, Ayuda, Ajustes, cambiar de curso,
+   (NOTAS_EVAL), Festivos, Ayuda, Ajustes, cambiar de curso,
    alumnos compartidos y «Traer del curso anterior».
    **Decidido (2026-12-19):** la misma app se publicará TAMBIÉN como web en Firebase Hosting
    (gratis, plan Spark) para quien use el PC. Una sola app, mismos datos.
@@ -99,6 +100,8 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/pagos_page.dart` | Pagos: por mes (lista de cobros) y todo el curso (alumnos × meses, filtro por alumno) |
 | `lib/examenes_page.dart` | La agenda de exámenes (= vistaAgenda de la web) |
 | `lib/horario_page.dart` | Parrilla semanal; `pdfHorario()` (PDF A4 apaisado con las letras de la app) e `imprimirHorario()` |
+| `lib/informes_page.dart` | Informes: alumno + mes, para padres o facturación, Copiar y WhatsApp |
+| `lib/datos/informes.dart` | Los textos de los informes (`informePadres`, `informeFacturacion`) y `enlaceWhatsApp()` |
 | `lib/mas_page.dart` | Sección «Más»: Horario, Informes, Festivos, Ayuda, Ajustes |
 | `lib/mes_page.dart` | Calendario del mes, panel del día elegido, `moverClase()` (diálogo) |
 | `lib/cobro_form.dart` | `detalleMes()` (días, horas, extra; con o sin cobro), `cobrar()`, `euros()`, `desglose()`, colores de estado (pagado verde, con ajuste lima con borde rojo, pendiente rojo: los eligió el usuario) |
