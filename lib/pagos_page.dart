@@ -22,7 +22,7 @@ class PagosPage extends StatefulWidget {
 class _PagosPageState extends State<PagosPage> {
   bool porMes = true;
   late DateTime mes = DateTime(widget.hoy.year, widget.hoy.month);
-  late int curso = cursoDe(widget.hoy);
+  int get curso => widget.aula.curso;
   String? filtro; // alumno elegido en «Todo el curso»
 
   String get mesTexto => fechaTexto(mes).substring(0, 7);
@@ -32,7 +32,7 @@ class _PagosPageState extends State<PagosPage> {
     if (porMes) {
       mes = DateTime(mes.year, mes.month + n);
     } else {
-      curso += n;
+      widget.aula.elegirCurso(curso + n);
       filtro = null;
     }
   });

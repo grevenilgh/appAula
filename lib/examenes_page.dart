@@ -50,7 +50,7 @@ class ExamenesPage extends StatelessWidget {
                           child: BotonGrande(
                             texto: '＋ Apuntar',
                             onTap: () async {
-                              final id = await elegirAlumno(context, aula, cursoDe(hoy));
+                              final id = await elegirAlumno(context, aula, aula.curso);
                               if (id != null && context.mounted) {
                                 await apuntarExamen(context, aula, idAlumno: id, fecha: h);
                               }

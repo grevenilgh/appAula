@@ -174,6 +174,30 @@ class _FormAlumnoState extends State<_FormAlumno> {
         ),
         const SizedBox(height: 8),
         BotonGrande(texto: '💾 Guardar', onTap: _guardar),
+        if (widget.idAlumno != null && widget.aula.esMio(widget.idAlumno!, widget.curso)) ...[
+          const SizedBox(height: 10),
+          BotonGrande(
+            texto: 'Quitarme este alumno',
+            color: Colors.white,
+            onTap: () async {
+              final otros = widget.aula
+                  .profesoresDe(widget.idAlumno!, widget.curso)
+                  .where((p) => p.id != widget.aula.idProfesor)
+                  .map((p) => p.nombre)
+                  .join(', ');
+              final si = await confirmar(
+                context,
+                otros.isEmpty
+                    ? '¿Quitarte este alumno? Dejará de salir en tu lista; su historial se queda.'
+                    : '¿Quitarte este alumno? Seguirá con $otros; su historial se queda.',
+                si: 'Quitarme',
+              );
+              if (!si || !context.mounted) return;
+              widget.aula.quitarmeAlumno(widget.idAlumno!, widget.curso);
+              Navigator.pop(context);
+            },
+          ),
+        ],
       ],
     );
   }

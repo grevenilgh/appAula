@@ -356,6 +356,12 @@ class Cabecera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final arriba = MediaQuery.paddingOf(context).top;
+    // El profesor y el curso salen del aula (si la hay): siempre al día.
+    final aula = AulaScope.maybeOf(context);
+    final nombre = aula?.profesor?.nombre ?? profesor;
+    final linea = aula == null
+        ? nombre
+        : '$nombre · curso ${etiquetaCurso(aula.curso)}${aula.soloLectura ? ' · solo consulta' : ''}';
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
@@ -404,30 +410,34 @@ class Cabecera extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            profesor,
-                            style: const TextStyle(
+                            linea,
+                            style: TextStyle(
                               fontFamily: F.mano,
                               fontSize: 13,
                               height: 1.1,
-                              color: Color(0xDDFFFFFF),
+                              color: aula?.soloLectura ?? false ? C.amarillo : const Color(0xDDFFFFFF),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: C.amarillo,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        profesor.isEmpty ? '?' : profesor[0],
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: C.tinta,
+                    GestureDetector(
+                      onTap: aula == null ? null : () => elegirProfesorYCurso(context, aula),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: C.amarillo,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: Text(
+                          nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: C.tinta,
+                          ),
                         ),
                       ),
                     ),
@@ -839,3 +849,100 @@ Color colorAlumno(Aula aula, String id) {
   final i = aula.alumnos.indexWhere((a) => a.id == id);
   return C.alumnos[(i < 0 ? 0 : i) % C.alumnos.length];
 }
+
+/// El aula al alcance de todas las pantallas (la cabecera lo usa para el
+/// profesor y el curso).
+class AulaScope extends InheritedNotifier<Aula> {
+  const AulaScope({super.key, required Aula aula, required super.child}) : super(notifier: aula);
+
+  static Aula? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AulaScope>()?.notifier;
+}
+
+/// "2026-27".
+String etiquetaCurso(int curso) => '$curso-${((curso + 1) % 100).toString().padLeft(2, '0')}';
+
+/// Quién eres (la lente de profesor) y qué curso se ve.
+Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>(
+  context,
+  titulo: 'Profesor y curso',
+  contenido: (c) => ListenableBuilder(
+    listenable: aula,
+    builder: (c, _) => ListView(
+      shrinkWrap: true,
+      children: [
+        const Text('¿Quién eres?', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final p in aula.profesores)
+              ChoiceChip(
+                label: Text(p.nombre),
+                selected: p.id == aula.idProfesor,
+                onSelected: (_) => aula.elegirProfesor(p.id),
+              ),
+            ActionChip(
+              label: const Text('＋ Otro profesor'),
+              onPressed: () async {
+                final t = TextEditingController();
+                await hoja<void>(
+                  c,
+                  titulo: 'Nuevo profesor',
+                  contenido: (c2) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Campo(etiqueta: 'Nombre', controller: t, autofocus: true, mayusculas: TextCapitalization.words),
+                      BotonGrande(
+                        texto: '💾 Añadir',
+                        onTap: () {
+                          if (t.text.trim().isEmpty) return;
+                          aula.nuevoProfesor(t.text);
+                          Navigator.pop(c2);
+                        },
+                      ),
+                    ],
+                  ),
+                );
+                t.dispose();
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Cada profesor ve sus alumnos y apunta sus clases. Pagos e informes cuentan las de todos.',
+          style: TextStyle(fontSize: 12.5, color: C.suave),
+        ),
+        const SizedBox(height: 16),
+        const Text('Curso', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final cu in aula.cursosDisponibles)
+              ChoiceChip(
+                label: Text(
+                  '${etiquetaCurso(cu)}'
+                  '${cu == aula.cursoActual ? ' · actual' : cu > aula.cursoActual ? ' · preparar' : ' · consulta'}',
+                ),
+                selected: cu == aula.curso,
+                onSelected: (_) => aula.elegirCurso(cu),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Los cursos pasados son solo de consulta (salvo cobrar en Pagos). '
+          'El siguiente se puede preparar antes de septiembre.',
+          style: TextStyle(fontSize: 12.5, color: C.suave),
+        ),
+        const SizedBox(height: 14),
+        BotonGrande(texto: 'Listo', onTap: () => Navigator.pop(c)),
+      ],
+    ),
+  ),
+);

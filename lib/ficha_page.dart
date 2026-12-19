@@ -27,7 +27,7 @@ class FichaPage extends StatelessWidget {
   final String idAlumno;
   final DateTime hoy;
 
-  int get curso => cursoDe(hoy);
+  int get curso => aula.curso;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +76,8 @@ class FichaPage extends StatelessWidget {
                       _Asistencia(aula: aula, idAlumno: idAlumno, curso: curso),
                       const TituloSeccion('Exámenes'),
                       _Examenes(aula: aula, idAlumno: idAlumno, hoy: fechaTexto(hoy)),
+                      const TituloSeccion('Notas de evaluación'),
+                      _NotasEval(aula: aula, idAlumno: idAlumno, curso: curso, hoy: hoy),
                       const TituloSeccion('Últimas clases'),
                       _Sesiones(aula: aula, idAlumno: idAlumno),
                       const TituloSeccion('Facturación'),
@@ -702,6 +704,99 @@ class _Facturacion extends StatelessWidget {
           const SizedBox(height: 8),
           const Text('Toca un mes para ver el detalle. Se cobra desde Pagos.',
               style: TextStyle(fontSize: 12, color: C.suave)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Las notas del boletín: asignatura × 1ª, 2ª, 3ª y Final. Tocar una casilla
+/// la pone, cambia o borra.
+class _NotasEval extends StatelessWidget {
+  const _NotasEval({required this.aula, required this.idAlumno, required this.curso, required this.hoy});
+  final Aula aula;
+  final String idAlumno;
+  final int curso;
+  final DateTime hoy;
+
+  @override
+  Widget build(BuildContext context) {
+    final notas = aula.notasEvalDe(idAlumno, curso);
+    final asigs = <String, String>{};
+    for (final n in notas) {
+      asigs.putIfAbsent(n.asignatura.trim().toLowerCase(), () => n.asignatura.trim());
+    }
+    final filas = asigs.values.toList()..sort(comparaNombres);
+    const cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
+    return Pegatina(
+      indice: 4,
+      cinta: C.cintas[1],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (filas.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('Sin notas del boletín este curso.', style: TextStyle(color: C.suave)),
+            )
+          else ...[
+            Row(
+              children: [
+                const Expanded(flex: 4, child: Text('Asignatura', style: cab)),
+                for (final (_, nombre) in evaluaciones)
+                  Expanded(flex: 2, child: Text(nombre, style: cab, textAlign: TextAlign.center)),
+              ],
+            ),
+            const Divider(height: 12),
+            for (final asig in filas)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: Text(asig, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                    ),
+                    for (final (ev, _) in evaluaciones)
+                      Expanded(
+                        flex: 2,
+                        child: Center(
+                          child: GestureDetector(
+                            onTap: () => notaBoletin(context, aula, idAlumno: idAlumno, curso: curso, asignatura: asig, evaluacion: ev),
+                            child: () {
+                              final n = aula.notaEval(idAlumno, curso, asig, ev);
+                              return Container(
+                                width: 44,
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: n == null ? C.campo : (n.nota >= 5 ? C.siFondo : C.noFondo),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  n == null ? '—' : notaTexto(n.nota),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: n == null ? C.suave : (n.nota >= 5 ? C.si : C.no),
+                                  ),
+                                ),
+                              );
+                            }(),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 6),
+            const Text('Toca una casilla para poner, cambiar o borrar esa nota.', style: TextStyle(fontSize: 12, color: C.suave)),
+          ],
+          const SizedBox(height: 10),
+          BotonGrande(
+            texto: '＋ Nota del boletín',
+            color: Colors.white,
+            onTap: () => notaBoletin(context, aula, idAlumno: idAlumno, curso: curso, evaluacion: evaluacionDe(hoy)),
+          ),
         ],
       ),
     );

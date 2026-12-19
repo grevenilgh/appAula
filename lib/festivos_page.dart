@@ -57,7 +57,7 @@ class FestivosPage extends StatefulWidget {
 const _mesesCurso = [9, 10, 11, 12, 1, 2, 3, 4, 5, 6];
 
 class _FestivosPageState extends State<FestivosPage> {
-  late int curso = cursoDe(widget.hoy);
+  int get curso => widget.aula.curso;
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +74,8 @@ class _FestivosPageState extends State<FestivosPage> {
               sub: 'curso $curso-${(curso + 1) % 100} · ${delCurso.length} días',
               profesor: aula.profesor?.nombre ?? '',
               onVolver: widget.onVolver,
-              onAtras: () => setState(() => curso--),
-              onAdelante: () => setState(() => curso++),
+              onAtras: () => aula.elegirCurso(curso - 1),
+              onAdelante: () => aula.elegirCurso(curso + 1),
             ),
             Expanded(
               child: Papel(

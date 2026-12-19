@@ -36,6 +36,43 @@ class Aula extends ChangeNotifier {
   /// La lente: de quién son las clases que se ven y se apuntan.
   String idProfesor;
 
+  /// El curso que se está viendo (null = el actual, según la fecha de hoy).
+  int? cursoElegido;
+
+  /// Día de hoy de la app (lo pone el arranque; las pruebas lo fijan).
+  DateTime hoy = DateTime.now();
+
+  int get cursoActual => cursoDe(hoy);
+  int get curso => cursoElegido ?? cursoActual;
+
+  /// Un curso PASADO es solo de consulta (salvo cobrar en Pagos), como en la
+  /// app web: lo decidió el usuario.
+  bool get soloLectura => curso < cursoActual;
+
+  /// Se llama cuando algo no se guarda por ser solo consulta (para avisar).
+  void Function()? alBloquear;
+
+  bool _bloqueado() {
+    if (!soloLectura) return false;
+    alBloquear?.call();
+    return true;
+  }
+
+  void elegirCurso(int c) {
+    cursoElegido = c == cursoActual ? null : c;
+    notifyListeners();
+  }
+
+  void elegirProfesor(String id) {
+    idProfesor = id;
+    notifyListeners();
+  }
+
+  /// Cursos que se pueden elegir: los que tienen matrículas, el actual y el
+  /// siguiente (para prepararlo antes de septiembre).
+  List<int> get cursosDisponibles =>
+      {for (final m in matriculas) m.curso, cursoActual, cursoActual + 1}.toList()..sort();
+
   final profesores = <Profesor>[];
   final alumnos = <Alumno>[];
   final matriculas = <Matricula>[];
@@ -44,6 +81,7 @@ class Aula extends ChangeNotifier {
   final agenda = <Agenda>[];
   final examenes = <Examen>[];
   final pagos = <Pago>[];
+  final notasEval = <NotaEval>[];
   /// Festivos: fecha → motivo (puede ir vacío). Solo informan, no bloquean.
   final festivos = <String, String>{};
 
@@ -129,6 +167,7 @@ class Aula extends ChangeNotifier {
 
   /// Marca asiste (true) o falta (false). Si ya estaba así, vuelve a pendiente.
   void marcar(String fecha, String idAlumno, bool valor) {
+    if (_bloqueado()) return;
     final s = sesion(fecha, idAlumno);
     if (s == null) {
       final prev = horasPrevistas(idAlumno, fecha);
@@ -155,6 +194,7 @@ class Aula extends ChangeNotifier {
 
   /// Guarda lo trabajado y las horas. Crea la sesión si aún no existía.
   void guardarDiario(String fecha, String idAlumno, String diario, num horas) {
+    if (_bloqueado()) return;
     var s = sesion(fecha, idAlumno);
     if (s == null) {
       s = Sesion(
@@ -173,6 +213,7 @@ class Aula extends ChangeNotifier {
 
   /// Alumno que viene un día que no le tocaba: se apunta como que asiste.
   void anadirNoPrevisto(String fecha, String idAlumno) {
+    if (_bloqueado()) return;
     if (sesion(fecha, idAlumno) != null) return;
     sesiones.add(
       Sesion(
@@ -252,6 +293,7 @@ class Aula extends ChangeNotifier {
     required num tarifaHora,
     required num tarifaHoraExtra,
   }) {
+    if (_bloqueado()) return id ?? '';
     final a = id == null ? Alumno(id: uid(), nombre: '') : alumno(id)!;
     if (id == null) alumnos.add(a);
     a
@@ -288,6 +330,7 @@ class Aula extends ChangeNotifier {
     Map<String, num> horas,
     Map<String, String> entrada,
   ) {
+    if (_bloqueado()) return;
     var h = horario(idAlumno, curso);
     if (h == null) {
       h = Horario(id: uid(), idAlumno: idAlumno, idProfesor: idProfesor, curso: curso);
@@ -352,7 +395,11 @@ class Aula extends ChangeNotifier {
   /// Asignaturas ya usadas (para elegir sin escribir variantes: "Mates"/"mates").
   List<String> get asignaturas {
     final vistas = <String, String>{};
-    for (final x in [...examenes.map((e) => e.asignatura), ...agenda.map((g) => g.asignatura)]) {
+    for (final x in [
+      ...examenes.map((e) => e.asignatura),
+      ...agenda.map((g) => g.asignatura),
+      ...notasEval.map((n) => n.asignatura),
+    ]) {
       final t = x.trim();
       if (t.isNotEmpty) vistas.putIfAbsent(t.toLowerCase(), () => t);
     }
@@ -384,6 +431,7 @@ class Aula extends ChangeNotifier {
     String descripcion = '',
     num? nota,
   }) {
+    if (_bloqueado()) return;
     final asig = normalizaAsignatura(asignatura);
     if (nota == null) {
       agenda.add(
@@ -412,6 +460,7 @@ class Aula extends ChangeNotifier {
 
   /// Pone nota a un examen apuntado: crea el examen y archiva la entrada.
   void calificar(String idAgenda, num nota) {
+    if (_bloqueado()) return;
     final g = agenda.firstWhere((x) => x.id == idAgenda);
     g.hecho = true;
     examenes.add(
@@ -429,17 +478,20 @@ class Aula extends ChangeNotifier {
   }
 
   void borrarAgenda(String id) {
+    if (_bloqueado()) return;
     agenda.removeWhere((g) => g.id == id);
     notifyListeners();
   }
 
   void borrarExamen(String id) {
+    if (_bloqueado()) return;
     examenes.removeWhere((e) => e.id == id);
     notifyListeners();
   }
 
   /// Cambia la fecha (y la nota, si se da) de un examen calificado.
   void editarExamen(String id, {String? fecha, num? nota}) {
+    if (_bloqueado()) return;
     final e = examenes.firstWhere((x) => x.id == id);
     if (fecha != null) e.fecha = fecha;
     if (nota != null) e.nota = nota;
@@ -696,6 +748,7 @@ class Aula extends ChangeNotifier {
 
   /// Marca o quita un festivo.
   void ponerFestivo(String fecha, String? motivo) {
+    if (_bloqueado()) return;
     if (motivo == null) {
       festivos.remove(fecha);
     } else {
@@ -711,6 +764,7 @@ class Aula extends ChangeNotifier {
   /// si el destino era día de clase pero aún sin apuntar, también suma sus
   /// horas de horario; la web solo ponía las traídas.)
   void moverClase(String idAlumno, String origen, String destino) {
+    if (_bloqueado()) return;
     String dm(String f) => '${f.substring(8, 10)}/${f.substring(5, 7)}';
     final notaO = '(Movida al ${dm(destino)})';
     final notaD = '(Clase movida del ${dm(origen)})';
@@ -761,7 +815,6 @@ class Aula extends ChangeNotifier {
   /// Exámenes apuntados sin nota de mis alumnos del curso, por fecha.
   /// `futuros`: de hoy en adelante; si no, los ya pasados (falta la nota).
   List<Agenda> agendaMia(String hoy, {required bool futuros}) {
-    final curso = cursoDe(fechaDe(hoy));
     return agenda
         .where(
           (g) =>
@@ -778,7 +831,6 @@ class Aula extends ChangeNotifier {
 
   /// Notas puestas en los últimos `dias` días a mis alumnos, la última primero.
   List<Examen> notasRecientes(String hoy, {int dias = 21}) {
-    final curso = cursoDe(fechaDe(hoy));
     final desde = fechaTexto(fechaDe(hoy).subtract(Duration(days: dias)));
     return examenes
         .where((e) => esMio(e.idAlumno, curso) && e.fecha.compareTo(desde) >= 0 && e.fecha.compareTo(hoy) <= 0)
@@ -788,12 +840,14 @@ class Aula extends ChangeNotifier {
 
   /// Hecho sin nota (una entrega, por ejemplo): sale de la agenda.
   void archivarAgenda(String id) {
+    if (_bloqueado()) return;
     agenda.firstWhere((g) => g.id == id).hecho = true;
     notifyListeners();
   }
 
   /// El mismo examen apuntado a varios alumnos, con un código de grupo común.
   void apuntarVarios(List<String> ids, {required String fecha, required String asignatura, String descripcion = ''}) {
+    if (_bloqueado()) return;
     final grupo = ids.length > 1 ? uid() : '';
     final asig = normalizaAsignatura(asignatura);
     for (final id in ids) {
@@ -831,6 +885,7 @@ class Aula extends ChangeNotifier {
   /// Cambia la fecha de un examen (apuntado o calificado) y, si se dan, la de
   /// los compañeros elegidos.
   void cambiarFechaExamen(String id, String fecha, {List<String> tambien = const []}) {
+    if (_bloqueado()) return;
     for (final x in [id, ...tambien]) {
       for (final g in agenda) {
         if (g.id == x) g.fecha = fecha;
@@ -888,6 +943,133 @@ class Aula extends ChangeNotifier {
       desde: minIni == null ? null : (minIni ~/ 30) * 30,
       hasta: maxFin == null ? null : ((maxFin + 29) ~/ 30) * 30,
     );
+  }
+
+  // ───────────── Notas de evaluación (boletín) ─────────────
+
+  List<NotaEval> notasEvalDe(String idAlumno, int curso) =>
+      notasEval.where((n) => n.idAlumno == idAlumno && n.curso == curso).toList();
+
+  NotaEval? notaEval(String idAlumno, int curso, String asignatura, String ev) => notasEval
+      .where(
+        (n) =>
+            n.idAlumno == idAlumno &&
+            n.curso == curso &&
+            n.evaluacion == ev &&
+            n.asignatura.trim().toLowerCase() == asignatura.trim().toLowerCase(),
+      )
+      .firstOrNull;
+
+  /// Guarda (o cambia) la nota de una asignatura en una evaluación. Devuelve
+  /// true si ya había una.
+  bool guardarNotaEval(String idAlumno, int curso, String asignatura, String ev, num nota, {String comentario = ''}) {
+    if (_bloqueado()) return false;
+    final previa = notaEval(idAlumno, curso, asignatura, ev);
+    if (previa != null) {
+      previa
+        ..nota = nota
+        ..comentario = comentario.trim();
+    } else {
+      notasEval.add(
+        NotaEval(
+          id: uid(),
+          idAlumno: idAlumno,
+          curso: curso,
+          asignatura: normalizaAsignatura(asignatura),
+          evaluacion: ev,
+          nota: nota,
+          comentario: comentario.trim(),
+        ),
+      );
+    }
+    notifyListeners();
+    return previa != null;
+  }
+
+  void borrarNotaEval(String id) {
+    if (_bloqueado()) return;
+    notasEval.removeWhere((n) => n.id == id);
+    notifyListeners();
+  }
+
+  // ───────────── Profesores y alumnos compartidos ─────────────
+
+  String nuevoProfesor(String nombre) {
+    final p = Profesor(id: uid(), nombre: nombre.trim());
+    profesores.add(p);
+    notifyListeners();
+    return p.id;
+  }
+
+  /// Profesores del alumno en el curso (los que tienen fila de horario).
+  List<Profesor> profesoresDe(String idAlumno, int curso) => [
+    for (final h in horarios)
+      if (h.idAlumno == idAlumno && h.curso == curso) ?profesorDe(h.idProfesor),
+  ];
+
+  /// Alumnos de otro profesor que aún no son míos (para compartir).
+  List<Alumno> alumnosDe(String idOtro, int curso) => alumnos
+      .where(
+        (a) =>
+            matricula(a.id, curso) != null &&
+            horarios.any((h) => h.idAlumno == a.id && h.idProfesor == idOtro && h.curso == curso) &&
+            !esMio(a.id, curso),
+      )
+      .toList()
+    ..sort((a, b) => comparaNombres(a.nombre, b.nombre));
+
+  /// Compartir: el alumno pasa a ser también mío (fila de horario vacía).
+  void compartirAlumno(String idAlumno, int curso) {
+    if (_bloqueado() || esMio(idAlumno, curso)) return;
+    horarios.add(Horario(id: uid(), idAlumno: idAlumno, idProfesor: idProfesor, curso: curso));
+    notifyListeners();
+  }
+
+  /// «Quitarme este alumno»: borra mi fila de horario (su historial se queda).
+  void quitarmeAlumno(String idAlumno, int curso) {
+    if (_bloqueado()) return;
+    horarios.removeWhere((h) => h.idAlumno == idAlumno && h.idProfesor == idProfesor && h.curso == curso);
+    notifyListeners();
+  }
+
+  /// Alumnos con matrícula el curso anterior y aún sin ella en `curso`.
+  List<Alumno> paraTraer(int curso) => alumnos
+      .where((a) => matricula(a.id, curso - 1) != null && matricula(a.id, curso) == null)
+      .toList()
+    ..sort((a, b) => comparaNombres(a.nombre, b.nombre));
+
+  /// Monta el curso: copia la matrícula del curso anterior (tarifas, nivel, que
+  /// luego se ajusta) y mi horario de entonces (o uno vacío conmigo).
+  void traerDelCursoAnterior(List<String> ids, int curso) {
+    if (_bloqueado()) return;
+    for (final id in ids) {
+      final m = matricula(id, curso - 1);
+      if (m == null || matricula(id, curso) != null) continue;
+      matriculas.add(
+        Matricula(
+          id: uid(),
+          idAlumno: id,
+          curso: curso,
+          nivel: m.nivel,
+          modoPago: m.modoPago,
+          tarifaMes: m.tarifaMes,
+          tarifaHora: m.tarifaHora,
+          tarifaHoraExtra: m.tarifaHoraExtra,
+        ),
+      );
+      final h = horario(id, curso - 1);
+      horarios.add(
+        Horario(
+          id: uid(),
+          idAlumno: id,
+          idProfesor: idProfesor,
+          curso: curso,
+          horas: h == null ? null : Map.of(h.horas),
+          entrada: h == null ? null : Map.of(h.entrada),
+        ),
+      );
+    }
+    notifyListeners();
   }
 }
 

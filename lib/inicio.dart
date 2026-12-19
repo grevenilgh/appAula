@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'alumnos_page.dart';
 import 'datos/aula.dart';
+import 'datos/modelo.dart';
 import 'examenes_page.dart';
 import 'estilo.dart';
 import 'hoy_page.dart';
@@ -45,8 +46,26 @@ class _InicioState extends State<Inicio> {
   /// El día de Hoy, compartido con Mes («Abrir este día en Hoy»).
   late final dia = ValueNotifier<DateTime>(widget.hoy);
 
+  /// Al cambiar de curso, Hoy salta a un día de ese curso: hoy si es el
+  /// actual; si no, su 1 de septiembre (como la app web).
+  late int _curso = widget.aula.curso;
+
+  void _alCambiarAula() {
+    final c = widget.aula.curso;
+    if (c == _curso) return;
+    _curso = c;
+    dia.value = cursoDe(widget.hoy) == c ? widget.hoy : DateTime(c, 9, 1);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.aula.addListener(_alCambiarAula);
+  }
+
   @override
   void dispose() {
+    widget.aula.removeListener(_alCambiarAula);
     dia.dispose();
     super.dispose();
   }

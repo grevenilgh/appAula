@@ -7,6 +7,7 @@ import 'datos/aula.dart';
 import 'datos/ejemplo.dart';
 import 'estilo.dart';
 import 'inicio.dart';
+import 'piezas.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,13 +31,24 @@ Future<void> main() async {
   );
 
   // De momento, datos de ejemplo en memoria. Luego: Firebase.
-  final aula = Aula(idProfesor: '');
+  final aula = Aula(idProfesor: '')..hoy = hoy;
   cargarEjemplo(aula, hoy);
+  aula.alBloquear = () => mensajes.currentState
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      const SnackBar(
+        content: Text('🕰 Es un curso pasado: solo consulta. Cámbialo en el círculo de arriba.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
 
   runApp(
     AppAula(aula: aula, hoy: hoy, seccion: int.tryParse(q['p'] ?? '') ?? 0),
   );
 }
+
+/// Para avisar desde fuera de las pantallas (p. ej. «solo consulta»).
+final mensajes = GlobalKey<ScaffoldMessengerState>();
 
 class AppAula extends StatelessWidget {
   const AppAula({
@@ -65,6 +77,8 @@ class AppAula extends StatelessWidget {
         locale: const Locale('es'),
         supportedLocales: const [Locale('es')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        scaffoldMessengerKey: mensajes,
+        builder: (context, child) => AulaScope(aula: aula, child: child!),
         home: Inicio(aula: aula, hoy: hoy, seccion: seccion),
       ),
     );

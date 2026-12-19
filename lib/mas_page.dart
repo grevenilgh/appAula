@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'datos/aula.dart';
 import 'estilo.dart';
 import 'ajustes_page.dart';
+import 'ayuda_page.dart';
 import 'festivos_page.dart';
 import 'horario_page.dart';
 import 'informes_page.dart';
@@ -32,7 +33,8 @@ class MasPage extends StatelessWidget {
           () => _abrir(context, (v) => InformesPage(aula: aula, hoy: hoy, onVolver: v))),
       ('🎉', 'Festivos del curso', 'Los días sin clase de todo el curso',
           () => _abrir(context, (v) => FestivosPage(aula: aula, hoy: hoy, onVolver: v))),
-      ('❔', 'Ayuda', 'Qué hace cada pantalla', null),
+      ('❔', 'Ayuda', 'Qué hace cada pantalla y cómo se calcula lo que paga cada uno',
+          () => _abrir(context, (v) => AyudaPage(onVolver: v))),
       ('⚙️', 'Ajustes', 'Tu nombre, los datos y quién puede entrar',
           () => _abrir(context, (v) => AjustesPage(aula: aula, onVolver: v))),
     ];
@@ -46,10 +48,10 @@ class MasPage extends StatelessWidget {
               children: [
                 for (final (i, (icono, titulo, sub, onTap)) in opciones.indexed)
                   GestureDetector(
-                    onTap: onTap ?? () => aviso(context, '$titulo: llega pronto'),
+                    onTap: onTap,
                     behavior: HitTestBehavior.opaque,
                     child: Opacity(
-                      opacity: onTap == null ? .55 : 1,
+                      opacity: 1,
                       child: Pegatina(
                         indice: i,
                         cinta: i == 0 ? C.cintas[0] : null,
@@ -66,7 +68,7 @@ class MasPage extends StatelessWidget {
                                     style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 19, height: 1.15),
                                   ),
                                   Text(
-                                    onTap == null ? '$sub · pronto' : sub,
+                                    sub,
                                     style: const TextStyle(fontSize: 12.5, color: C.suave),
                                   ),
                                 ],

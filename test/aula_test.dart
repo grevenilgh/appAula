@@ -9,7 +9,7 @@ void main() {
   const f = '2026-12-17';
 
   Aula nueva() {
-    final a = Aula(idProfesor: '');
+    final a = Aula(idProfesor: '')..hoy = jueves;
     cargarEjemplo(a, jueves);
     // Sin las marcas de ejemplo, para partir de limpio.
     a.sesiones.clear();
@@ -371,5 +371,76 @@ void main() {
     expect(h.desde, 16 * 60);
     expect(h.hasta, 21 * 60); // Mario: 19:00 + 2 h
     expect(h.eventos['L']!.any((e) => e.alumno.id == 'alm9'), isFalse); // de baja
+  });
+
+  group('varios profesores y cursos', () {
+    test('cada profesor ve sus alumnos; el compartido sale a los dos', () {
+      final a = nueva();
+      expect(a.listaAlumnos(2026).any((x) => x.id == 'alm10'), isFalse); // de Luis
+      a.elegirProfesor('pluis');
+      expect(a.listaAlumnos(2026).map((x) => x.id), ['alm6', 'alm10']); // Daniel y Noa
+      expect(a.profesoresDe('alm6', 2026).map((p) => p.nombre), ['Ana', 'Luis']);
+    });
+
+    test('compartir y quitarme un alumno', () {
+      final a = nueva();
+      expect(a.alumnosDe('pluis', 2026).map((x) => x.id), ['alm10']);
+      a.compartirAlumno('alm10', 2026);
+      expect(a.esMio('alm10', 2026), isTrue);
+      expect(a.horario('alm10', 2026)!.horas, isEmpty); // sin horario aún conmigo
+      a.quitarmeAlumno('alm10', 2026);
+      expect(a.esMio('alm10', 2026), isFalse);
+      expect(a.horarios.any((h) => h.idAlumno == 'alm10'), isTrue); // sigue con Luis
+    });
+
+    test('la facturación cuenta las clases de todos sus profesores', () {
+      final a = nueva();
+      a.marcar('2026-12-14', 'alm6', true); // con Ana, 1,5 h
+      a.elegirProfesor('pluis');
+      a.marcar('2026-12-17', 'alm6', true); // con Luis, 1 h
+      final f = a.calcularMes('alm6', '2026-12');
+      expect(f.horas, 2.5);
+      expect(f.porProfesor.keys.toSet(), {'Ana', 'Luis'});
+    });
+
+    test('traer del curso anterior: tarifa, curso y horario', () {
+      final a = nueva();
+      expect(a.paraTraer(2026).map((x) => x.id), ['alm11']);
+      a.traerDelCursoAnterior(['alm11'], 2026);
+      expect(a.matricula('alm11', 2026)!.nivel, '5º Primaria');
+      expect(a.matricula('alm11', 2026)!.tarifaMes, 85);
+      expect(a.horario('alm11', 2026)!.horas, {'L': 1, 'X': 1});
+      expect(a.paraTraer(2026), isEmpty);
+    });
+
+    test('un curso pasado es solo consulta, salvo cobrar', () {
+      final a = nueva();
+      var avisos = 0;
+      a.alBloquear = () => avisos++;
+      a.elegirCurso(2025);
+      expect(a.soloLectura, isTrue);
+      a.marcar('2025-12-15', 'alm1', true);
+      expect(a.sesion('2025-12-15', 'alm1'), isNull);
+      expect(avisos, 1);
+      a.cobrar('alm1', '2025-12', importe: 85, fecha: '2025-12-20');
+      expect(a.pago('alm1', '2025-12')!.pagado, isTrue);
+      a.elegirCurso(2026);
+      expect(a.cursoElegido, isNull);
+      expect(a.cursosDisponibles, [2025, 2026, 2027]);
+    });
+
+    test('notas del boletín: guardar, cambiar sin duplicar y borrar', () {
+      final a = nueva();
+      a.notasEval.clear();
+      expect(a.guardarNotaEval('alm1', 2026, 'Matemáticas', '1', 6), isFalse);
+      expect(a.guardarNotaEval('alm1', 2026, 'matemáticas ', '1', 7, comentario: 'mejora'), isTrue);
+      final n = a.notasEvalDe('alm1', 2026).single;
+      expect((n.nota, n.comentario), (7, 'mejora'));
+      a.guardarNotaEval('alm1', 2026, 'Matemáticas', 'F', 8);
+      expect(a.notasEvalDe('alm1', 2026).length, 2);
+      a.borrarNotaEval(n.id);
+      expect(a.notaEval('alm1', 2026, 'Matemáticas', '1'), isNull);
+      expect(evaluacionDe(DateTime(2027, 2, 1)), '2');
+    });
   });
 }

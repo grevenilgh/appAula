@@ -33,7 +33,7 @@ class HorarioPage extends StatelessWidget {
   final DateTime hoy;
   final VoidCallback? onVolver;
 
-  int get curso => cursoDe(hoy);
+  int get curso => aula.curso;
 
   @override
   Widget build(BuildContext context) {

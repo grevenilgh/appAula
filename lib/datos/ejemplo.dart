@@ -6,6 +6,7 @@ import 'modelo.dart';
 
 /// Llena el aula con alumnos de ejemplo alrededor de `hoy`.
 void cargarEjemplo(Aula aula, DateTime hoy) {
+  aula.hoy = hoy;
   final curso = cursoDe(hoy);
   aula.profesores.add(Profesor(id: 'pana', nombre: 'Ana'));
   aula.idProfesor = 'pana';
@@ -54,6 +55,33 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
         entrada: {for (final d in horas.keys) d: f[4] as String},
       ),
     );
+  }
+
+  // Otro profesor, Luis, con una alumna suya y Daniel compartido (los jueves
+  // también da una hora con él).
+  aula.profesores.add(Profesor(id: 'pluis', nombre: 'Luis'));
+  aula.alumnos.add(Alumno(id: 'alm10', nombre: 'Noa Ferrer', telefono: '600000000'));
+  aula.matriculas.add(Matricula(id: 'malm10', idAlumno: 'alm10', curso: curso, nivel: '1º Bachillerato', tarifaMes: 110, tarifaHoraExtra: 14));
+  aula.horarios.addAll([
+    Horario(id: 'halm10', idAlumno: 'alm10', idProfesor: 'pluis', curso: curso, horas: {'L': 2, 'X': 2}, entrada: {'L': '17:00', 'X': '17:00'}),
+    Horario(id: 'halm6l', idAlumno: 'alm6', idProfesor: 'pluis', curso: curso, horas: {'J': 1}, entrada: {'J': '19:30'}),
+  ]);
+
+  // El curso pasado: casi los mismos alumnos (un curso menos) y Nora, que no
+  // ha seguido (para probar «Traer del curso anterior»).
+  aula.alumnos.add(Alumno(id: 'alm11', nombre: 'Nora Gil', telefono: '600000000'));
+  const antes = {
+    'alm1': '1º ESO', 'alm2': '4º Primaria', 'alm3': '3º ESO', 'alm4': '6º Primaria',
+    'alm6': '2º ESO', 'alm11': '5º Primaria',
+  };
+  for (final e in antes.entries) {
+    aula.matriculas.add(Matricula(id: 'p${e.key}', idAlumno: e.key, curso: curso - 1, nivel: e.value, tarifaMes: 85, tarifaHoraExtra: 12));
+    aula.horarios.add(Horario(id: 'ph${e.key}', idAlumno: e.key, idProfesor: 'pana', curso: curso - 1, horas: {'L': 1, 'X': 1}, entrada: {'L': '17:00', 'X': '17:00'}));
+  }
+
+  // Notas del boletín de Lucía (1ª evaluación).
+  for (final (asig, nota) in [('Matemáticas', 6), ('Inglés', 5.5), ('Lengua', 7), ('Física y Química', 4)]) {
+    aula.notasEval.add(NotaEval(id: 'ne$asig', idAlumno: 'alm1', curso: curso, asignatura: asig, evaluacion: '1', nota: nota));
   }
 
   final h = fechaTexto(hoy);

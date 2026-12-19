@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   Aula nueva() {
-    final a = Aula(idProfesor: '');
+    final a = Aula(idProfesor: '')..hoy = DateTime(2026, 12, 17);
     cargarEjemplo(a, DateTime(2026, 12, 17));
     a.sesiones.clear();
     a.pagos.clear();

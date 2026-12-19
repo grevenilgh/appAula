@@ -205,5 +205,32 @@ class Pago {
   String nota;
 }
 
+/// Nota del BOLETÍN (la que pone el colegio), distinta de los exámenes.
+/// `evaluacion`: '1', '2', '3' o 'F' (final). `curso` = año de inicio.
+class NotaEval {
+  NotaEval({
+    required this.id,
+    required this.idAlumno,
+    required this.curso,
+    required this.asignatura,
+    required this.evaluacion,
+    required this.nota,
+    this.comentario = '',
+  });
+  final String id;
+  final String idAlumno;
+  final int curso;
+  final String asignatura;
+  final String evaluacion;
+  num nota;
+  String comentario;
+}
+
+/// Las evaluaciones del boletín: clave y nombre corto.
+const evaluaciones = [('1', '1ª'), ('2', '2ª'), ('3', '3ª'), ('F', 'Final')];
+
+/// La evaluación que se propone según el mes: sept–dic 1ª, ene–mar 2ª, el resto 3ª.
+String evaluacionDe(DateTime d) => d.month >= 9 ? '1' : (d.month <= 3 ? '2' : '3');
+
 /// Curso escolar = año en que empieza: de septiembre a agosto.
 int cursoDe(DateTime d) => d.month >= 9 ? d.year : d.year - 1;

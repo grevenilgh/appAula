@@ -72,9 +72,14 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    **Festivos** (10 minimeses sept–jun, tocar = marcar con motivo o quitar; lista debajo) y
    **Ajustes** (tu nombre; datos de ejemplo; traer de la hoja, exportar y usuarios con acceso
    marcados «llega con Firebase»; Acerca de con versión y licencias OFL de las letras).
-   Faltan: notas de evaluación de la ficha
-   (NOTAS_EVAL), Ayuda, cambiar de curso,
-   alumnos compartidos y «Traer del curso anterior».
+   También hechos: **notas del boletín** en la ficha (asignatura × 1ª/2ª/3ª/Final), **varios
+   profesores** (círculo amarillo de la cabecera → «Profesor y curso»: quién eres = la lente;
+   añadir profesor; ＋ Nuevo → alumno de otro profesor; «Quitarme este alumno» en Editar),
+   **cambiar de curso** (los pasados son solo consulta salvo cobrar: `Aula.soloLectura` y
+   `_bloqueado()` en cada método que escribe, con aviso `alBloquear`; al cambiar de curso, Hoy
+   salta a su 1 de septiembre), **Traer del curso anterior** y **Ayuda**.
+   **Falta (a propósito, preguntar al usuario):** la vista «Todos los profesores» de la web
+   (todo junto, solo consulta salvo Pagos).
    **Decidido (2026-12-19):** la misma app se publicará TAMBIÉN como web en Firebase Hosting
    (gratis, plan Spark) para quien use el PC. Una sola app, mismos datos.
 4. Firebase: guía para el usuario, login con Google, Firestore con caché sin conexión, lista
@@ -107,6 +112,7 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/datos/informes.dart` | Los textos de los informes (`informePadres`, `informeFacturacion`) y `enlaceWhatsApp()` |
 | `lib/festivos_page.dart` | Festivos del curso; `cambiarFestivo()` (también lo usa Mes) |
 | `lib/ajustes_page.dart` | Ajustes |
+| `lib/ayuda_page.dart` + `lib/datos/ayuda.dart` | La Ayuda (texto único) y `ayudaMarkdown()` |
 | `lib/mas_page.dart` | Sección «Más»: Horario, Informes, Festivos, Ayuda, Ajustes |
 | `lib/mes_page.dart` | Calendario del mes, panel del día elegido, `moverClase()` (diálogo) |
 | `lib/cobro_form.dart` | `detalleMes()` (días, horas, extra; con o sin cobro), `cobrar()`, `euros()`, `desglose()`, colores de estado (pagado verde, con ajuste lima con borde rojo, pendiente rojo: los eligió el usuario) |
@@ -117,6 +123,13 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `tool/bajar-letras.js` | Baja Kalam y Nunito (OFL) a `assets/fonts/` |
 | `tool/pdf2png.ps1` | Pasa un PDF a PNG con el lector de Windows (para mirar los PDF que hace la app) |
 | `tool/servir.js` | Sirve `build/web` en http://localhost:8771 |
+
+## La Ayuda
+
+El texto de la Ayuda vive SOLO en `lib/datos/ayuda.dart`. La pantalla lo pinta y
+`docs/FUNCIONAL.md` se genera de ahí: `test/ayuda_test.dart` falla si no coinciden. **Si cambia
+lo que hace la app, cambia `ayuda.dart`** y rehaz el documento con
+`ESCRIBIR=1 flutter test test/ayuda_test.dart`.
 
 ## Cómo se prueba
 

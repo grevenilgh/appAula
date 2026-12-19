@@ -482,3 +482,125 @@ class _FormVariosState extends State<_FormVarios> {
     );
   }
 }
+
+/// Nota del boletín: asignatura (si no viene dada), evaluación, nota y
+/// comentario. Si ya había nota en esa casilla, la cambia (y se puede borrar).
+Future<void> notaBoletin(
+  BuildContext context,
+  Aula aula, {
+  required String idAlumno,
+  required int curso,
+  required String evaluacion,
+  String? asignatura,
+}) => hoja<void>(
+  context,
+  titulo: asignatura == null ? 'Nota del boletín' : '$asignatura · ${evaluaciones.firstWhere((e) => e.$1 == evaluacion).$2} evaluación',
+  contenido: (c) => _FormBoletin(aula: aula, idAlumno: idAlumno, curso: curso, evaluacion: evaluacion, asignatura: asignatura),
+);
+
+class _FormBoletin extends StatefulWidget {
+  const _FormBoletin({required this.aula, required this.idAlumno, required this.curso, required this.evaluacion, this.asignatura});
+  final Aula aula;
+  final String idAlumno, evaluacion;
+  final int curso;
+  final String? asignatura;
+
+  @override
+  State<_FormBoletin> createState() => _FormBoletinState();
+}
+
+class _FormBoletinState extends State<_FormBoletin> {
+  late String? asignatura = widget.asignatura;
+  late String ev = widget.evaluacion;
+  final nueva = TextEditingController();
+  late final previa = widget.asignatura == null
+      ? null
+      : widget.aula.notaEval(widget.idAlumno, widget.curso, widget.asignatura!, widget.evaluacion);
+  late final nota = TextEditingController(text: previa == null ? '' : notaTexto(previa!.nota));
+  late final comentario = TextEditingController(text: previa?.comentario ?? '');
+
+  @override
+  void dispose() {
+    nueva.dispose();
+    nota.dispose();
+    comentario.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final aula = widget.aula;
+    final suyas = {
+      for (final e in aula.examenesDe(widget.idAlumno)) e.asignatura,
+      for (final n in aula.notasEvalDe(widget.idAlumno, widget.curso)) n.asignatura,
+    };
+    final todas = [...aula.asignaturas.where(suyas.contains), ...aula.asignaturas.where((a) => !suyas.contains(a))];
+    return ListView(
+      shrinkWrap: true,
+      children: [
+        if (widget.asignatura == null) ...[
+          const Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final a in todas)
+                ChoiceChip(label: Text(a), selected: asignatura == a, onSelected: (_) => setState(() => asignatura = a)),
+              ChoiceChip(label: const Text('＋ Otra'), selected: asignatura == '', onSelected: (_) => setState(() => asignatura = '')),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (asignatura == '') Campo(etiqueta: 'Asignatura nueva', controller: nueva),
+          const Text('Evaluación', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+          const SizedBox(height: 6),
+          Opciones<String>(
+            valores: {for (final (k, n) in evaluaciones) k: n},
+            actual: ev,
+            onCambio: (v) => setState(() => ev = v),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Campo(
+          etiqueta: 'Nota (0 a 10)',
+          controller: nota,
+          autofocus: widget.asignatura != null,
+          teclado: const TextInputType.numberWithOptions(decimal: true),
+        ),
+        Campo(etiqueta: 'Comentario (opcional)', controller: comentario),
+        Row(
+          children: [
+            if (previa != null) ...[
+              Expanded(
+                child: BotonGrande(
+                  texto: '🗑 Borrar',
+                  color: C.noFondo,
+                  colorTexto: C.no,
+                  onTap: () {
+                    aula.borrarNotaEval(previa!.id);
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: BotonGrande(
+                texto: '💾 Guardar',
+                onTap: () {
+                  final asig = asignatura == '' ? nueva.text.trim() : (asignatura ?? '');
+                  if (asig.isEmpty) return aviso(context, 'Elige la asignatura');
+                  final n = leerNota(nota.text);
+                  if (n == null) return aviso(context, 'La nota tiene que ir de 0 a 10');
+                  final habia = aula.guardarNotaEval(widget.idAlumno, widget.curso, asig, ev, n, comentario: comentario.text);
+                  Navigator.pop(context);
+                  aviso(context, habia ? '✔ Nota cambiada' : '✔ Nota guardada');
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

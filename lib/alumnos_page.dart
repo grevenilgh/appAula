@@ -22,7 +22,7 @@ class AlumnosPage extends StatefulWidget {
 class _AlumnosPageState extends State<AlumnosPage> {
   final buscar = TextEditingController();
 
-  int get curso => cursoDe(widget.hoy);
+  int get curso => widget.aula.curso;
 
   @override
   void dispose() {
@@ -36,9 +36,132 @@ class _AlumnosPageState extends State<AlumnosPage> {
     ),
   );
 
+  /// ＋ Nuevo: alumno nuevo, uno de otro profesor o traer los del curso anterior.
   Future<void> _nuevo() async {
-    final id = await editarAlumno(context, widget.aula, curso: curso);
-    if (id != null && mounted) _abrir(id);
+    final aula = widget.aula;
+    if (aula.soloLectura) return aula.alBloquear?.call();
+    final otros = aula.profesores.where((p) => p.id != aula.idProfesor).toList();
+    final que = await hoja<String>(
+      context,
+      titulo: 'Añadir alumnos',
+      contenido: (c) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BotonGrande(texto: '🆕 Alumno nuevo', onTap: () => Navigator.pop(c, 'nuevo')),
+          const SizedBox(height: 10),
+          BotonGrande(
+            texto: '📥 Traer del curso anterior',
+            color: Colors.white,
+            onTap: () => Navigator.pop(c, 'traer'),
+          ),
+          if (otros.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            BotonGrande(
+              texto: '🤝 Alumno de otro profesor',
+              color: Colors.white,
+              onTap: () => Navigator.pop(c, 'compartir'),
+            ),
+          ],
+        ],
+      ),
+    );
+    if (!mounted || que == null) return;
+    switch (que) {
+      case 'nuevo':
+        final id = await editarAlumno(context, aula, curso: curso);
+        if (id != null && mounted) _abrir(id);
+      case 'traer':
+        await _traer();
+      case 'compartir':
+        await _compartir(otros);
+    }
+  }
+
+  /// Montar el curso: los del curso anterior, todos marcados; desmarcar a
+  /// quien no sigue. Se traen tarifas, curso (para corregir) y horario.
+  Future<void> _traer() async {
+    final aula = widget.aula;
+    final lista = aula.paraTraer(curso);
+    final marcados = {for (final a in lista) a.id};
+    await hoja<void>(
+      context,
+      titulo: 'Traer del curso ${etiquetaCurso(curso - 1)}',
+      contenido: (c) => StatefulBuilder(
+        builder: (c, setState) => ListView(
+          shrinkWrap: true,
+          children: [
+            Text(
+              lista.isEmpty
+                  ? 'No queda nadie del curso anterior por traer.'
+                  : 'Desmarca a los que NO siguen. Se traen su tarifa, su curso del año pasado (para que lo corrijas) y su horario contigo.',
+              style: const TextStyle(color: C.suave),
+            ),
+            for (final a in lista)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: marcados.contains(a.id),
+                onChanged: (v) => setState(() => v == true ? marcados.add(a.id) : marcados.remove(a.id)),
+                title: Text(a.nombre, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text('el año pasado: ${aula.nivelDe(a.id, curso - 1)}'),
+              ),
+            const SizedBox(height: 8),
+            if (lista.isNotEmpty)
+              BotonGrande(
+                texto: '📥 Traer ${marcados.length}',
+                onTap: marcados.isEmpty
+                    ? null
+                    : () {
+                        aula.traerDelCursoAnterior(marcados.toList(), curso);
+                        Navigator.pop(c);
+                        aviso(context, '📥 ${marcados.length} traídos: revisa su curso y su horario');
+                      },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Compartir: un alumno de otro profesor pasa a ser también mío.
+  Future<void> _compartir(List<Profesor> otros) async {
+    final aula = widget.aula;
+    var prof = otros.first.id;
+    final id = await hoja<String>(
+      context,
+      titulo: 'Alumno de otro profesor',
+      contenido: (c) => StatefulBuilder(
+        builder: (c, setState) {
+          final lista = aula.alumnosDe(prof, curso);
+          return ListView(
+            shrinkWrap: true,
+            children: [
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final p in otros)
+                    ChoiceChip(label: Text(p.nombre), selected: p.id == prof, onSelected: (_) => setState(() => prof = p.id)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (lista.isEmpty) const Text('Ya tienes a todos sus alumnos.', style: TextStyle(color: C.suave)),
+              for (final a in lista)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Avatar(iniciales: a.iniciales, color: colorAlumno(aula, a.id), tam: 36),
+                  title: Text(a.nombre, style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 17)),
+                  subtitle: Text(aula.nivelDe(a.id, curso)),
+                  onTap: () => Navigator.pop(c, a.id),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (id == null || !mounted) return;
+    aula.compartirAlumno(id, curso);
+    aviso(context, '🤝 Añadido a tus alumnos: ponle su horario contigo');
+    _abrir(id);
   }
 
   @override
