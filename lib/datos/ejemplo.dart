@@ -64,6 +64,14 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
     Agenda(id: 'ag3', idAlumno: 'alm3', fecha: dentro(2), asignatura: 'Historia'),
   ]);
 
+  // Un examen de grupo (la misma clase de matemáticas) dentro de dos semanas.
+  aula.apuntarVarios(
+    ['alm1', 'alm4', 'alm6'],
+    fecha: dentro(13),
+    asignatura: 'Matemáticas',
+    descripcion: 'Tema 5',
+  );
+
   // Notas de Lucía y de Hugo en meses anteriores.
   String haceDias(int d) => fechaTexto(hoy.subtract(Duration(days: d)));
   aula.examenes.addAll([

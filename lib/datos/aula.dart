@@ -414,6 +414,7 @@ class Aula extends ChangeNotifier {
         asignatura: g.asignatura.isNotEmpty ? g.asignatura : (g.descripcion.isNotEmpty ? g.descripcion : 'Examen'),
         nota: nota,
         comentario: g.asignatura.isNotEmpty ? g.descripcion : '',
+        grupo: g.grupo,
       ),
     );
     notifyListeners();
@@ -746,6 +747,92 @@ class Aula extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  // ───────────── Agenda de exámenes (vista Exámenes) ─────────────
+
+  /// Exámenes apuntados sin nota de mis alumnos del curso, por fecha.
+  /// `futuros`: de hoy en adelante; si no, los ya pasados (falta la nota).
+  List<Agenda> agendaMia(String hoy, {required bool futuros}) {
+    final curso = cursoDe(fechaDe(hoy));
+    return agenda
+        .where(
+          (g) =>
+              !g.hecho &&
+              esMio(g.idAlumno, curso) &&
+              (futuros ? g.fecha.compareTo(hoy) >= 0 : g.fecha.compareTo(hoy) < 0),
+        )
+        .toList()
+      ..sort((a, b) {
+        final c = a.fecha.compareTo(b.fecha);
+        return c != 0 ? c : comparaNombres(alumno(a.idAlumno)?.nombre ?? '', alumno(b.idAlumno)?.nombre ?? '');
+      });
+  }
+
+  /// Notas puestas en los últimos `dias` días a mis alumnos, la última primero.
+  List<Examen> notasRecientes(String hoy, {int dias = 21}) {
+    final curso = cursoDe(fechaDe(hoy));
+    final desde = fechaTexto(fechaDe(hoy).subtract(Duration(days: dias)));
+    return examenes
+        .where((e) => esMio(e.idAlumno, curso) && e.fecha.compareTo(desde) >= 0 && e.fecha.compareTo(hoy) <= 0)
+        .toList()
+      ..sort((a, b) => b.fecha.compareTo(a.fecha));
+  }
+
+  /// Hecho sin nota (una entrega, por ejemplo): sale de la agenda.
+  void archivarAgenda(String id) {
+    agenda.firstWhere((g) => g.id == id).hecho = true;
+    notifyListeners();
+  }
+
+  /// El mismo examen apuntado a varios alumnos, con un código de grupo común.
+  void apuntarVarios(List<String> ids, {required String fecha, required String asignatura, String descripcion = ''}) {
+    final grupo = ids.length > 1 ? uid() : '';
+    final asig = normalizaAsignatura(asignatura);
+    for (final id in ids) {
+      agenda.add(
+        Agenda(id: uid(), idAlumno: id, fecha: fecha, asignatura: asig, descripcion: descripcion.trim(), grupo: grupo),
+      );
+    }
+    notifyListeners();
+  }
+
+  /// Compañeros del mismo examen de grupo a los que ofrecer el cambio de
+  /// fecha: mismo grupo, MISMA fecha (al que ya se lo movieron aparte no se le
+  /// arrastra) y alumno activo. Entradas de agenda y exámenes ya calificados.
+  List<({String id, String idAlumno, bool calificado, num? nota})> companeros(
+    String grupo,
+    String idPropio,
+    String fecha,
+  ) {
+    if (grupo.isEmpty) return [];
+    final curso = cursoDe(fechaDe(fecha));
+    bool vale(String id, String idAlumno, String g, String f) =>
+        g == grupo && id != idPropio && f == fecha && esActivo(idAlumno, curso);
+    final l = [
+      for (final g in agenda)
+        if (!g.hecho && vale(g.id, g.idAlumno, g.grupo, g.fecha))
+          (id: g.id, idAlumno: g.idAlumno, calificado: false, nota: null as num?),
+      for (final e in examenes)
+        if (vale(e.id, e.idAlumno, e.grupo, e.fecha))
+          (id: e.id, idAlumno: e.idAlumno, calificado: true, nota: e.nota as num?),
+    ];
+    l.sort((a, b) => comparaNombres(alumno(a.idAlumno)?.nombre ?? '', alumno(b.idAlumno)?.nombre ?? ''));
+    return l;
+  }
+
+  /// Cambia la fecha de un examen (apuntado o calificado) y, si se dan, la de
+  /// los compañeros elegidos.
+  void cambiarFechaExamen(String id, String fecha, {List<String> tambien = const []}) {
+    for (final x in [id, ...tambien]) {
+      for (final g in agenda) {
+        if (g.id == x) g.fecha = fecha;
+      }
+      for (final e in examenes) {
+        if (e.id == x) e.fecha = fecha;
+      }
+    }
+    notifyListeners();
+  }
 }
 
 /// Texto en minúsculas y sin acentos, para buscar.
@@ -825,4 +912,23 @@ class DiaAlumno {
   final Alumno alumno;
   final String estado, entrada;
   final Sesion? sesion;
+}
+
+/// Orden de los cursos: Primaria, ESO, Bachillerato (y lo demás), y dentro de
+/// cada etapa por número: "6º Primaria" < "1º ESO" < "2º Bachillerato".
+int comparaNiveles(String x, String y) {
+  int etapa(String n) {
+    final t = sinAcentos(n);
+    if (t.contains('infantil')) return 0;
+    if (t.contains('primaria')) return 1;
+    if (t.contains('eso')) return 2;
+    if (t.contains('bach')) return 3;
+    return 4;
+  }
+
+  int numero(String n) => int.tryParse(RegExp(r'\d+').firstMatch(n)?.group(0) ?? '') ?? 0;
+  final c = etapa(x).compareTo(etapa(y));
+  if (c != 0) return c;
+  final d = numero(x).compareTo(numero(y));
+  return d != 0 ? d : x.compareTo(y);
 }

@@ -315,4 +315,47 @@ void main() {
       expect(a.esFestivo(f), isFalse);
     });
   });
+
+  group('agenda de exámenes', () {
+    test('próximos y pasados sin nota, solo de mis alumnos', () {
+      final a = nueva();
+      a.agenda.clear();
+      a.apuntarExamen(idAlumno: 'alm1', fecha: '2026-12-21', asignatura: 'Inglés');
+      a.apuntarExamen(idAlumno: 'alm2', fecha: '2026-12-10', asignatura: 'Lengua');
+      expect(a.agendaMia(f, futuros: true).single.idAlumno, 'alm1');
+      expect(a.agendaMia(f, futuros: false).single.idAlumno, 'alm2');
+      a.archivarAgenda(a.agendaMia(f, futuros: false).single.id);
+      expect(a.agendaMia(f, futuros: false), isEmpty);
+    });
+
+    test('examen para varios: mismo grupo; cambiar la fecha a los compañeros', () {
+      final a = nueva();
+      a.agenda.clear();
+      a.apuntarVarios(['alm1', 'alm4', 'alm6'], fecha: '2026-12-22', asignatura: 'Matemáticas');
+      final l = a.agendaMia(f, futuros: true);
+      expect(l.length, 3);
+      expect(l.map((g) => g.grupo).toSet().length, 1);
+      final lucia = l.firstWhere((g) => g.idAlumno == 'alm1');
+      a.calificar(l.firstWhere((g) => g.idAlumno == 'alm6').id, 7); // Daniel ya tiene nota
+      final comp = a.companeros(lucia.grupo, lucia.id, lucia.fecha);
+      expect(comp.map((c) => (c.idAlumno, c.calificado)), [('alm6', true), ('alm4', false)]);
+      a.cambiarFechaExamen(lucia.id, '2026-12-23', tambien: [comp.last.id]);
+      expect(a.agenda.where((g) => g.fecha == '2026-12-23').length, 2);
+      expect(a.examenes.last.fecha, '2026-12-22'); // a Daniel no se le cambió
+      // A quien ya se le movió aparte, no se le ofrece.
+      expect(a.companeros(lucia.grupo, lucia.id, '2026-12-23').single.idAlumno, 'alm4');
+    });
+
+    test('un alumno solo: sin grupo', () {
+      final a = nueva();
+      a.agenda.clear();
+      a.apuntarVarios(['alm1'], fecha: '2026-12-22', asignatura: 'Lengua');
+      expect(a.agenda.single.grupo, '');
+    });
+  });
+
+  test('orden de los cursos: Primaria, ESO, Bachillerato', () {
+    final l = ['2º Bachillerato', '1º ESO', '6º Primaria', '3º Primaria', '4º ESO']..sort(comparaNiveles);
+    expect(l, ['3º Primaria', '6º Primaria', '1º ESO', '4º ESO', '2º Bachillerato']);
+  });
 }

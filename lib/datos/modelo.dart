@@ -151,6 +151,7 @@ class Agenda {
     required this.asignatura,
     this.descripcion = '',
     this.hecho = false,
+    this.grupo = '',
   });
   final String id;
   final String idAlumno;
@@ -158,6 +159,9 @@ class Agenda {
   final String asignatura;
   final String descripcion;
   bool hecho; // calificado o archivado
+
+  /// Código común de un examen apuntado a varios alumnos a la vez ('' = solo).
+  final String grupo;
 }
 
 /// Examen con nota.
@@ -169,6 +173,7 @@ class Examen {
     required this.asignatura,
     required this.nota,
     this.comentario = '',
+    this.grupo = '',
   });
   final String id;
   final String idAlumno;
@@ -176,6 +181,7 @@ class Examen {
   final String asignatura;
   num nota;
   final String comentario;
+  final String grupo;
 }
 
 /// Un cobro: uno por alumno y mes ('yyyy-MM'). El importe puede diferir del

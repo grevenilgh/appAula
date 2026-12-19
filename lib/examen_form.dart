@@ -203,6 +203,15 @@ Future<void> editarExamen(BuildContext context, Aula aula, Examen e) async {
           controller: c,
           teclado: const TextInputType.numberWithOptions(decimal: true),
         ),
+        BotonGrande(
+          texto: '📅 Cambiar la fecha (${fechaCorta(e.fecha)})',
+          color: Colors.white,
+          onTap: () {
+            Navigator.pop(ctx);
+            cambiarFecha(context, aula, id: e.id, idAlumno: e.idAlumno, grupo: e.grupo, fecha: e.fecha, titulo: e.asignatura);
+          },
+        ),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
@@ -239,4 +248,237 @@ Future<void> editarExamen(BuildContext context, Aula aula, Examen e) async {
     ),
   );
   c.dispose();
+}
+
+/// Cambiar la fecha de un examen. Si es de grupo, ofrece cambiársela también a
+/// los compañeros que siguen en la misma fecha (todos marcados).
+Future<void> cambiarFecha(
+  BuildContext context,
+  Aula aula, {
+  required String id,
+  required String idAlumno,
+  required String grupo,
+  required String fecha,
+  required String titulo,
+}) async {
+  final d = await showDatePicker(
+    context: context,
+    initialDate: fechaDe(fecha),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2100),
+    helpText: 'Nueva fecha del examen',
+  );
+  if (d == null || !context.mounted) return;
+  final nueva = fechaTexto(d);
+  if (nueva == fecha) return;
+  final comp = aula.companeros(grupo, id, fecha);
+  if (comp.isEmpty) {
+    aula.cambiarFechaExamen(id, nueva);
+    aviso(context, '📅 Fecha cambiada al ${fechaCorta(nueva)}');
+    return;
+  }
+  final marcados = {for (final c in comp) c.id};
+  await hoja<void>(
+    context,
+    titulo: '👥 ¿También a sus compañeros?',
+    contenido: (c) => StatefulBuilder(
+      builder: (c, setState) => ListView(
+        shrinkWrap: true,
+        children: [
+          Text(
+            '$titulo pasa al ${fechaCorta(nueva)}. Este examen lo tienen también estos alumnos: '
+            'desmarca a quien no se le cambie.',
+            style: const TextStyle(color: C.suave),
+          ),
+          for (final x in comp)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: marcados.contains(x.id),
+              onChanged: (v) => setState(() => v == true ? marcados.add(x.id) : marcados.remove(x.id)),
+              title: Text(aula.alumno(x.idAlumno)?.nombre ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(x.calificado ? 'nota ${notaTexto(x.nota!)}' : 'sin nota'),
+            ),
+          const SizedBox(height: 8),
+          BotonGrande(
+            texto: '📅 Cambiar fecha',
+            onTap: () {
+              aula.cambiarFechaExamen(id, nueva, tambien: marcados.toList());
+              Navigator.pop(c);
+              aviso(context, marcados.isEmpty
+                  ? '📅 Fecha cambiada'
+                  : '📅 Fecha cambiada a ${marcados.length + 1} alumnos');
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Elegir un alumno activo del curso (para apuntarle algo).
+Future<String?> elegirAlumno(BuildContext context, Aula aula, int curso, {String titulo = '¿De quién es el examen?'}) {
+  final lista = aula.alumnosDelCurso(curso);
+  return hoja<String>(
+    context,
+    titulo: titulo,
+    contenido: (c) => ListView(
+      shrinkWrap: true,
+      children: [
+        for (final a in lista)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Avatar(iniciales: a.iniciales, color: colorAlumno(aula, a.id), tam: 36),
+            title: Text(a.nombre, style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 17)),
+            subtitle: Text(aula.nivelDe(a.id, curso)),
+            onTap: () => Navigator.pop(c, a.id),
+          ),
+      ],
+    ),
+  );
+}
+
+/// El mismo examen para varios alumnos (los de una misma clase): buscador
+/// sin acentos y filtro por curso; ocultar al filtrar no desmarca.
+Future<void> examenVarios(BuildContext context, Aula aula, {required String fecha}) => hoja<void>(
+  context,
+  titulo: '👥 Examen para varios',
+  contenido: (c) => _FormVarios(aula: aula, fecha: fecha),
+);
+
+class _FormVarios extends StatefulWidget {
+  const _FormVarios({required this.aula, required this.fecha});
+  final Aula aula;
+  final String fecha;
+
+  @override
+  State<_FormVarios> createState() => _FormVariosState();
+}
+
+class _FormVariosState extends State<_FormVarios> {
+  late String fecha = widget.fecha;
+  String? asignatura;
+  String? nivel;
+  final nueva = TextEditingController();
+  final desc = TextEditingController();
+  final buscar = TextEditingController();
+  final marcados = <String>{};
+
+  int get curso => cursoDe(fechaDe(fecha));
+
+  @override
+  void dispose() {
+    nueva.dispose();
+    desc.dispose();
+    buscar.dispose();
+    super.dispose();
+  }
+
+  void _guardar() {
+    final asig = asignatura == '' ? nueva.text.trim() : (asignatura ?? '');
+    if (asig.isEmpty) return aviso(context, 'Elige la asignatura');
+    if (marcados.isEmpty) return aviso(context, 'Elige al menos un alumno');
+    widget.aula.apuntarVarios(marcados.toList(), fecha: fecha, asignatura: asig, descripcion: desc.text);
+    Navigator.pop(context);
+    aviso(context, marcados.length == 1 ? '📝 Examen apuntado' : '📝 Examen apuntado a ${marcados.length} alumnos');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final aula = widget.aula;
+    final todos = aula.alumnosDelCurso(curso);
+    final niveles = {for (final a in todos) aula.nivelDe(a.id, curso)}.where((n) => n.isNotEmpty).toList()..sort(comparaNiveles);
+    final q = sinAcentos(buscar.text.trim());
+    final visibles = todos
+        .where((a) => sinAcentos(a.nombre).contains(q) && (nivel == null || aula.nivelDe(a.id, curso) == nivel))
+        .toList();
+    return ListView(
+      shrinkWrap: true,
+      children: [
+        Row(
+          children: [
+            const Text('Fecha: ', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+            BotonChico(
+              texto: '📅 ${nombreDia(fechaDe(fecha))} ${fechaCorta(fecha)}',
+              onTap: () async {
+                final d = await showDatePicker(
+                  context: context,
+                  initialDate: fechaDe(fecha),
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime(2100),
+                );
+                if (d != null) setState(() => fecha = fechaTexto(d));
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        const Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final a in aula.asignaturas)
+              ChoiceChip(label: Text(a), selected: asignatura == a, onSelected: (_) => setState(() => asignatura = a)),
+            ChoiceChip(label: const Text('＋ Otra'), selected: asignatura == '', onSelected: (_) => setState(() => asignatura = '')),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (asignatura == '') Campo(etiqueta: 'Asignatura nueva', controller: nueva),
+        Campo(etiqueta: 'Descripción (opcional)', controller: desc, pista: 'Tema 4, entrega de redacción…'),
+        const Text('Alumnos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+        const SizedBox(height: 6),
+        TextField(
+          controller: buscar,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: '🔍 Buscar por nombre',
+            isDense: true,
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            ChoiceChip(label: const Text('Todos los cursos'), selected: nivel == null, onSelected: (_) => setState(() => nivel = null)),
+            for (final n in niveles)
+              ChoiceChip(label: Text(n), selected: nivel == n, onSelected: (_) => setState(() => nivel = n)),
+          ],
+        ),
+        Row(
+          children: [
+            TextButton(
+              onPressed: () => setState(() => marcados.addAll(visibles.map((a) => a.id))),
+              child: const Text('Marcar los que se ven'),
+            ),
+            TextButton(onPressed: () => setState(marcados.clear), child: const Text('Desmarcar todos')),
+          ],
+        ),
+        for (final a in visibles)
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            value: marcados.contains(a.id),
+            onChanged: (v) => setState(() => v == true ? marcados.add(a.id) : marcados.remove(a.id)),
+            title: Text(a.nombre, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            subtitle: Text(aula.nivelDe(a.id, curso)),
+          ),
+        const SizedBox(height: 6),
+        Text(
+          marcados.isEmpty
+              ? 'Ningún alumno elegido'
+              : marcados.length == 1
+              ? '1 alumno elegido'
+              : '${marcados.length} alumnos elegidos',
+          style: const TextStyle(color: C.suave, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        BotonGrande(texto: '💾 Guardar', onTap: _guardar),
+      ],
+    );
+  }
 }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'alumnos_page.dart';
 import 'datos/aula.dart';
+import 'examenes_page.dart';
 import 'estilo.dart';
 import 'hoy_page.dart';
 import 'mes_page.dart';
@@ -65,6 +66,7 @@ class _InicioState extends State<Inicio> {
               0 => HoyPage(aula: widget.aula, hoy: widget.hoy, dia: dia),
               1 => MesPage(aula: widget.aula, hoy: widget.hoy, onAbrirDia: _abrirEnHoy),
               2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
+              3 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
               4 => PagosPage(aula: widget.aula, hoy: widget.hoy),
               _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
             },

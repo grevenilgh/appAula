@@ -61,9 +61,12 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    examen, mover la clase, abrir en Hoy, ver ficha y marcar festivo. En la web eran chips con
    nombres: en el móvil no caben). Diferencias con la web, a propósito: en festivo no salen
    previstos en Mes (como en Hoy); al mover una clase a un día de clase aún sin apuntar, el
-   destino suma también sus horas de horario (la web solo ponía las traídas).
+   destino suma también sus horas de horario (la web solo ponía las traídas). **Exámenes**
+   (apuntar, para varios con código de grupo, próximos por día con los de esta semana
+   resaltados, pasados sin nota, notas recientes; cambiar fecha ofreciendo cambiarla a los
+   compañeros de grupo en la misma fecha, hecho sin nota, quitar).
    Faltan: notas de evaluación de la ficha
-   (NOTAS_EVAL), Exámenes, Horario, Informes, Festivos, Ayuda, Ajustes, cambiar de curso,
+   (NOTAS_EVAL), Horario, Informes, Festivos, Ayuda, Ajustes, cambiar de curso,
    alumnos compartidos y «Traer del curso anterior».
    **Decidido (2026-12-19):** la misma app se publicará TAMBIÉN como web en Firebase Hosting
    (gratis, plan Spark) para quien use el PC. Una sola app, mismos datos.
@@ -89,8 +92,9 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/alumnos_page.dart` | Mis alumnos del curso (activos primero), buscador sin acentos, ＋ Nuevo |
 | `lib/ficha_page.dart` | Ficha: contacto (WhatsApp con 34 delante si son 9 cifras, llamar), horario, asistencia por mes, exámenes con gráfica, últimas clases |
 | `lib/alumno_form.dart` | Formularios: datos del alumno + matrícula del curso (nivel, forma de pago, tarifas, activo) y horario semanal |
-| `lib/examen_form.dart` | Apuntar examen (sin nota = pendiente), poner nota, cambiar nota o borrar |
+| `lib/examen_form.dart` | Apuntar examen (sin nota = pendiente), poner nota, cambiar nota o borrar, `cambiarFecha()` (con compañeros de grupo), `elegirAlumno()`, `examenVarios()` |
 | `lib/pagos_page.dart` | Pagos: por mes (lista de cobros) y todo el curso (alumnos × meses, filtro por alumno) |
+| `lib/examenes_page.dart` | La agenda de exámenes (= vistaAgenda de la web) |
 | `lib/mes_page.dart` | Calendario del mes, panel del día elegido, `moverClase()` (diálogo) |
 | `lib/cobro_form.dart` | `detalleMes()` (días, horas, extra; con o sin cobro), `cobrar()`, `euros()`, `desglose()`, colores de estado (pagado verde, con ajuste lima con borde rojo, pendiente rojo: los eligió el usuario) |
 | `lib/datos/modelo.dart` | Clases con **los mismos campos que las columnas de la hoja** (Alumno, Matricula, Horario, Sesion, Agenda, Examen…). Fechas como texto `yyyy-MM-dd` |
