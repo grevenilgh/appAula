@@ -11,6 +11,7 @@ import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'examen_form.dart';
 import 'ficha_page.dart';
+import 'festivos_page.dart';
 import 'piezas.dart';
 
 class MesPage extends StatefulWidget {
@@ -374,7 +375,7 @@ class _PanelDia extends StatelessWidget {
             BotonChico(texto: '📝 Apuntar examen', onTap: () => _examenParaAlguien(context)),
             BotonChico(
               texto: festivo == null ? '🎉 Marcar festivo' : '🎉 Quitar festivo',
-              onTap: () => _festivo(context, festivo),
+              onTap: () => cambiarFestivo(context, aula, f),
             ),
           ],
         ),
@@ -578,33 +579,6 @@ class _PanelDia extends StatelessWidget {
     if (id != null && context.mounted) {
       await apuntarExamen(context, aula, idAlumno: id, fecha: f);
     }
-  }
-
-  Future<void> _festivo(BuildContext context, String? actual) async {
-    if (actual != null) {
-      if (await confirmar(context, '¿Quitar el festivo?', si: 'Quitar')) aula.ponerFestivo(f, null);
-      return;
-    }
-    final motivo = TextEditingController();
-    await hoja<void>(
-      context,
-      titulo: 'Festivo · ${fechaCorta(f)}',
-      contenido: (c) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Campo(etiqueta: 'Motivo (opcional)', controller: motivo, pista: 'Navidad, fiesta local…', autofocus: true),
-          BotonGrande(
-            texto: '🎉 Marcar festivo',
-            onTap: () {
-              aula.ponerFestivo(f, motivo.text);
-              Navigator.pop(c);
-            },
-          ),
-        ],
-      ),
-    );
-    motivo.dispose();
   }
 }
 

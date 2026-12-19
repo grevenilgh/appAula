@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import 'datos/aula.dart';
 import 'estilo.dart';
+import 'ajustes_page.dart';
+import 'festivos_page.dart';
 import 'horario_page.dart';
 import 'informes_page.dart';
 import 'piezas.dart';
@@ -28,9 +30,11 @@ class MasPage extends StatelessWidget {
           () => _abrir(context, (v) => HorarioPage(aula: aula, hoy: hoy, onVolver: v))),
       ('📨', 'Informes', 'Para los padres y de facturación, por WhatsApp',
           () => _abrir(context, (v) => InformesPage(aula: aula, hoy: hoy, onVolver: v))),
-      ('🎉', 'Festivos del curso', 'Los días sin clase de todo el curso', null),
+      ('🎉', 'Festivos del curso', 'Los días sin clase de todo el curso',
+          () => _abrir(context, (v) => FestivosPage(aula: aula, hoy: hoy, onVolver: v))),
       ('❔', 'Ayuda', 'Qué hace cada pantalla', null),
-      ('⚙️', 'Ajustes', 'Usuarios con acceso, copia de seguridad…', null),
+      ('⚙️', 'Ajustes', 'Tu nombre, los datos y quién puede entrar',
+          () => _abrir(context, (v) => AjustesPage(aula: aula, onVolver: v))),
     ];
     return Column(
       children: [

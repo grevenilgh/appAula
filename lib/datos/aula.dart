@@ -52,6 +52,14 @@ class Aula extends ChangeNotifier {
 
   Alumno? alumno(String id) => alumnos.where((a) => a.id == id).firstOrNull;
 
+  /// Cambia el nombre del profesor actual.
+  void renombrarProfesor(String nombre) {
+    final p = profesor;
+    if (p == null || nombre.trim().isEmpty) return;
+    p.nombre = nombre.trim();
+    notifyListeners();
+  }
+
   Matricula? matricula(String idAlumno, int curso) => matriculas
       .where((m) => m.idAlumno == idAlumno && m.curso == curso)
       .firstOrNull;

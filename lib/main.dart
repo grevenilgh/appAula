@@ -12,6 +12,16 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
+  // Las licencias de las letras (OFL), para «Acerca de → Licencias».
+  LicenseRegistry.addLicense(() async* {
+    for (final (fuente, fichero) in [('Kalam', 'kalam'), ('Nunito', 'nunito')]) {
+      yield LicenseEntryWithLineBreaks(
+        [fuente],
+        await rootBundle.loadString('assets/fonts/OFL-$fichero.txt'),
+      );
+    }
+  });
+
   // Solo en el navegador y para capturas: ?hoy=yyyy-MM-dd fija el día y
   // ?p=0..5 abre una sección.
   final q = kIsWeb ? Uri.base.queryParameters : const <String, String>{};
