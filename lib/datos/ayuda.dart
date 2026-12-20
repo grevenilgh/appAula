@@ -37,7 +37,7 @@ const ayuda = <(String, List<String>)>[
   ('🧒 Alumnos y su ficha', [
     'La lista enseña **tus alumnos del curso**: activos primero, los de baja al final en gris. El buscador encuentra el nombre aunque escribas sin tildes.',
     '- **＋ Nuevo**: alumno nuevo, **traer del curso anterior** (todos marcados; desmarca a quien no sigue) o **alumno de otro profesor** (compartido).',
-    '- **Ficha**: teléfono con **WhatsApp**, **Llamar** e **Informe**; horario (tócalo para cambiarlo); asistencia por mes con **horas extra**; exámenes con gráfica; **notas del boletín**; últimas clases y facturación del curso.',
+    '- **Ficha**, en tres pestañas: **📋 Ficha** (teléfono con **WhatsApp**, **Llamar** e **Informe**; horario, tócalo para cambiarlo; asistencia por mes con **horas extra**; últimas clases), **📝 Notas** (exámenes con gráfica y **notas del boletín**) y **💶 Pagos** (facturación del curso).',
     '- **✏️ Editar**: nombre, curso (de este año), teléfono, forma de pago y tarifas, observaciones y **Activo**. De baja no sale en Hoy ni en Pagos, pero su historial se conserva.',
     '- **Quitarme este alumno** (en Editar): deja de salir en tu lista; si es compartido, sigue con el otro profesor.',
     '- **Notas del boletín**: las que pone el colegio (1ª, 2ª, 3ª y Final por asignatura), distintas de los exámenes. Toca una casilla para ponerla, cambiarla o borrarla.',
@@ -45,8 +45,7 @@ const ayuda = <(String, List<String>)>[
   ('📝 Exámenes', [
     'Es la **agenda**: lo que está apuntado y aún no tiene nota.',
     '- **＋ Apuntar** (eliges el alumno) o **👥 Para varios**: el mismo examen a varios a la vez, con buscador y filtro por curso.',
-    '- **Ya pasados**: exámenes cuya fecha pasó sin nota. Al poner la nota pasan a la ficha del alumno.',
-    '- **Próximos**, por día; los de esta semana en amarillo.',
+    '- Tres pestañas: **📅 Próximos**, por día (los de esta semana en amarillo); **✏️ Sin nota**, los que ya pasaron y les falta la nota (al ponerla pasan a la ficha del alumno); y **⭐ Notas**, las últimas puestas.',
     '- Al tocar uno: poner nota, **cambiar la fecha** (si es de grupo, ofrece cambiársela también a sus compañeros), **hecho sin nota** (entregas) o quitarlo.',
     '- Un examen también se puede apuntar directamente **con nota** desde la ficha.',
   ]),

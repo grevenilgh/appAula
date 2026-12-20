@@ -76,21 +76,24 @@ class HorarioPage extends StatelessWidget {
                           ),
                         ),
                       )
-                    : _Lienzo(
+                    : Column(
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(14, 8, 14, 0),
+                            child: Text(
+                              'Con dos dedos (o dos toques) amplía y muévete. Toca un nombre para abrir su ficha.',
+                              style: TextStyle(fontSize: 12.5, color: C.suave),
+                            ),
+                          ),
+                          Expanded(
+                            child: _Lienzo(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.fromLTRB(4, 0, 4, 8),
-                              child: Text(
-                                'Toca un nombre para abrir su ficha. Con dos dedos, amplía y muévete.',
-                                style: TextStyle(fontSize: 12.5, color: C.suave),
-                              ),
-                            ),
                             if (aula.esTodos) const TituloSeccion('👥 Todos los profesores'),
                             Pegatina(
-                              cinta: C.cintas[0],
+                              recta: true,
                               padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
                               child: _Parrilla(aula: aula, h: h, hoy: hoy),
                             ),
@@ -101,13 +104,16 @@ class HorarioPage extends StatelessWidget {
                                     when hp.desde != null || hp.sinHora.values.any((l) => l.isNotEmpty)) ...[
                                   TituloSeccion('🧑‍🏫 ${p.nombre}'),
                                   Pegatina(
-                                    indice: 1,
+                                    recta: true,
                                     padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
                                     child: _Parrilla(aula: aula, h: hp, hoy: hoy),
                                   ),
                                 ],
                           ],
                         ),
+                      ),
+                          ),
+                        ],
                       ),
               ),
             ),
@@ -118,8 +124,9 @@ class HorarioPage extends StatelessWidget {
   }
 }
 
-/// La semana entera de ancho (encogida para caber) y, con dos dedos, ampliar
-/// y moverse como en una foto. Hacia abajo se arrastra con un dedo.
+/// Al abrir, la semana entera a la vista (encogida para caber de ancho y de
+/// alto). Con dos dedos se amplía y se mueve como una foto; dos toques
+/// amplían ahí mismo y otros dos vuelven a verla entera.
 class _Lienzo extends StatefulWidget {
   const _Lienzo({required this.child});
   final Widget child;
@@ -133,7 +140,12 @@ class _Lienzo extends StatefulWidget {
 
 class _LienzoState extends State<_Lienzo> {
   final _t = TransformationController();
-  double? _ajustado;
+  final _contenido = GlobalKey();
+
+  /// El hueco y lo que mide la parrilla, para encajarla.
+  Size _hueco = Size.zero, _medida = Size.zero;
+  double _entera = 1;
+  Offset _toque = Offset.zero;
 
   @override
   void dispose() {
@@ -141,23 +153,93 @@ class _LienzoState extends State<_Lienzo> {
     super.dispose();
   }
 
+  /// La semana entera, centrada. La escala va en los tres ejes, como la
+  /// pone el propio InteractiveViewer (si no, cree que no está encogida).
+  Matrix4 _encajada() {
+    final s = _entera;
+    final x = (_hueco.width - _medida.width * s) / 2;
+    final y = (_hueco.height - _medida.height * s).clamp(0, double.infinity) / 2;
+    return Matrix4.identity()
+      ..translateByDouble(x, y.toDouble(), 0, 1)
+      ..scaleByDouble(s, s, s, 1);
+  }
+
+  /// Tras pintar: si ha cambiado el hueco o la parrilla, se vuelve a encajar.
+  void _medir(Size hueco) {
+    final medida = _contenido.currentContext?.size;
+    if (medida == null || medida.isEmpty) return;
+    if (medida == _medida && hueco == _hueco) return;
+    _hueco = hueco;
+    _medida = medida;
+    final s = [hueco.width / medida.width, hueco.height / medida.height].reduce((a, b) => a < b ? a : b);
+    setState(() => _entera = s);
+    _t.value = _encajada();
+  }
+
+  void _dosToques() {
+    final ahora = _t.value.getMaxScaleOnAxis();
+    if (ahora > _entera * 1.2) {
+      _t.value = _encajada();
+      return;
+    }
+    // Ampliar a lo que se lee bien (como a lo ancho, o algo más) donde se tocó.
+    final s = (_hueco.width / _Lienzo.ancho * 1.6).clamp(_entera * 1.5, 3.0);
+    final punto = _t.toScene(_toque);
+    _t.value = Matrix4.identity()
+      ..translateByDouble(_toque.dx - punto.dx * s, _toque.dy - punto.dy * s, 0, 1)
+      ..scaleByDouble(s, s, s, 1);
+  }
+
+  /// Dónde y cuándo se apoyó el dedo, y el último toque corto.
+  (Offset, Duration)? _abajo, _ultimo;
+
+  void _alLevantar(PointerUpEvent e) {
+    final abajo = _abajo;
+    _abajo = null;
+    // Solo toques: ni arrastrar ni dejar el dedo puesto.
+    if (abajo == null || (e.localPosition - abajo.$1).distance > 12 || e.timeStamp - abajo.$2 > const Duration(milliseconds: 300)) {
+      _ultimo = null;
+      return;
+    }
+    final antes = _ultimo;
+    if (antes != null && e.timeStamp - antes.$2 < const Duration(milliseconds: 400) && (e.localPosition - antes.$1).distance < 40) {
+      _ultimo = null;
+      _toque = e.localPosition;
+      _dosToques();
+    } else {
+      _ultimo = (e.localPosition, e.timeStamp);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      final escala = c.maxWidth / _Lienzo.ancho;
-      if (_ajustado != escala) {
-        _ajustado = escala;
-        _t.value = Matrix4.diagonal3Values(escala, escala, 1);
-      }
-      return InteractiveViewer(
-        transformationController: _t,
-        constrained: false,
-        minScale: escala * .6,
-        maxScale: 3,
-        boundaryMargin: const EdgeInsets.all(40),
-        child: SizedBox(
-          width: _Lienzo.ancho,
-          child: Padding(padding: const EdgeInsets.fromLTRB(10, 12, 10, 28), child: widget.child),
+      final hueco = c.biggest;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _medir(hueco);
+      });
+      // Los dos toques se cuentan a mano (Listener): así no compiten con
+      // los dedos del zoom ni con tocar un nombre.
+      return Listener(
+        onPointerDown: (e) => _abajo = (e.localPosition, e.timeStamp),
+        onPointerUp: _alLevantar,
+        child: InteractiveViewer(
+          transformationController: _t,
+          constrained: false,
+          minScale: _entera,
+          maxScale: 3,
+          // Lo justo para que, vista entera, pueda quedar centrada.
+          boundaryMargin: _medida.isEmpty
+              ? EdgeInsets.zero
+              : EdgeInsets.symmetric(
+                  horizontal: ((_hueco.width / _entera - _medida.width) / 2).clamp(0, double.infinity),
+                  vertical: ((_hueco.height / _entera - _medida.height) / 2).clamp(0, double.infinity),
+                ),
+          child: SizedBox(
+            key: _contenido,
+            width: _Lienzo.ancho,
+            child: Padding(padding: const EdgeInsets.fromLTRB(10, 10, 10, 10), child: widget.child),
+          ),
         ),
       );
     },

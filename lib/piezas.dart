@@ -20,8 +20,12 @@ class Pegatina extends StatelessWidget {
     this.cinta,
     this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
     this.fondo = Colors.white,
+    this.recta = false,
   });
   final Widget child;
+
+  /// Sin torcer (el horario: una cuadrícula torcida se ve rara).
+  final bool recta;
 
   /// Posición en la lista: decide hacia dónde se tuerce.
   final int indice;
@@ -45,7 +49,7 @@ class Pegatina extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: 12, top: cinta != null ? 8 : 0),
       child: Transform.rotate(
-        angle: (indice.isEven ? -0.35 : 0.3) * pi / 180,
+        angle: recta ? 0 : (indice.isEven ? -0.35 : 0.3) * pi / 180,
         child: cinta == null
             ? tarjeta
             : Stack(
@@ -1169,3 +1173,31 @@ Future<void> elegirProfesorYCurso(
     ),
   ),
 );
+
+/// Una página abierta encima, sin la barra de secciones (Ajustes, la ficha…).
+/// El contenido se queda por encima de la barra de Android (atrás, inicio…)
+/// en vez de quedar tapado por ella; debajo de esa barra, papel.
+class PaginaEncima extends StatelessWidget {
+  const PaginaEncima({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final abajo = MediaQuery.paddingOf(context).bottom;
+    return Scaffold(
+      backgroundColor: C.papel,
+      body: Column(
+        children: [
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: child,
+            ),
+          ),
+          SizedBox(height: abajo),
+        ],
+      ),
+    );
+  }
+}

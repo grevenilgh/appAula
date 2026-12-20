@@ -79,4 +79,15 @@ void main() {
     await u.checkSiToca();
     expect(veces, 2);
   });
+
+  test('si GitHub pide esperar (403), se dice y se reintenta antes', () async {
+    final u = con({'message': 'rate limit'}, codigo: 403);
+    await u.check();
+    expect(u.checkFailed, isTrue);
+    expect(u.ocupado, isTrue);
+    expect(
+      DateTime.now().difference(u.comprobada!).inMinutes,
+      greaterThanOrEqualTo(119),
+    );
+  });
 }

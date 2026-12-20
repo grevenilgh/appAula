@@ -2,7 +2,6 @@
 // exámenes (pendientes, gráfica y notas) y últimas clases. La facturación
 // llegará con la pantalla Pagos.
 
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -15,6 +14,8 @@ import 'estilo.dart';
 import 'examen_form.dart';
 import 'informes_page.dart';
 import 'piezas.dart';
+import 'grafica_notas.dart';
+import 'separadores.dart';
 
 class FichaPage extends StatelessWidget {
   const FichaPage({
@@ -31,8 +32,8 @@ class FichaPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListenableBuilder(
+    return PaginaEncima(
+      child: ListenableBuilder(
         listenable: aula,
         builder: (context, _) {
           final a = aula.alumno(idAlumno);
@@ -55,34 +56,53 @@ class FichaPage extends StatelessWidget {
               ),
               Expanded(
                 child: Papel(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-                    children: [
-                      _Contacto(
-                        alumno: a,
-                        matricula: m,
-                        color: colorAlumno(aula, idAlumno),
-                        onInforme: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (c) => Scaffold(
-                              body: InformesPage(aula: aula, hoy: hoy, idAlumno: idAlumno, onVolver: () => Navigator.pop(c)),
+                  child: Separadores(
+                    pestanas: const [
+                      Pestana('📋', 'Ficha'),
+                      Pestana('📝', 'Notas'),
+                      Pestana('💶', 'Pagos'),
+                    ],
+                    hoja: (i) => [
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                        children: [
+                          _Contacto(
+                            alumno: a,
+                            matricula: m,
+                            color: colorAlumno(aula, idAlumno),
+                            onInforme: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (c) => PaginaEncima(
+                                  child: InformesPage(aula: aula, hoy: hoy, idAlumno: idAlumno, onVolver: () => Navigator.pop(c)),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          const TituloSeccion('Horario'),
+                          _Horario(aula: aula, idAlumno: idAlumno, curso: curso),
+                          const TituloSeccion('Asistencia por mes'),
+                          _Asistencia(aula: aula, idAlumno: idAlumno, curso: curso),
+                          const TituloSeccion('Últimas clases'),
+                          _Sesiones(aula: aula, idAlumno: idAlumno),
+                        ],
                       ),
-                      const TituloSeccion('Horario'),
-                      _Horario(aula: aula, idAlumno: idAlumno, curso: curso),
-                      const TituloSeccion('Asistencia por mes'),
-                      _Asistencia(aula: aula, idAlumno: idAlumno, curso: curso),
-                      const TituloSeccion('Exámenes'),
-                      _Examenes(aula: aula, idAlumno: idAlumno, hoy: fechaTexto(hoy)),
-                      const TituloSeccion('Notas de evaluación'),
-                      _NotasEval(aula: aula, idAlumno: idAlumno, curso: curso, hoy: hoy),
-                      const TituloSeccion('Últimas clases'),
-                      _Sesiones(aula: aula, idAlumno: idAlumno),
-                      const TituloSeccion('Facturación'),
-                      _Facturacion(aula: aula, idAlumno: idAlumno, curso: curso, hoy: fechaTexto(hoy)),
-                    ],
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                        children: [
+                          const TituloSeccion('Exámenes'),
+                          _Examenes(aula: aula, idAlumno: idAlumno, hoy: fechaTexto(hoy)),
+                          const TituloSeccion('Notas de evaluación'),
+                          _NotasEval(aula: aula, idAlumno: idAlumno, curso: curso, hoy: hoy),
+                        ],
+                      ),
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                        children: [
+                          const TituloSeccion('Facturación'),
+                          _Facturacion(aula: aula, idAlumno: idAlumno, curso: curso, hoy: fechaTexto(hoy)),
+                        ],
+                      ),
+                    ][i],
                   ),
                 ),
               ),
@@ -423,7 +443,7 @@ class _Examenes extends StatelessWidget {
               _FilaPendiente(aula: aula, g: g, pasado: g.fecha.compareTo(hoy) < 0),
             const SizedBox(height: 8),
           ],
-          if (notas.length > 1) _Grafica(notas: notas),
+          if (notas.length > 1) GraficaNotas(notas: notas),
           if (notas.isEmpty && pendientes.isEmpty)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
@@ -529,55 +549,6 @@ class _Nota extends StatelessWidget {
       child: Text(
         notaTexto(n),
         style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 16),
-      ),
-    );
-  }
-}
-
-/// Barras con las últimas notas (como mucho 8), de la más antigua a la última.
-class _Grafica extends StatelessWidget {
-  const _Grafica({required this.notas});
-  final List<Examen> notas;
-
-  @override
-  Widget build(BuildContext context) {
-    final ultimas = notas.sublist(max(0, notas.length - 8));
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: SizedBox(
-        height: 120,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final e in ultimas)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(notaTexto(e.nota), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 2),
-                      Container(
-                        height: 70 * (e.nota / 10).clamp(.04, 1),
-                        decoration: BoxDecoration(
-                          color: e.nota >= 5 ? C.amarillo : C.noBorde,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-                          border: Border.all(color: C.tinta, width: 1.2),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        e.asignatura.length > 5 ? e.asignatura.substring(0, 4) : e.asignatura,
-                        maxLines: 1,
-                        style: const TextStyle(fontSize: 10.5, color: C.suave),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }

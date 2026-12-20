@@ -11,8 +11,10 @@ import 'actualizar.dart';
 import 'arranque.dart';
 import 'datos/fichero.dart';
 import 'estilo.dart';
+import 'ficha_page.dart';
 import 'inicio.dart';
 import 'piezas.dart';
+import 'separadores.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +38,8 @@ Future<void> main() async {
 
   // Para comparar diseños en el navegador: ?cab=0..2 (ver Cabecera).
   estiloCabecera = int.tryParse(q['cab'] ?? '') ?? estiloCabecera;
+  // ?pest=n: la pestaña que sale abierta (Separadores).
+  pestanaDeCaptura = int.tryParse(q['pest'] ?? '');
   final aula = Aula(idProfesor: '')..hoy = hoy;
   final Widget inicio;
   if (kIsWeb) {
@@ -50,11 +54,14 @@ Future<void> main() async {
         size: 66 << 20,
       );
     }
-    inicio = Inicio(
-      aula: aula,
-      hoy: hoy,
-      seccion: int.tryParse(q['p'] ?? '') ?? 0,
-    );
+    // ?ficha=alm1 abre directamente la ficha de un alumno (capturas).
+    inicio = q['ficha'] != null
+        ? PaginaEncima(child: FichaPage(aula: aula, idAlumno: q['ficha']!, hoy: hoy))
+        : Inicio(
+            aula: aula,
+            hoy: hoy,
+            seccion: int.tryParse(q['p'] ?? '') ?? 0,
+          );
   } else {
     // En el móvil: los datos de verdad, en Firebase (entrar con Google).
     await Firebase.initializeApp();

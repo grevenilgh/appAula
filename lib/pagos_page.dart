@@ -9,6 +9,7 @@ import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'piezas.dart';
+import 'separadores.dart';
 
 class PagosPage extends StatefulWidget {
   const PagosPage({super.key, required this.aula, required this.hoy});
@@ -53,25 +54,24 @@ class _PagosPageState extends State<PagosPage> {
           ),
           Expanded(
             child: Papel(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-                children: [
-                  Opciones<bool>(
-                    valores: const {true: '📅 Por mes', false: '📊 Todo el curso'},
-                    actual: porMes,
-                    onCambio: (v) => setState(() => porMes = v),
-                  ),
-                  if (aula.esTodos)
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
-                      child: Text(
-                        '👥 Cobros de todos los profesores: aquí sí puedes cobrar.',
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: C.azul),
+              child: Separadores(
+                pestanas: const [Pestana('📅', 'Por mes'), Pestana('📊', 'Todo el curso')],
+                actual: porMes ? 0 : 1,
+                onCambio: (i) => setState(() => porMes = i == 0),
+                hoja: (i) => ListView(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
+                  children: [
+                    if (aula.esTodos)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
+                        child: Text(
+                          '👥 Cobros de todos los profesores: aquí sí puedes cobrar.',
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: C.azul),
+                        ),
                       ),
-                    ),
-                  const SizedBox(height: 14),
-                  if (porMes) ..._porMes(context, aula) else ..._curso(context, aula),
-                ],
+                    if (i == 0) ..._porMes(context, aula) else ..._curso(context, aula),
+                  ],
+                ),
               ),
             ),
           ),

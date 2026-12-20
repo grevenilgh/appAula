@@ -105,6 +105,10 @@ class Updater extends ChangeNotifier {
   /// Si la última vez no se pudo preguntar (sin internet, por ejemplo).
   bool checkFailed = false;
 
+  /// Si GitHub ha dicho «espera» (más de 60 preguntas en una hora desde la
+  /// misma conexión). No es un problema de la app: se vuelve a mirar luego.
+  bool ocupado = false;
+
   UpdateStep step = UpdateStep.idle;
 
   /// Lo descargado, de 0 a 1 (null si no se sabe el total).
@@ -131,6 +135,12 @@ class Updater extends ChangeNotifier {
       final response = await _client
           .get(latestUri, headers: {'Accept': 'application/vnd.github+json'})
           .timeout(const Duration(seconds: 15));
+      ocupado = response.statusCode == 403 || response.statusCode == 429;
+      if (ocupado) {
+        // Se mira otra vez al volver a la app pasado el rato.
+        comprobada = DateTime.now().subtract(const Duration(hours: 2));
+        throw HttpException('GitHub pide esperar (${response.statusCode})');
+      }
       if (response.statusCode == 404) {
         // Aún no hay ninguna publicada.
         available = null;

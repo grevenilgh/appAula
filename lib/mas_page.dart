@@ -20,7 +20,7 @@ class MasPage extends StatelessWidget {
   void _abrir(BuildContext context, Widget Function(VoidCallback volver) pagina) =>
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (c) => Scaffold(body: pagina(() => Navigator.pop(c))),
+          builder: (c) => PaginaEncima(child: pagina(() => Navigator.pop(c))),
         ),
       );
 

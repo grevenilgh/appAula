@@ -105,7 +105,7 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    `ANDROID_KEYSTORE_BASE64`, lo pone el usuario: `docs/PUBLICAR.md`), comprueba la huella
    SHA-256 `e451460b…b889` y crea la release `v<versión>-<commits+100>`. La app pregunta a
    GitHub al abrirse (y al volver si hace >3 h), avisa con una hoja y un puntito rojo en «Más»
-   y la instala encima. **Subir a `main` es publicar.** Las instalaciones por adb deben llevar
+   y la instala encima. **Subir a `main` es publicar**: los cambios van a la rama `pruebas`, se prueba una APK hecha en el PC (`--build-number` = commits + 100, la misma cuenta que el action) en el emulador o el móvil, y a `main` solo cuando el usuario dé el visto bueno (2026-12-20). Las instalaciones por adb deben llevar
    un `--build-number` mayor que la última release. Se instala por adb **solo cuando el
    usuario diga que está probando en el móvil**.
 
@@ -149,6 +149,9 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/datos/excel.dart` | Leer el .xlsx de la hoja (igual que `excel-a-datos.js`) y escribir la copia «Exportar a Excel» con las pestañas de la web |
 | `tool/pdf2png.ps1` | Pasa un PDF a PNG con el lector de Windows (para mirar los PDF que hace la app) |
 | `tool/servir.js` | Sirve `build/web` en http://localhost:8771 |
+| `tool/captura.js` | Captura a tamaño de móvil (412×915 ×2) con Chrome: `node tool/captura.js "p=4" salida.png` (también `ficha=alm1`, `pest=n`) |
+| `lib/grafica_notas.dart` | Gráfica de la ficha → Notas: una fila por asignatura con minigráfica (nota en cada punto), ▲/▼ y la última nota; fondo rojo→amarillo→verde suave (eligió el usuario el 2026-12-20) |
+| `lib/separadores.dart` | `Separadores`: pestañas tipo cartulina de archivador (la elegida grande y de color; eligió el usuario el 2026-12-20). En Exámenes, la ficha (Ficha/Notas/Pagos), Pagos e Informes |
 | `lib/actualizar.dart` | `Updater` (= `updater.dart` de AppRol): última release de GitHub, bajar la APK, abrir el instalador (canal `aula/update` en `MainActivity.kt`); `actualizador` global |
 | `lib/actualizar_aviso.dart` | `ofrecerActualizacion()` (la hoja), `EstadoActualizacion` (Ajustes), `PuntoRojo` (en «Más») |
 | `.github/workflows/publicar.yml` + `docs/PUBLICAR.md` | La publicación automática y la guía del secreto |
