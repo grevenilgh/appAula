@@ -339,10 +339,11 @@ class _Escuadra extends CustomPainter {
 
 /// La cabecera azul de todas las pantallas: logo, profesor, título y, si se
 /// pasan, flechas para ir atrás y adelante.
-/// Diseño de la cabecera (para elegir): 0 = todo en un bloque azul (el de
-/// siempre), 1 = barra de la app oscura + título en pestaña de carpeta,
-/// 2 = barra de la app clara + cabecera de la página aparte.
-int estiloCabecera = 0;
+/// Diseño de la cabecera. El usuario eligió el 2 (2026-12-20): barra de la
+/// app clara sobre el papel y la cabecera azul de la página aparte, para que
+/// se distingan. Los otros, por si se quiere volver a mirar (?cab= en el
+/// navegador): 0 = todo en un bloque azul, 1 = barra oscura + pestaña de carpeta.
+int estiloCabecera = 2;
 
 class Cabecera extends StatelessWidget {
   const Cabecera({

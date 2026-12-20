@@ -1,6 +1,7 @@
 // El estilo elegido por el usuario: «A+B, más toque» (maquetas en
 // appAcademia/maquetas-apk, ?t=e). Cabecera azul de la escuadra del logo,
-// amarillo de los carteles, letra a mano en títulos (Kalam), papel con
+// amarillo de los carteles, títulos en Nunito (elegida el 2026-12-20; antes
+// Kalam, a mano), papel con
 // renglones y tarjetas como pegatinas con cinta adhesiva.
 // Las pantallas no llevan colores a mano: los toman de aquí.
 
@@ -54,9 +55,10 @@ abstract final class C {
 }
 
 abstract final class F {
-  // La letra de los títulos y nombres. Para comparar opciones se puede cambiar
-  // al construir: --dart-define=LETRA=Baloo2 (o Poppins, Nunito).
-  static const mano = String.fromEnvironment('LETRA', defaultValue: 'Kalam');
+  // La letra de los títulos y nombres: Nunito, la misma del texto (la eligió
+  // el usuario entre Kalam, Nunito, Baloo 2 y Poppins). Se puede probar otra
+  // al construir con --dart-define=LETRA=… si está en pubspec.yaml.
+  static const mano = String.fromEnvironment('LETRA', defaultValue: 'Nunito');
   static const texto = 'Nunito';
 }
 

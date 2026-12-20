@@ -37,28 +37,8 @@ flutter:
   # Las letras van DENTRO de la app (se ven sin conexión). Salen de Google Fonts,
   # licencia OFL: tool/bajar-letras.js las vuelve a bajar.
   assets:
-    - assets/fonts/OFL-kalam.txt
     - assets/fonts/OFL-nunito.txt
   fonts:
-    - family: Kalam
-      fonts:
-        - asset: assets/fonts/Kalam-400.ttf
-          weight: 400
-        - asset: assets/fonts/Kalam-700.ttf
-          weight: 700
-    # Candidatas para los títulos (para elegir).
-    - family: Baloo2
-      fonts:
-        - asset: assets/fonts/Baloo2-400.ttf
-          weight: 400
-        - asset: assets/fonts/Baloo2-700.ttf
-          weight: 700
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-400.ttf
-          weight: 400
-        - asset: assets/fonts/Poppins-700.ttf
-          weight: 700
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-500.ttf

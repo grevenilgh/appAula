@@ -41,9 +41,11 @@ mientras esta se termina.
 ## Estilo elegido: «A+B, más toque»
 
 Maquetas en `docs/maquetas/` (`maqueta.html?t=e`; capturas en `capturas/`; el original está en `appAcademia/maquetas-apk/`).
-Cabecera azul de la escuadra del logo (degradado, esquinas de abajo redondeadas, escuadra de
-marca de agua), amarillo de los carteles, **títulos y nombres a mano (Kalam)**, texto en
-Nunito, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
+**Cabecera C** (elegida el 2026-12-20): arriba la barra de la app clara sobre el papel (logo,
+«Aula de estudio», profesor·curso, círculo amarillo) y debajo, aparte, la cabecera azul de la
+página (degradado, borde de tinta, escuadra de marca de agua). **Todo en Nunito** (el usuario
+descartó la letra a mano Kalam, Baloo 2 y Poppins; capturas en `docs/capturas/opciones/`),
+amarillo de los carteles, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
 dura, un poco torcidas) y **cinta adhesiva** en las primeras, barra de abajo con el botón activo
 como pegatina. Todo sale de `lib/estilo.dart` y `lib/piezas.dart`: las pantallas no llevan
 colores a mano. El logo es una aproximación dibujada; falta el logo real del aula.
@@ -138,7 +140,9 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/nube_ajustes.dart` | Ajustes con Firebase: traer de la hoja (elegir fichero, resumen, sustituye todo), usuarios con acceso, cerrar sesión |
 | `lib/datos/ejemplo.dart` | Datos inventados |
 | `test/aula_test.dart` | Tests de las reglas |
-| `tool/bajar-letras.js` | Baja Kalam y Nunito (OFL) a `assets/fonts/` |
+| `tool/bajar-letras.js` | Baja Nunito (OFL) a `assets/fonts/` |
+| `tool/icono_test.dart` | Dibuja el icono (`assets/icono/`); luego `dart run flutter_launcher_icons` |
+| `lib/datos/excel.dart` | Leer el .xlsx de la hoja (igual que `excel-a-datos.js`) y escribir la copia «Exportar a Excel» con las pestañas de la web |
 | `tool/pdf2png.ps1` | Pasa un PDF a PNG con el lector de Windows (para mirar los PDF que hace la app) |
 | `tool/servir.js` | Sirve `build/web` en http://localhost:8771 |
 

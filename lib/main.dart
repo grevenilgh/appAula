@@ -19,7 +19,6 @@ Future<void> main() async {
   // Las licencias de las letras (OFL), para «Acerca de → Licencias».
   LicenseRegistry.addLicense(() async* {
     for (final (fuente, fichero) in [
-      ('Kalam', 'kalam'),
       ('Nunito', 'nunito'),
     ]) {
       yield LicenseEntryWithLineBreaks([

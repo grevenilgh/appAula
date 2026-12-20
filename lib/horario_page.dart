@@ -340,7 +340,7 @@ Future<void> imprimirHorario(Aula aula, int curso) async {
 Future<Uint8List> pdfHorario(Aula aula, int curso) async {
   final h = aula.horarioSemanal(curso);
   final texto = pw.Font.ttf(await rootBundle.load('assets/fonts/Nunito-700.ttf'));
-  final mano = pw.Font.ttf(await rootBundle.load('assets/fonts/Kalam-700.ttf'));
+  final mano = pw.Font.ttf(await rootBundle.load('assets/fonts/Nunito-800.ttf'));
   PdfColor pdfColor(Color c, double alpha) => PdfColor(
     1 - alpha * (1 - c.r),
     1 - alpha * (1 - c.g),

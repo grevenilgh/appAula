@@ -138,7 +138,7 @@ class AjustesPage extends StatelessWidget {
                         applicationName: 'Aula de estudio',
                         applicationVersion: v.data?.version,
                         applicationLegalese:
-                            'Letras: Kalam y Nunito (SIL Open Font License).',
+                            'Letra: Nunito (SIL Open Font License).',
                       ),
                     ),
                   ),
