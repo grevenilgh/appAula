@@ -5,17 +5,19 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'arranque.dart';
 import 'datos/aula.dart';
 import 'datos/firebase.dart';
+import 'datos/excel.dart';
 import 'datos/hoja.dart';
 import 'estilo.dart';
 import 'piezas.dart';
 
-/// Traer los datos de la app web: un fichero .json con las pestañas de la
-/// hoja (el Excel de la hoja pasado por aula-app/local/excel-a-datos.js).
-/// SUSTITUYE todo lo que hay en la nube.
+/// Traer los datos de la app web: el Excel que se baja de la hoja de Google
+/// (o el .json de aula-app/local/excel-a-datos.js). SUSTITUYE todo lo que hay
+/// en la nube.
 Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
   final nube = nubeAula;
   if (nube == null) return;
@@ -28,7 +30,9 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
   final prueba = Aula(idProfesor: '');
   final ResumenHoja r;
   try {
-    d = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    // El Excel bajado de la hoja (Archivo → Descargar → Microsoft Excel) o
+    // el mismo pasado a .json en el ordenador.
+    d = esExcel(bytes) ? leerExcel(bytes) : jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
     if (d['ALUMNOS'] is! List) throw const FormatException('sin pestaña ALUMNOS');
     r = cargarHoja(prueba, d, hoy: aula.hoy);
   } catch (e) {
@@ -187,4 +191,26 @@ Future<void> cerrarSesion(BuildContext context) async {
   if (!await confirmar(context, '¿Cerrar la sesión de ${correoActual ?? 'esta cuenta'}?', si: 'Sí, cerrar')) return;
   if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   await salir();
+}
+
+/// Copia de seguridad: todo en un Excel con las mismas pestañas y columnas
+/// que la hoja de Google, para guardarlo en Drive, mandarlo por correo… Se
+/// puede volver a traer con «Traer mis datos».
+Future<void> exportarExcel(BuildContext context, Aula aula) async {
+  final hoy = DateTime.now();
+  final nombre = 'Aula-${hoy.year}-${hoy.month.toString().padLeft(2, '0')}-${hoy.day.toString().padLeft(2, '0')}.xlsx';
+  final bytes = escribirExcel(aulaAPestanas(aula));
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [
+        XFile.fromData(
+          bytes,
+          name: nombre,
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ),
+      ],
+      fileNameOverrides: [nombre],
+      subject: 'Copia del aula $nombre',
+    ),
+  );
 }

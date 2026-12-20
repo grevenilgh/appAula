@@ -16,6 +16,9 @@ const quiero = [
   // [función del paquete, parte, fichero base, [[peso, estilo], ...]]
   ['kalam', 'part_k.dart', 'Kalam', [[400, 'normal'], [700, 'normal']]],
   ['nunito', 'part_n.dart', 'Nunito', [[500, 'normal'], [700, 'normal'], [800, 'normal']]],
+  // Candidatas para los títulos (para elegir; luego se deja solo la elegida).
+  ['baloo2', 'part_b.dart', 'Baloo2', [[400, 'normal'], [700, 'normal']]],
+  ['poppins', 'part_p.dart', 'Poppins', [[400, 'normal'], [700, 'normal']]],
 ];
 
 (async () => {

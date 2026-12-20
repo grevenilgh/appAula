@@ -35,6 +35,8 @@ Future<void> main() async {
     DateTime.tryParse(q['hoy'] ?? '') ?? DateTime.now(),
   );
 
+  // Para comparar diseños en el navegador: ?cab=0..2 (ver Cabecera).
+  estiloCabecera = int.tryParse(q['cab'] ?? '') ?? estiloCabecera;
   final aula = Aula(idProfesor: '')..hoy = hoy;
   final Widget inicio;
   if (kIsWeb) {

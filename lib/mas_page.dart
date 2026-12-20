@@ -1,4 +1,4 @@
-// Sección «Más»: lo que no cabe en la barra de abajo (Horario, Informes,
+// Sección «Más»: lo que no cabe en la barra de abajo (Informes,
 // Festivos, Ayuda, Ajustes). Cada una se abre encima, con «‹ Volver».
 
 import 'package:flutter/material.dart';
@@ -8,7 +8,6 @@ import 'estilo.dart';
 import 'ajustes_page.dart';
 import 'ayuda_page.dart';
 import 'festivos_page.dart';
-import 'horario_page.dart';
 import 'informes_page.dart';
 import 'piezas.dart';
 
@@ -27,8 +26,6 @@ class MasPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final opciones = [
-      ('🗓️', 'Horario', 'La semana de un vistazo; para imprimir y colgar',
-          () => _abrir(context, (v) => HorarioPage(aula: aula, hoy: hoy, onVolver: v))),
       ('📨', 'Informes', 'Para los padres y de facturación, por WhatsApp',
           () => _abrir(context, (v) => InformesPage(aula: aula, hoy: hoy, onVolver: v))),
       ('🎉', 'Festivos del curso', 'Los días sin clase de todo el curso',

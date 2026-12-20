@@ -5,12 +5,14 @@
 
 ## 📌 Lo básico
 
-La app tiene **seis secciones** en la barra de abajo: Hoy, Mes, Alumnos, Exámenes, Pagos y Más.
+La app tiene **siete secciones** en la barra de abajo: Hoy, Mes, Horario, Alumnos, Exámenes, Pagos y Más.
 
 - **No hay botón de guardar** en el día a día: marcar, cobrar o poner una nota se guarda al momento.
 - Arriba, el **círculo amarillo** con tu inicial abre **Profesor y curso**: quién eres y qué curso estás viendo.
 - Las flechas **‹ ›** de arriba cambian de día, de mes o de curso según la pantalla.
-- Por ahora la app empieza con **datos de ejemplo** (inventados). Lo que cambies **se guarda en el propio móvil** y sigue ahí al cerrarla y volver a abrirla; en **Ajustes → Datos de prueba** se puede volver al ejemplo. Cuando conectemos la base de datos, serán los vuestros y se compartirán entre los dos al momento.
+- Se entra con la **cuenta de Google**; solo pueden los correos de **Ajustes → Usuarios con acceso**. Los datos están **en la nube** (Firebase): todos veis lo mismo al momento, y sin conexión se sigue trabajando y se manda al volver.
+- **Ajustes → Traer mis datos de la hoja de Google**: en la hoja, Archivo → Descargar → Microsoft Excel, y elige ese fichero. **Sustituye todo** lo que hay.
+- **Ajustes → Exportar a Excel**: una copia de todo, con las mismas pestañas que la hoja, para guardarla en Drive o mandarla por correo.
 
 ## 📋 Hoy: pasar lista
 
@@ -76,7 +78,7 @@ Dos textos por alumno y mes, listos para mandar: **📚 para los padres** (asist
 
 ## 🗓️ Horario y 🎉 Festivos
 
-**Horario** (en Más): la semana de lunes a viernes en tramos de media hora, con tus alumnos activos desde su hora de entrada. **🖨 Imprimir** hace un PDF apaisado para colgarlo o compartirlo.
+**Horario** (en la barra de abajo): la semana entera de lunes a viernes en tramos de media hora, con tus alumnos activos desde su hora de entrada. **Con dos dedos** se amplía y se mueve. **🖨 Imprimir** hace un PDF apaisado para colgarlo o compartirlo.
 
 - Los que tienen días pero **no hora de entrada** salen en la fila «sin hora»: ponla en su ficha.
 

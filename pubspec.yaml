@@ -8,6 +8,7 @@ environment:
   sdk: ^3.13.7
 
 dependencies:
+  archive: ^4.7.1
   cloud_firestore: ^7.3.0
   file_picker: ^13.6.3
   firebase_auth: ^7.2.0
@@ -21,12 +22,15 @@ dependencies:
   path_provider: ^2.1.7
   pdf: ^3.14.0
   printing: ^6.0.0
+  share_plus: ^13.3.1
   url_launcher: ^6.3.3
+  xml: ^7.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -42,6 +46,19 @@ flutter:
           weight: 400
         - asset: assets/fonts/Kalam-700.ttf
           weight: 700
+    # Candidatas para los títulos (para elegir).
+    - family: Baloo2
+      fonts:
+        - asset: assets/fonts/Baloo2-400.ttf
+          weight: 400
+        - asset: assets/fonts/Baloo2-700.ttf
+          weight: 700
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-400.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-700.ttf
+          weight: 700
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-500.ttf
@@ -50,3 +67,13 @@ flutter:
           weight: 700
         - asset: assets/fonts/Nunito-800.ttf
           weight: 800
+
+# Icono: assets/icono/ sale de tool/icono_test.dart (la escuadra del logo).
+#   flutter test tool/icono_test.dart && dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icono/icono.png
+  adaptive_icon_background: "#1F5FA8"
+  adaptive_icon_foreground: assets/icono/frente.png
+  min_sdk_android: 21

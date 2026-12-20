@@ -54,7 +54,9 @@ abstract final class C {
 }
 
 abstract final class F {
-  static const mano = 'Kalam';
+  // La letra de los títulos y nombres. Para comparar opciones se puede cambiar
+  // al construir: --dart-define=LETRA=Baloo2 (o Poppins, Nunito).
+  static const mano = String.fromEnvironment('LETRA', defaultValue: 'Kalam');
   static const texto = 'Nunito';
 }
 

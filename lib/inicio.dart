@@ -10,6 +10,7 @@ import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'examenes_page.dart';
 import 'estilo.dart';
+import 'horario_page.dart';
 import 'hoy_page.dart';
 import 'mas_page.dart';
 import 'mes_page.dart';
@@ -34,6 +35,7 @@ class Inicio extends StatefulWidget {
 const _secciones = [
   ('📋', 'Hoy'),
   ('📅', 'Mes'),
+  ('🗓️', 'Horario'),
   ('🧒', 'Alumnos'),
   ('📝', 'Exámenes'),
   ('💶', 'Pagos'),
@@ -96,10 +98,11 @@ class _InicioState extends State<Inicio> {
                   hoy: widget.hoy,
                   onAbrirDia: _abrirEnHoy,
                 ),
-                2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
-                3 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
-                4 => PagosPage(aula: widget.aula, hoy: widget.hoy),
-                5 => MasPage(aula: widget.aula, hoy: widget.hoy),
+                2 => HorarioPage(aula: widget.aula, hoy: widget.hoy),
+                3 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
+                4 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
+                5 => PagosPage(aula: widget.aula, hoy: widget.hoy),
+                6 => MasPage(aula: widget.aula, hoy: widget.hoy),
                 _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
               },
           ],
@@ -172,12 +175,17 @@ class _Barra extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
-                          nombre,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: i == actual ? C.azul : C.suave,
+                        // Siete secciones: si el nombre no cabe, encoge un poco.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            nombre,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: i == actual ? C.azul : C.suave,
+                            ),
                           ),
                         ),
                       ],

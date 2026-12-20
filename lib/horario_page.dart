@@ -66,45 +66,49 @@ class HorarioPage extends StatelessWidget {
             ),
             Expanded(
               child: Papel(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(10, 12, 10, 28),
-                  children: [
-                    if (vacio)
-                      const Pegatina(
-                        child: Text(
-                          'Ningún alumno activo tiene horario. Ponlo en su ficha (días y hora de entrada).',
-                          style: TextStyle(color: C.suave),
+                child: vacio
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Pegatina(
+                          child: Text(
+                            'Ningún alumno activo tiene horario. Ponlo en su ficha (días y hora de entrada).',
+                            style: TextStyle(color: C.suave),
+                          ),
                         ),
                       )
-                    else ...[
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(4, 0, 4, 8),
-                        child: Text(
-                          'Toca un nombre para abrir su ficha. Desliza a los lados para ver toda la semana.',
-                          style: TextStyle(fontSize: 12.5, color: C.suave),
+                    : _Lienzo(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(4, 0, 4, 8),
+                              child: Text(
+                                'Toca un nombre para abrir su ficha. Con dos dedos, amplía y muévete.',
+                                style: TextStyle(fontSize: 12.5, color: C.suave),
+                              ),
+                            ),
+                            if (aula.esTodos) const TituloSeccion('👥 Todos los profesores'),
+                            Pegatina(
+                              cinta: C.cintas[0],
+                              padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
+                              child: _Parrilla(aula: aula, h: h, hoy: hoy),
+                            ),
+                            // En «Todos», debajo, el de cada profesor por separado.
+                            if (aula.esTodos)
+                              for (final p in aula.profesores)
+                                if (aula.horarioSemanal(curso, soloProfesor: p.id) case final hp
+                                    when hp.desde != null || hp.sinHora.values.any((l) => l.isNotEmpty)) ...[
+                                  TituloSeccion('🧑‍🏫 ${p.nombre}'),
+                                  Pegatina(
+                                    indice: 1,
+                                    padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
+                                    child: _Parrilla(aula: aula, h: hp, hoy: hoy),
+                                  ),
+                                ],
+                          ],
                         ),
                       ),
-                      if (aula.esTodos) const TituloSeccion('👥 Todos los profesores'),
-                      Pegatina(
-                        cinta: C.cintas[0],
-                        padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
-                        child: _Parrilla(aula: aula, h: h, hoy: hoy),
-                      ),
-                      // En «Todos», debajo, el de cada profesor por separado.
-                      if (aula.esTodos)
-                        for (final p in aula.profesores)
-                          if (aula.horarioSemanal(curso, soloProfesor: p.id) case final hp
-                              when hp.desde != null || hp.sinHora.values.any((l) => l.isNotEmpty)) ...[
-                            TituloSeccion('🧑‍🏫 ${p.nombre}'),
-                            Pegatina(
-                              indice: 1,
-                              padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
-                              child: _Parrilla(aula: aula, h: hp, hoy: hoy),
-                            ),
-                          ],
-                    ],
-                  ],
-                ),
               ),
             ),
           ],
@@ -112,6 +116,52 @@ class HorarioPage extends StatelessWidget {
       },
     );
   }
+}
+
+/// La semana entera de ancho (encogida para caber) y, con dos dedos, ampliar
+/// y moverse como en una foto. Hacia abajo se arrastra con un dedo.
+class _Lienzo extends StatefulWidget {
+  const _Lienzo({required this.child});
+  final Widget child;
+
+  /// Ancho de la parrilla: horas + cinco días + márgenes de la pegatina.
+  static const ancho = _Parrilla._anchoHora + 5 * _Parrilla._anchoDia + 44;
+
+  @override
+  State<_Lienzo> createState() => _LienzoState();
+}
+
+class _LienzoState extends State<_Lienzo> {
+  final _t = TransformationController();
+  double? _ajustado;
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final escala = c.maxWidth / _Lienzo.ancho;
+      if (_ajustado != escala) {
+        _ajustado = escala;
+        _t.value = Matrix4.diagonal3Values(escala, escala, 1);
+      }
+      return InteractiveViewer(
+        transformationController: _t,
+        constrained: false,
+        minScale: escala * .6,
+        maxScale: 3,
+        boundaryMargin: const EdgeInsets.all(40),
+        child: SizedBox(
+          width: _Lienzo.ancho,
+          child: Padding(padding: const EdgeInsets.fromLTRB(10, 12, 10, 28), child: widget.child),
+        ),
+      );
+    },
+  );
 }
 
 typedef _Horario = ({
@@ -272,10 +322,7 @@ class _Parrilla extends StatelessWidget {
           ),
         ),
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: filas),
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: filas);
   }
 }
 

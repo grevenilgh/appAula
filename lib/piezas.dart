@@ -5,6 +5,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'datos/aula.dart';
 import 'estilo.dart';
@@ -151,7 +152,11 @@ class Avatar extends StatelessWidget {
       shape: BoxShape.circle,
       border: Border.all(color: Colors.white, width: 2.5),
       boxShadow: const [
-        BoxShadow(color: Color(0x4D1F3B60), blurRadius: 5, offset: Offset(0, 2)),
+        BoxShadow(
+          color: Color(0x4D1F3B60),
+          blurRadius: 5,
+          offset: Offset(0, 2),
+        ),
       ],
     ),
     child: Text(
@@ -253,10 +258,8 @@ class BordeDiscontinuo extends StatelessWidget {
   final Color fondo;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _Discontinuo(color, radio, fondo),
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _Discontinuo(color, radio, fondo), child: child);
 }
 
 class _Discontinuo extends CustomPainter {
@@ -336,6 +339,11 @@ class _Escuadra extends CustomPainter {
 
 /// La cabecera azul de todas las pantallas: logo, profesor, título y, si se
 /// pasan, flechas para ir atrás y adelante.
+/// Diseño de la cabecera (para elegir): 0 = todo en un bloque azul (el de
+/// siempre), 1 = barra de la app oscura + título en pestaña de carpeta,
+/// 2 = barra de la app clara + cabecera de la página aparte.
+int estiloCabecera = 0;
+
 class Cabecera extends StatelessWidget {
   const Cabecera({
     super.key,
@@ -357,159 +365,321 @@ class Cabecera extends StatelessWidget {
   /// Botón a la derecha del título (p. ej. «✏️ Editar»).
   final Widget? accion;
 
-  @override
-  Widget build(BuildContext context) {
-    final arriba = MediaQuery.paddingOf(context).top;
-    // El profesor y el curso salen del aula (si la hay): siempre al día.
+  static const _degradado = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [C.azulClaro, C.azulOscuro],
+  );
+
+  /// La barra de la app: logo, «Aula de estudio», profesor y curso, y el
+  /// círculo amarillo. `claro` = sobre fondo claro (letras oscuras).
+  Widget _barraApp(BuildContext context, {bool claro = false}) {
     final aula = AulaScope.maybeOf(context);
     final nombre = aula?.profesor?.nombre ?? profesor;
     final linea = aula == null
         ? nombre
         : '$nombre · curso ${etiquetaCurso(aula.curso)}${aula.soloLectura ? ' · solo consulta' : ''}';
+    final tinta = claro ? C.azul : Colors.white;
+    return Row(
+      children: [
+        Logo(tam: claro ? 32 : 38, color: tinta),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Aula de estudio',
+                style: TextStyle(
+                  fontFamily: F.mano,
+                  fontWeight: FontWeight.w700,
+                  fontSize: claro ? 19 : 22,
+                  height: 1.05,
+                  color: tinta,
+                ),
+              ),
+              Text(
+                linea,
+                style: TextStyle(
+                  fontFamily: F.mano,
+                  fontSize: 13,
+                  height: 1.1,
+                  color: aula?.soloLectura ?? false
+                      ? (claro ? C.avisoTexto : C.amarillo)
+                      : (claro ? C.suave : const Color(0xDDFFFFFF)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        GestureDetector(
+          onTap: aula == null
+              ? null
+              : () => elegirProfesorYCurso(context, aula),
+          child: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: C.amarillo,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: claro ? C.tinta : Colors.white,
+                width: 2,
+              ),
+            ),
+            child: Text(
+              nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: C.tinta,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// La parte de la página: «‹ Volver», título, subtítulo y botones.
+  Widget _pagina({bool conTitulo = true, bool conVolver = true}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (conVolver && onVolver != null)
+        GestureDetector(
+          onTap: onVolver,
+          behavior: HitTestBehavior.opaque,
+          child: const Padding(
+            padding: EdgeInsets.only(bottom: 2),
+            child: Text(
+              '‹ Volver',
+              style: TextStyle(
+                color: Color(0xE6FFFFFF),
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: onTitulo,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (conTitulo)
+                    Text(
+                      titulo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: F.mano,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 30,
+                        height: 1.15,
+                        color: Colors.white,
+                      ),
+                    ),
+                  Text(
+                    sub,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: Color(0xE6FFFFFF),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ?accion,
+          if (onAtras != null || onAdelante != null) ...[
+            Transform.rotate(
+              angle: .2,
+              child: const Text('✏️', style: TextStyle(fontSize: 24)),
+            ),
+            const SizedBox(width: 8),
+            _Flecha('‹', onAtras),
+            const SizedBox(width: 6),
+            _Flecha('›', onAdelante),
+          ],
+        ],
+      ),
+    ],
+  );
+
+  /// La escuadra grande de marca de agua.
+  static Widget _marcaDeAgua({double top = -10}) => Positioned(
+    right: -40,
+    top: top,
+    child: Opacity(
+      opacity: .10,
+      child: Transform.rotate(angle: .2, child: const Logo(tam: 190)),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final arriba = MediaQuery.paddingOf(context).top;
+    switch (estiloCabecera) {
+      case 1:
+        // Barra de la app oscura; la página, como una carpeta con su pestaña.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              color: const Color(0xFF14305A),
+              padding: EdgeInsets.fromLTRB(16, arriba + 6, 16, 8),
+              child: _barraApp(context),
+            ),
+            Container(
+              color: C.papel,
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // La pestaña de la carpeta, con el título; «‹ Volver» al lado.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Container(
+                          margin: const EdgeInsets.only(left: 12),
+                          padding: const EdgeInsets.fromLTRB(18, 6, 22, 2),
+                          decoration: const BoxDecoration(
+                            color: C.azulClaro,
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(14),
+                            ),
+                          ),
+                          child: Text(
+                            titulo,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: F.mano,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 28,
+                              height: 1.15,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (onVolver != null)
+                        GestureDetector(
+                          onTap: onVolver,
+                          behavior: HitTestBehavior.opaque,
+                          child: const Padding(
+                            padding: EdgeInsets.fromLTRB(14, 0, 16, 8),
+                            child: Text(
+                              '‹ Volver',
+                              style: TextStyle(
+                                color: C.azul,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Container(
+                    width: double.infinity,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [C.azulClaro, C.azulOscuro],
+                      ),
+                      borderRadius: BorderRadius.only(
+                        topRight: Radius.circular(16),
+                        bottomLeft: Radius.circular(22),
+                        bottomRight: Radius.circular(22),
+                      ),
+                    ),
+                    child: Stack(
+                      children: [
+                        _marcaDeAgua(top: -60),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                          child: _pagina(conTitulo: false, conVolver: false),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      case 2:
+        // Barra de la app clara sobre el papel; la página, un bloque azul aparte.
+        // Iconos de arriba oscuros, para que se vean sobre lo claro.
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark,
+          child: Container(
+            color: C.papel,
+            child: Column(
+              children: [
+                Container(
+                  padding: EdgeInsets.fromLTRB(16, arriba + 6, 16, 8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFFDF7),
+                    border: Border(
+                      bottom: BorderSide(color: C.tinta, width: 2),
+                    ),
+                  ),
+                  child: _barraApp(context, claro: true),
+                ),
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    gradient: _degradado,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: C.tinta, width: 2),
+                    boxShadow: const [
+                      BoxShadow(color: C.tinta, offset: Offset(2, 3)),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      _marcaDeAgua(top: -50),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                        child: _pagina(),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+    }
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [C.azulClaro, C.azulOscuro],
-        ),
+        gradient: _degradado,
       ),
       child: Stack(
         children: [
-          // La escuadra grande de marca de agua.
-          Positioned(
-            right: -40,
-            top: -10,
-            child: Opacity(
-              opacity: .10,
-              child: Transform.rotate(
-                angle: .2,
-                child: const Logo(tam: 190),
-              ),
-            ),
-          ),
+          _marcaDeAgua(),
           Padding(
             padding: EdgeInsets.fromLTRB(16, arriba + 8, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Logo(),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Aula de estudio',
-                            style: TextStyle(
-                              fontFamily: F.mano,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 22,
-                              height: 1.05,
-                              color: Colors.white,
-                            ),
-                          ),
-                          Text(
-                            linea,
-                            style: TextStyle(
-                              fontFamily: F.mano,
-                              fontSize: 13,
-                              height: 1.1,
-                              color: aula?.soloLectura ?? false ? C.amarillo : const Color(0xDDFFFFFF),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: aula == null ? null : () => elegirProfesorYCurso(context, aula),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: C.amarillo,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: Text(
-                          nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: C.tinta,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                _barraApp(context),
                 const SizedBox(height: 10),
-                if (onVolver != null)
-                  GestureDetector(
-                    onTap: onVolver,
-                    behavior: HitTestBehavior.opaque,
-                    child: const Padding(
-                      padding: EdgeInsets.only(bottom: 2),
-                      child: Text(
-                        '‹ Volver',
-                        style: TextStyle(
-                          color: Color(0xE6FFFFFF),
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: onTitulo,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              titulo,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: F.mano,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 30,
-                                height: 1.15,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Text(
-                              sub,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                color: Color(0xE6FFFFFF),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    ?accion,
-                    if (onAtras != null || onAdelante != null) ...[
-                      Transform.rotate(
-                        angle: .2,
-                        child: const Text('✏️', style: TextStyle(fontSize: 24)),
-                      ),
-                      const SizedBox(width: 8),
-                      _Flecha('‹', onAtras),
-                      const SizedBox(width: 6),
-                      _Flecha('›', onAdelante),
-                    ],
-                  ],
-                ),
+                _pagina(),
               ],
             ),
           ),
@@ -603,7 +773,10 @@ void aviso(BuildContext context, String texto) {
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(texto, style: const TextStyle(fontWeight: FontWeight.w700)),
+        content: Text(
+          texto,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         backgroundColor: C.tinta,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -717,7 +890,9 @@ class Opciones<T> extends StatelessWidget {
                   color: e.key == actual ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
                   boxShadow: e.key == actual
-                      ? const [BoxShadow(color: Color(0x261F3B60), blurRadius: 4)]
+                      ? const [
+                          BoxShadow(color: Color(0x261F3B60), blurRadius: 4),
+                        ]
                       : null,
                 ),
                 child: Text(
@@ -846,7 +1021,20 @@ String notaTexto(num n) {
 
 /// Fecha corta: "2026-12-17" → "17 dic".
 String fechaCorta(String f) {
-  const m = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const m = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
   final d = DateTime.parse(f);
   return '${d.day} ${m[d.month - 1]}';
 }
@@ -860,17 +1048,22 @@ Color colorAlumno(Aula aula, String id) {
 /// El aula al alcance de todas las pantallas (la cabecera lo usa para el
 /// profesor y el curso).
 class AulaScope extends InheritedNotifier<Aula> {
-  const AulaScope({super.key, required Aula aula, required super.child}) : super(notifier: aula);
+  const AulaScope({super.key, required Aula aula, required super.child})
+    : super(notifier: aula);
 
   static Aula? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AulaScope>()?.notifier;
 }
 
 /// "2026-27".
-String etiquetaCurso(int curso) => '$curso-${((curso + 1) % 100).toString().padLeft(2, '0')}';
+String etiquetaCurso(int curso) =>
+    '$curso-${((curso + 1) % 100).toString().padLeft(2, '0')}';
 
 /// Quién eres (la lente de profesor) y qué curso se ve.
-Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>(
+Future<void> elegirProfesorYCurso(
+  BuildContext context,
+  Aula aula,
+) => hoja<void>(
   context,
   titulo: 'Profesor y curso',
   contenido: (c) => ListenableBuilder(
@@ -878,7 +1071,10 @@ Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>
     builder: (c, _) => ListView(
       shrinkWrap: true,
       children: [
-        const Text('¿Quién eres?', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+        const Text(
+          '¿Quién eres?',
+          style: TextStyle(fontWeight: FontWeight.w800, color: C.suave),
+        ),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -907,7 +1103,12 @@ Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Campo(etiqueta: 'Nombre', controller: t, autofocus: true, mayusculas: TextCapitalization.words),
+                      Campo(
+                        etiqueta: 'Nombre',
+                        controller: t,
+                        autofocus: true,
+                        mayusculas: TextCapitalization.words,
+                      ),
                       BotonGrande(
                         texto: '💾 Añadir',
                         onTap: () {
@@ -931,7 +1132,10 @@ Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>
           style: TextStyle(fontSize: 12.5, color: C.suave),
         ),
         const SizedBox(height: 16),
-        const Text('Curso', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+        const Text(
+          'Curso',
+          style: TextStyle(fontWeight: FontWeight.w800, color: C.suave),
+        ),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -941,7 +1145,11 @@ Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>
               ChoiceChip(
                 label: Text(
                   '${etiquetaCurso(cu)}'
-                  '${cu == aula.cursoActual ? ' · actual' : cu > aula.cursoActual ? ' · preparar' : ' · consulta'}',
+                  '${cu == aula.cursoActual
+                      ? ' · actual'
+                      : cu > aula.cursoActual
+                      ? ' · preparar'
+                      : ' · consulta'}',
                 ),
                 selected: cu == aula.curso,
                 onSelected: (_) => aula.elegirCurso(cu),

@@ -99,17 +99,19 @@ class AjustesPage extends StatelessWidget {
                     titulo: 'Traer mis datos de la hoja de Google',
                     sub: nubeAula == null
                         ? 'Solo en el móvil, con la nube'
-                        : 'Elige el fichero de datos de la hoja. Sustituye todo lo que hay.',
+                        : 'En la hoja: Archivo → Descargar → Microsoft Excel. Luego elige ese fichero aquí. '
+                              'Sustituye todo lo que hay.',
                     onTap: nubeAula == null ? null : () => traerDeLaHoja(context, aula),
                     indice: 2,
                     pronto: nubeAula == null,
                   ),
-                  const _Fila(
+                  _Fila(
                     icono: '📤',
-                    titulo: 'Exportar a Excel / Google Sheets',
-                    sub: 'Una copia de todo en una hoja de cálculo · pronto',
+                    titulo: 'Exportar a Excel',
+                    sub: 'Una copia de todo, con las mismas pestañas que la hoja de Google. '
+                        'Guárdala en Drive o mándala por correo.',
+                    onTap: () => exportarExcel(context, aula),
                     indice: 3,
-                    pronto: true,
                   ),
                   const TituloSeccion('Quién puede entrar'),
                   _Fila(
