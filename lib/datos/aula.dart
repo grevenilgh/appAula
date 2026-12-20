@@ -303,9 +303,9 @@ class Aula extends ChangeNotifier {
   // ───────────── Alumnos ─────────────
 
   /// ¿Da clase conmigo? (tiene fila de horario conmigo en ese curso)
-  bool esMio(String idAlumno, int curso) => esTodos
-      ? horarios.any((h) => h.idAlumno == idAlumno && h.curso == curso)
-      : horario(idAlumno, curso) != null;
+  /// ¿El alumno es «mío»? Con «Todos», todos lo son (como `esMio` de la web:
+  /// así Pagos saca también a los matriculados que aún no tienen horario).
+  bool esMio(String idAlumno, int curso) => esTodos || horario(idAlumno, curso) != null;
 
   bool esActivo(String idAlumno, int curso) =>
       matricula(idAlumno, curso)?.activo ?? false;

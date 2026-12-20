@@ -1,13 +1,16 @@
-// Ajustes. De momento: el nombre del profesor, el estado de los datos (aún de
-// ejemplo, en el móvil), los usuarios con acceso y la copia (llegan con
-// Firebase) y «Acerca de» (versión y licencias de las letras).
+// Ajustes: el nombre del profesor, los datos (en la nube; en el navegador, de
+// ejemplo), traer los de la hoja de Google, los usuarios con acceso y «Acerca
+// de» (versión y licencias de las letras).
 
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'arranque.dart';
 import 'datos/aula.dart';
+import 'datos/firebase.dart';
 import 'estilo.dart';
 import 'datos/fichero.dart';
+import 'nube_ajustes.dart';
 import 'piezas.dart';
 
 class AjustesPage extends StatelessWidget {
@@ -70,40 +73,52 @@ class AjustesPage extends StatelessWidget {
                     cinta: C.cintas[0],
                   ),
                   const TituloSeccion('Datos'),
+                  if (nubeAula == null)
+                    _Fila(
+                      icono: '🧪',
+                      titulo: 'Datos de prueba',
+                      sub: (ficheroAula?.guarda ?? false)
+                          ? 'Empezó con alumnos inventados. Lo que cambies se guarda en este móvil, solo aquí. '
+                                'Toca para borrarlo todo y volver a los datos de ejemplo.'
+                          : 'En el navegador son datos de ejemplo y no se guarda nada al cerrar.',
+                      onTap: (ficheroAula?.guarda ?? false) ? () => _volverAlEjemplo(context) : null,
+                      indice: 1,
+                    )
+                  else
+                    _Fila(
+                      icono: '☁️',
+                      titulo: 'En la nube',
+                      sub: 'Los datos se guardan solos en Firebase y los dos móviles ven lo mismo. '
+                          'Sin conexión se sigue trabajando y se manda al volver.\n'
+                          'Cuenta: ${correoActual ?? '—'} · toca para cerrar la sesión.',
+                      onTap: () => cerrarSesion(context),
+                      indice: 1,
+                    ),
                   _Fila(
-                    icono: '🧪',
-                    titulo: 'Datos de prueba',
-                    sub: (ficheroAula?.guarda ?? false)
-                        ? 'Empezó con alumnos inventados. Lo que cambies se guarda en este móvil, solo aquí. '
-                              'Toca para borrarlo todo y volver a los datos de ejemplo.'
-                        : 'En el navegador no se guarda nada al cerrar. '
-                              'Cuando conectemos Firebase, los datos serán los vuestros y se compartirán.',
-                    onTap: (ficheroAula?.guarda ?? false)
-                        ? () => _volverAlEjemplo(context)
-                        : null,
-                    indice: 1,
-                  ),
-                  const _Fila(
                     icono: '📥',
                     titulo: 'Traer mis datos de la hoja de Google',
-                    sub: 'Pasa todo lo de la app actual a la nueva · llega con Firebase',
+                    sub: nubeAula == null
+                        ? 'Solo en el móvil, con la nube'
+                        : 'Elige el fichero de datos de la hoja. Sustituye todo lo que hay.',
+                    onTap: nubeAula == null ? null : () => traerDeLaHoja(context, aula),
                     indice: 2,
-                    pronto: true,
+                    pronto: nubeAula == null,
                   ),
                   const _Fila(
                     icono: '📤',
                     titulo: 'Exportar a Excel / Google Sheets',
-                    sub: 'Una copia de todo en una hoja de cálculo · llega con Firebase',
+                    sub: 'Una copia de todo en una hoja de cálculo · pronto',
                     indice: 3,
                     pronto: true,
                   ),
                   const TituloSeccion('Quién puede entrar'),
-                  const _Fila(
+                  _Fila(
                     icono: '🔐',
                     titulo: 'Usuarios con acceso',
-                    sub: 'Los correos de Google que pueden usar la app con estos datos · llega con Firebase',
+                    sub: 'Los correos de Google que pueden usar la app con estos datos',
+                    onTap: nubeAula == null ? null : () => usuariosConAcceso(context),
                     indice: 4,
-                    pronto: true,
+                    pronto: nubeAula == null,
                   ),
                   const TituloSeccion('Acerca de'),
                   FutureBuilder<PackageInfo>(

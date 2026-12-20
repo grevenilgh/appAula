@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'datos/aula.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import 'arranque.dart';
 import 'datos/fichero.dart';
 import 'estilo.dart';
 import 'inicio.dart';
@@ -32,15 +35,17 @@ Future<void> main() async {
     DateTime.tryParse(q['hoy'] ?? '') ?? DateTime.now(),
   );
 
-  // De momento, los datos viven en un fichero del móvil (al principio, los
-  // de ejemplo). Luego: Firebase.
   final aula = Aula(idProfesor: '')..hoy = hoy;
-  final fichero = ficheroAula = await Fichero.abrir(aula, hoy);
-  // Al salir de la app (o pasar a otra), se guarda en el momento.
-  AppLifecycleListener(
-    onPause: () => fichero.guardar,
-    onHide: () => fichero.guardar,
-  );
+  final Widget inicio;
+  if (kIsWeb) {
+    // En el navegador (para mirar y hacer capturas): datos de ejemplo.
+    ficheroAula = await Fichero.abrir(aula, hoy);
+    inicio = Inicio(aula: aula, hoy: hoy, seccion: int.tryParse(q['p'] ?? '') ?? 0);
+  } else {
+    // En el móvil: los datos de verdad, en Firebase (entrar con Google).
+    await Firebase.initializeApp();
+    inicio = Arranque(aula: aula, hoy: hoy);
+  }
   aula.alBloquear = () => mensajes.currentState
     ?..hideCurrentSnackBar()
     ..showSnackBar(
@@ -55,7 +60,7 @@ Future<void> main() async {
     );
 
   runApp(
-    AppAula(aula: aula, hoy: hoy, seccion: int.tryParse(q['p'] ?? '') ?? 0),
+    AppAula(aula: aula, inicio: inicio),
   );
 }
 
@@ -66,12 +71,10 @@ class AppAula extends StatelessWidget {
   const AppAula({
     super.key,
     required this.aula,
-    required this.hoy,
-    this.seccion = 0,
+    required this.inicio,
   });
   final Aula aula;
-  final DateTime hoy;
-  final int seccion;
+  final Widget inicio;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +94,7 @@ class AppAula extends StatelessWidget {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         scaffoldMessengerKey: mensajes,
         builder: (context, child) => AulaScope(aula: aula, child: child!),
-        home: Inicio(aula: aula, hoy: hoy, seccion: seccion),
+        home: inicio,
       ),
     );
   }

@@ -85,11 +85,19 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    el horario con cada profesor.
    **Decidido (2026-12-19):** la misma app se publicará TAMBIÉN como web en Firebase Hosting
    (gratis, plan Spark) para quien use el PC. Una sola app, mismos datos.
-4. Firebase: guía para el usuario, login con Google, Firestore con caché sin conexión, lista
-   de permitidos.
+4. ~~Firebase~~: hecho (2026-12-20). Proyecto `aula-de-estudio-e0dae`, plan Spark, Firestore en
+   Madrid, Google como acceso, reglas = `firestore.rules`, 4 correos en `config/acceso`. Guía:
+   `docs/FIREBASE.md`. **Solo Android de momento** (el usuario no quiere aún la web: no hay app
+   web registrada; en el navegador la app sigue con datos de ejemplo para capturas).
 5. **Importar los datos de la hoja de Google actual a Firestore** (imprescindible, lo recordó el
    usuario): cada pestaña → una colección, cada fila → un documento con las mismas columnas
    (los IDs se conservan, así las relaciones siguen valiendo). Y exportar a Sheets/Excel.
+   **Estado (2026-12-20):** código hecho (Ajustes → «Traer mis datos de la hoja de Google»).
+   El usuario baja la hoja como Excel → `node aula-app/local/excel-a-datos.js` (fuera del
+   repo) → el JSON se pasa al móvil y se elige en Ajustes. Facturación comparada con la web
+   (código de Index.html ejecutado en node con los datos reales; `test/facturas_real_test.dart`
+   con `HOJA_REAL`/`WEB_REAL`, nunca datos en el repo): 733 filas, 0 importes distintos; solo
+   cambian las horas de las duraciones-fecha recuperadas. Falta: exportar a Excel.
 6. **Al final** (lo pidió el usuario): APK automática con GitHub Actions y aviso de
    actualización (copiar de AppRol). El repositorio ya es público, así que funcionará igual.
    Mientras tanto se instala por depuración wifi (`adb pair` / `adb connect` + `adb install`),
@@ -123,6 +131,11 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/datos/aula.dart` | Todos los datos en memoria y las reglas (`filasHoy`, `marcar`, `guardarDiario`…). Cuando haya Firebase, cada método guardará además en la nube |
 | `lib/datos/guardar.dart` | Todos los datos a JSON y de vuelta (`aulaATexto`, `cargarTexto`), con los nombres de las columnas |
 | `lib/datos/fichero.dart` | Mientras no hay Firebase: guarda los datos en `aula.json` del móvil (400 ms tras cada cambio y al salir) y los carga al abrir; sin fichero, el ejemplo. Ajustes → «Datos de prueba» vuelve al ejemplo. En el navegador no guarda |
+| `lib/datos/nube.dart` | Sincronización con Firestore: una colección por tabla, un documento por fila (su ID); compara con lo último de la nube y escribe solo lo cambiado; lo que llega se pone en el aula. `Almacen` es interfaz (test con uno falso) |
+| `lib/datos/firebase.dart` | Lo que toca Firebase: entrar con Google (google_sign_in 7 + firebase_auth), `FirestoreAlmacen`, lista de correos `config/acceso.correos` |
+| `lib/datos/hoja.dart` | `cargarHoja()`: trae el JSON de la hoja (Excel pasado por `aula-app/local/excel-a-datos.js`) con las migraciones de la web: sesiones sin profesor → el primero; duraciones guardadas como fecha ('2026-05-01' = «1,5») → 1,5; matrículas/horarios de legado |
+| `lib/arranque.dart` | En el móvil: entrar con Google → cargar de la nube → «¿Quién eres?» (se guarda en `preferencias.json` del móvil) → la app; «Esta cuenta no tiene acceso» si no está en la lista |
+| `lib/nube_ajustes.dart` | Ajustes con Firebase: traer de la hoja (elegir fichero, resumen, sustituye todo), usuarios con acceso, cerrar sesión |
 | `lib/datos/ejemplo.dart` | Datos inventados |
 | `test/aula_test.dart` | Tests de las reglas |
 | `tool/bajar-letras.js` | Baja Kalam y Nunito (OFL) a `assets/fonts/` |

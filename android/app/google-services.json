@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "480123996766",
+    "project_id": "aula-de-estudio-e0dae",
+    "storage_bucket": "aula-de-estudio-e0dae.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:480123996766:android:3ff54e73a841fa32ae02cf",
+        "android_client_info": {
+          "package_name": "com.grevenil.aula"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "480123996766-q43gm41l0626b7bm7e0ij5qit3vstjl9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.grevenil.aula",
+            "certificate_hash": "3148a5d97c58c09631c2bcb55d9d3c30480a0e9d"
+          }
+        },
+        {
+          "client_id": "480123996766-egmrf49ncjp015u3ji6t4u9sndob4m66.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDUitU8bKS9SDx_4-agRS1uIuUa0TFQkh4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "480123996766-egmrf49ncjp015u3ji6t4u9sndob4m66.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

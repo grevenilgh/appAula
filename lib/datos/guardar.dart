@@ -1,120 +1,279 @@
-// Pasar todos los datos del aula a texto (JSON) y volver a leerlos. Lo usa el
-// guardado en el móvil (lib/datos/fichero.dart) para que las pruebas no se
-// pierdan al cerrar la app. Los nombres son los de las columnas de la hoja,
-// los mismos que tendrá Firestore.
+// Pasar los datos del aula a mapas (y a texto JSON) y volver a leerlos. Cada
+// tipo de dato es una «tabla»: la misma que una pestaña de la hoja y que una
+// colección de Firestore (lib/datos/nube.dart), con un documento por fila. El
+// guardado en el móvil sin Firebase (lib/datos/fichero.dart) usa lo mismo.
 
 import 'dart:convert';
 
 import 'aula.dart';
 import 'modelo.dart';
 
-/// Versión del formato, por si cambia más adelante.
+/// Una colección: cómo sacar sus filas del aula, pasarlas a mapa y al revés.
+class Tabla<T> {
+  Tabla(this.nombre, this._filas, this._aMapa, this._deMapa, this._poner, this._quitar);
+
+  /// Las tablas normales: una lista del aula.
+  factory Tabla.lista(
+    String nombre,
+    List<T> Function(Aula) lista,
+    Map<String, Object?> Function(T) aMapa,
+    T Function(Map<String, dynamic>) deMapa,
+  ) {
+    String id(T x) => aMapa(x)['id'] as String;
+    return Tabla(
+      nombre,
+      lista,
+      aMapa,
+      deMapa,
+      (a, x) {
+        final l = lista(a);
+        final i = l.indexWhere((e) => id(e) == id(x));
+        if (i >= 0) {
+          l[i] = x;
+        } else {
+          l.add(x);
+        }
+      },
+      (a, idQuitar) => lista(a).removeWhere((e) => id(e) == idQuitar),
+    );
+  }
+
+  final String nombre;
+  final Iterable<T> Function(Aula) _filas;
+  final Map<String, Object?> Function(T) _aMapa;
+  final T Function(Map<String, dynamic>) _deMapa;
+  final void Function(Aula, T) _poner;
+  final void Function(Aula, String) _quitar;
+
+  Iterable<T> lista(Aula a) => _filas(a);
+  Map<String, Object?> aMapa(Object x) => _aMapa(x as T);
+
+  /// Las filas de esta tabla como id → mapa.
+  Map<String, Map<String, Object?>> filas(Aula a) => {
+    for (final x in lista(a)) aMapa(x as Object)['id'] as String: aMapa(x),
+  };
+
+  /// Pone (o sustituye, por id) una fila.
+  void poner(Aula a, Map<String, dynamic> m) => _poner(a, _deMapa(m));
+
+  void quitar(Aula a, String id) => _quitar(a, id);
+}
+
+String _s(Map<String, dynamic> m, String k) => (m[k] ?? '').toString();
+num _n(Map<String, dynamic> m, String k) => (m[k] as num?) ?? 0;
+int _i(Map<String, dynamic> m, String k) => (m[k] as num).toInt();
+
+/// Los festivos son un mapa fecha → motivo; en la nube, una fila por fecha.
+typedef Festivo = ({String id, String motivo});
+
+/// Todas las tablas, en el orden de la hoja.
+final List<Tabla<Object>> tablas = [
+  Tabla<Profesor>.lista(
+    'profesores',
+    (a) => a.profesores,
+    (p) => {'id': p.id, 'nombre': p.nombre},
+    (m) => Profesor(id: _s(m, 'id'), nombre: _s(m, 'nombre')),
+  ),
+  Tabla<Alumno>.lista(
+    'alumnos',
+    (a) => a.alumnos,
+    (x) => {'id': x.id, 'nombre': x.nombre, 'telefono': x.telefono, 'observaciones': x.observaciones},
+    (m) => Alumno(
+      id: _s(m, 'id'),
+      nombre: _s(m, 'nombre'),
+      telefono: _s(m, 'telefono'),
+      observaciones: _s(m, 'observaciones'),
+    ),
+  ),
+  Tabla<Matricula>.lista(
+    'matriculas',
+    (a) => a.matriculas,
+    (x) => {
+      'id': x.id,
+      'idAlumno': x.idAlumno,
+      'curso': x.curso,
+      'nivel': x.nivel,
+      'modoPago': x.modoPago,
+      'tarifaMes': x.tarifaMes,
+      'tarifaHora': x.tarifaHora,
+      'tarifaHoraExtra': x.tarifaHoraExtra,
+      'activo': x.activo,
+    },
+    (m) => Matricula(
+      id: _s(m, 'id'),
+      idAlumno: _s(m, 'idAlumno'),
+      curso: _i(m, 'curso'),
+      nivel: _s(m, 'nivel'),
+      modoPago: _s(m, 'modoPago'),
+      tarifaMes: _n(m, 'tarifaMes'),
+      tarifaHora: _n(m, 'tarifaHora'),
+      tarifaHoraExtra: _n(m, 'tarifaHoraExtra'),
+      activo: m['activo'] as bool? ?? true,
+    ),
+  ),
+  Tabla<Horario>.lista(
+    'horarios',
+    (a) => a.horarios,
+    (x) => {
+      'id': x.id,
+      'idAlumno': x.idAlumno,
+      'idProfesor': x.idProfesor,
+      'curso': x.curso,
+      'horas': x.horas,
+      'entrada': x.entrada,
+    },
+    (m) => Horario(
+      id: _s(m, 'id'),
+      idAlumno: _s(m, 'idAlumno'),
+      idProfesor: _s(m, 'idProfesor'),
+      curso: _i(m, 'curso'),
+      horas: {for (final e in (m['horas'] as Map? ?? {}).entries) e.key as String: e.value as num},
+      entrada: {for (final e in (m['entrada'] as Map? ?? {}).entries) e.key as String: e.value as String},
+    ),
+  ),
+  Tabla<Sesion>.lista(
+    'sesiones',
+    (a) => a.sesiones,
+    (x) => {
+      'id': x.id,
+      'fecha': x.fecha,
+      'idAlumno': x.idAlumno,
+      'idProfesor': x.idProfesor,
+      'asiste': x.asiste,
+      'duracion': x.duracion,
+      'diario': x.diario,
+      'horasPrevistas': x.horasPrevistas,
+      'horasMovidas': x.horasMovidas,
+    },
+    (m) => Sesion(
+      id: _s(m, 'id'),
+      fecha: _s(m, 'fecha'),
+      idAlumno: _s(m, 'idAlumno'),
+      idProfesor: _s(m, 'idProfesor'),
+      asiste: m['asiste'] as bool?,
+      duracion: _n(m, 'duracion'),
+      diario: _s(m, 'diario'),
+      horasPrevistas: m['horasPrevistas'] as num?,
+      horasMovidas: m['horasMovidas'] as num?,
+    ),
+  ),
+  Tabla<Agenda>.lista(
+    'agenda',
+    (a) => a.agenda,
+    (x) => {
+      'id': x.id,
+      'idAlumno': x.idAlumno,
+      'fecha': x.fecha,
+      'asignatura': x.asignatura,
+      'descripcion': x.descripcion,
+      'hecho': x.hecho,
+      'grupo': x.grupo,
+    },
+    (m) => Agenda(
+      id: _s(m, 'id'),
+      idAlumno: _s(m, 'idAlumno'),
+      fecha: _s(m, 'fecha'),
+      asignatura: _s(m, 'asignatura'),
+      descripcion: _s(m, 'descripcion'),
+      hecho: m['hecho'] as bool? ?? false,
+      grupo: _s(m, 'grupo'),
+    ),
+  ),
+  Tabla<Examen>.lista(
+    'examenes',
+    (a) => a.examenes,
+    (x) => {
+      'id': x.id,
+      'idAlumno': x.idAlumno,
+      'fecha': x.fecha,
+      'asignatura': x.asignatura,
+      'nota': x.nota,
+      'comentario': x.comentario,
+      'grupo': x.grupo,
+    },
+    (m) => Examen(
+      id: _s(m, 'id'),
+      idAlumno: _s(m, 'idAlumno'),
+      fecha: _s(m, 'fecha'),
+      asignatura: _s(m, 'asignatura'),
+      nota: _n(m, 'nota'),
+      comentario: _s(m, 'comentario'),
+      grupo: _s(m, 'grupo'),
+    ),
+  ),
+  Tabla<Pago>.lista(
+    'pagos',
+    (a) => a.pagos,
+    (x) => {
+      'id': x.id,
+      'idAlumno': x.idAlumno,
+      'mes': x.mes,
+      'importe': x.importe,
+      'pagado': x.pagado,
+      'fechaPago': x.fechaPago,
+      'nota': x.nota,
+    },
+    (m) => Pago(
+      id: _s(m, 'id'),
+      idAlumno: _s(m, 'idAlumno'),
+      mes: _s(m, 'mes'),
+      importe: _n(m, 'importe'),
+      pagado: m['pagado'] as bool? ?? true,
+      fechaPago: _s(m, 'fechaPago'),
+      nota: _s(m, 'nota'),
+    ),
+  ),
+  Tabla<NotaEval>.lista(
+    'notasEval',
+    (a) => a.notasEval,
+    (x) => {
+      'id': x.id,
+      'idAlumno': x.idAlumno,
+      'curso': x.curso,
+      'asignatura': x.asignatura,
+      'evaluacion': x.evaluacion,
+      'nota': x.nota,
+      'comentario': x.comentario,
+    },
+    (m) => NotaEval(
+      id: _s(m, 'id'),
+      idAlumno: _s(m, 'idAlumno'),
+      curso: _i(m, 'curso'),
+      asignatura: _s(m, 'asignatura'),
+      evaluacion: _s(m, 'evaluacion'),
+      nota: _n(m, 'nota'),
+      comentario: _s(m, 'comentario'),
+    ),
+  ),
+  Tabla<Festivo>(
+    'festivos',
+    (a) => [for (final e in a.festivos.entries) (id: e.key, motivo: e.value)],
+    (f) => {'id': f.id, 'motivo': f.motivo},
+    (m) => (id: _s(m, 'id'), motivo: _s(m, 'motivo')),
+    (a, f) => a.festivos[f.id] = f.motivo,
+    (a, id) => a.festivos.remove(id),
+  ),
+];
+
+/// Texto estable de una fila (claves en orden, números enteros sin «.0»), para
+/// saber si ha cambiado.
+String firma(Map<String, Object?> m) => jsonEncode(_normal(m));
+
+Object? _normal(Object? v) => switch (v) {
+  Map() => {for (final k in (v.keys.map((k) => k.toString()).toList()..sort())) k: _normal(v[k])},
+  List() => [for (final x in v) _normal(x)],
+  double() when v == v.roundToDouble() && v.isFinite => v.toInt(),
+  _ => v,
+};
+
+/// Versión del formato del fichero, por si cambia más adelante.
 const versionDatos = 1;
 
 Map<String, Object?> aulaAMapa(Aula a) => {
   'version': versionDatos,
   'idProfesor': a.idProfesor,
   'cursoElegido': a.cursoElegido,
-  'profesores': [
-    for (final p in a.profesores) {'id': p.id, 'nombre': p.nombre},
-  ],
-  'alumnos': [
-    for (final x in a.alumnos)
-      {
-        'id': x.id,
-        'nombre': x.nombre,
-        'telefono': x.telefono,
-        'observaciones': x.observaciones,
-      },
-  ],
-  'matriculas': [
-    for (final m in a.matriculas)
-      {
-        'id': m.id,
-        'idAlumno': m.idAlumno,
-        'curso': m.curso,
-        'nivel': m.nivel,
-        'modoPago': m.modoPago,
-        'tarifaMes': m.tarifaMes,
-        'tarifaHora': m.tarifaHora,
-        'tarifaHoraExtra': m.tarifaHoraExtra,
-        'activo': m.activo,
-      },
-  ],
-  'horarios': [
-    for (final h in a.horarios)
-      {
-        'id': h.id,
-        'idAlumno': h.idAlumno,
-        'idProfesor': h.idProfesor,
-        'curso': h.curso,
-        'horas': h.horas,
-        'entrada': h.entrada,
-      },
-  ],
-  'sesiones': [
-    for (final s in a.sesiones)
-      {
-        'id': s.id,
-        'fecha': s.fecha,
-        'idAlumno': s.idAlumno,
-        'idProfesor': s.idProfesor,
-        'asiste': s.asiste,
-        'duracion': s.duracion,
-        'diario': s.diario,
-        'horasPrevistas': s.horasPrevistas,
-        'horasMovidas': s.horasMovidas,
-      },
-  ],
-  'agenda': [
-    for (final g in a.agenda)
-      {
-        'id': g.id,
-        'idAlumno': g.idAlumno,
-        'fecha': g.fecha,
-        'asignatura': g.asignatura,
-        'descripcion': g.descripcion,
-        'hecho': g.hecho,
-        'grupo': g.grupo,
-      },
-  ],
-  'examenes': [
-    for (final e in a.examenes)
-      {
-        'id': e.id,
-        'idAlumno': e.idAlumno,
-        'fecha': e.fecha,
-        'asignatura': e.asignatura,
-        'nota': e.nota,
-        'comentario': e.comentario,
-        'grupo': e.grupo,
-      },
-  ],
-  'pagos': [
-    for (final p in a.pagos)
-      {
-        'id': p.id,
-        'idAlumno': p.idAlumno,
-        'mes': p.mes,
-        'importe': p.importe,
-        'pagado': p.pagado,
-        'fechaPago': p.fechaPago,
-        'nota': p.nota,
-      },
-  ],
-  'notasEval': [
-    for (final n in a.notasEval)
-      {
-        'id': n.id,
-        'idAlumno': n.idAlumno,
-        'curso': n.curso,
-        'asignatura': n.asignatura,
-        'evaluacion': n.evaluacion,
-        'nota': n.nota,
-        'comentario': n.comentario,
-      },
-  ],
-  'festivos': a.festivos,
+  for (final t in tablas) t.nombre: [for (final x in t.lista(a)) t.aMapa(x)],
 };
 
 String aulaATexto(Aula a) => jsonEncode(aulaAMapa(a));
@@ -125,7 +284,7 @@ bool cargarTexto(Aula a, String texto) {
   final Map<String, dynamic> d;
   try {
     d = jsonDecode(texto) as Map<String, dynamic>;
-    _comprobar(d);
+    cargarMapa(Aula(idProfesor: ''), d); // prueba en una copia
   } catch (_) {
     return false;
   }
@@ -134,133 +293,20 @@ bool cargarTexto(Aula a, String texto) {
   return true;
 }
 
-// Lee una copia de prueba para no dejar el aula a medias si algo falla.
-void _comprobar(Map<String, dynamic> d) => cargarMapa(Aula(idProfesor: ''), d);
-
-List<Map<String, dynamic>> _l(Map<String, dynamic> d, String k) => [
-  for (final x in (d[k] as List? ?? const [])) x as Map<String, dynamic>,
-];
-
-String _s(Map<String, dynamic> m, String k) => (m[k] ?? '').toString();
-num _n(Map<String, dynamic> m, String k) => (m[k] as num?) ?? 0;
-
 void cargarMapa(Aula a, Map<String, dynamic> d) {
-  a.idProfesor = _s(d, 'idProfesor');
+  a.idProfesor = (d['idProfesor'] ?? '').toString();
   a.cursoElegido = d['cursoElegido'] as int?;
-  for (final m in _l(d, 'profesores')) {
-    a.profesores.add(Profesor(id: _s(m, 'id'), nombre: _s(m, 'nombre')));
-  }
-  for (final m in _l(d, 'alumnos')) {
-    a.alumnos.add(
-      Alumno(
-        id: _s(m, 'id'),
-        nombre: _s(m, 'nombre'),
-        telefono: _s(m, 'telefono'),
-        observaciones: _s(m, 'observaciones'),
-      ),
-    );
-  }
-  for (final m in _l(d, 'matriculas')) {
-    a.matriculas.add(
-      Matricula(
-        id: _s(m, 'id'),
-        idAlumno: _s(m, 'idAlumno'),
-        curso: m['curso'] as int,
-        nivel: _s(m, 'nivel'),
-        modoPago: _s(m, 'modoPago'),
-        tarifaMes: _n(m, 'tarifaMes'),
-        tarifaHora: _n(m, 'tarifaHora'),
-        tarifaHoraExtra: _n(m, 'tarifaHoraExtra'),
-        activo: m['activo'] as bool? ?? true,
-      ),
-    );
-  }
-  for (final m in _l(d, 'horarios')) {
-    a.horarios.add(
-      Horario(
-        id: _s(m, 'id'),
-        idAlumno: _s(m, 'idAlumno'),
-        idProfesor: _s(m, 'idProfesor'),
-        curso: m['curso'] as int,
-        horas: {
-          for (final e in (m['horas'] as Map? ?? {}).entries)
-            e.key as String: e.value as num,
-        },
-        entrada: {
-          for (final e in (m['entrada'] as Map? ?? {}).entries)
-            e.key as String: e.value as String,
-        },
-      ),
-    );
-  }
-  for (final m in _l(d, 'sesiones')) {
-    a.sesiones.add(
-      Sesion(
-        id: _s(m, 'id'),
-        fecha: _s(m, 'fecha'),
-        idAlumno: _s(m, 'idAlumno'),
-        idProfesor: _s(m, 'idProfesor'),
-        asiste: m['asiste'] as bool?,
-        duracion: _n(m, 'duracion'),
-        diario: _s(m, 'diario'),
-        horasPrevistas: m['horasPrevistas'] as num?,
-        horasMovidas: m['horasMovidas'] as num?,
-      ),
-    );
-  }
-  for (final m in _l(d, 'agenda')) {
-    a.agenda.add(
-      Agenda(
-        id: _s(m, 'id'),
-        idAlumno: _s(m, 'idAlumno'),
-        fecha: _s(m, 'fecha'),
-        asignatura: _s(m, 'asignatura'),
-        descripcion: _s(m, 'descripcion'),
-        hecho: m['hecho'] as bool? ?? false,
-        grupo: _s(m, 'grupo'),
-      ),
-    );
-  }
-  for (final m in _l(d, 'examenes')) {
-    a.examenes.add(
-      Examen(
-        id: _s(m, 'id'),
-        idAlumno: _s(m, 'idAlumno'),
-        fecha: _s(m, 'fecha'),
-        asignatura: _s(m, 'asignatura'),
-        nota: _n(m, 'nota'),
-        comentario: _s(m, 'comentario'),
-        grupo: _s(m, 'grupo'),
-      ),
-    );
-  }
-  for (final m in _l(d, 'pagos')) {
-    a.pagos.add(
-      Pago(
-        id: _s(m, 'id'),
-        idAlumno: _s(m, 'idAlumno'),
-        mes: _s(m, 'mes'),
-        importe: _n(m, 'importe'),
-        pagado: m['pagado'] as bool? ?? true,
-        fechaPago: _s(m, 'fechaPago'),
-        nota: _s(m, 'nota'),
-      ),
-    );
-  }
-  for (final m in _l(d, 'notasEval')) {
-    a.notasEval.add(
-      NotaEval(
-        id: _s(m, 'id'),
-        idAlumno: _s(m, 'idAlumno'),
-        curso: m['curso'] as int,
-        asignatura: _s(m, 'asignatura'),
-        evaluacion: _s(m, 'evaluacion'),
-        nota: _n(m, 'nota'),
-        comentario: _s(m, 'comentario'),
-      ),
-    );
-  }
-  for (final e in (d['festivos'] as Map? ?? {}).entries) {
-    a.festivos[e.key as String] = e.value as String;
+  for (final t in tablas) {
+    final filas = d[t.nombre];
+    if (filas is Map) {
+      // Formato antiguo de los festivos: fecha → motivo.
+      for (final e in filas.entries) {
+        t.poner(a, {'id': e.key, 'motivo': e.value});
+      }
+      continue;
+    }
+    for (final m in (filas as List? ?? const [])) {
+      t.poner(a, m as Map<String, dynamic>);
+    }
   }
 }
