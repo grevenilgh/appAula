@@ -109,6 +109,12 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
     Examen(id: 'ex4', idAlumno: 'alm1', fecha: haceDias(20), asignatura: 'Lengua', nota: 7),
     Examen(id: 'ex5', idAlumno: 'alm1', fecha: haceDias(7), asignatura: 'Física y Química', nota: 8.1, comentario: 'Tema 3'),
     Examen(id: 'ex6', idAlumno: 'alm2', fecha: haceDias(12), asignatura: 'Lengua', nota: 6),
+    // Más de Lucía, para que se vea cómo va cada asignatura en la gráfica.
+    Examen(id: 'ex7', idAlumno: 'alm1', fecha: haceDias(95), asignatura: 'Inglés', nota: 4),
+    Examen(id: 'ex8', idAlumno: 'alm1', fecha: haceDias(65), asignatura: 'Lengua', nota: 5.5),
+    Examen(id: 'ex9', idAlumno: 'alm1', fecha: haceDias(25), asignatura: 'Inglés', nota: 6.8),
+    Examen(id: 'ex10', idAlumno: 'alm1', fecha: haceDias(14), asignatura: 'Matemáticas', nota: 5.8),
+    Examen(id: 'ex11', idAlumno: 'alm1', fecha: haceDias(3), asignatura: 'Matemáticas', nota: 7.4, comentario: 'Ecuaciones'),
   ]);
   aula.agenda.add(
     Agenda(id: 'ag4', idAlumno: 'alm1', fecha: haceDias(3), asignatura: 'Inglés', descripcion: 'Unit 4'),
