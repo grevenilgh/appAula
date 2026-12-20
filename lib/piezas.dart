@@ -1169,3 +1169,31 @@ Future<void> elegirProfesorYCurso(
     ),
   ),
 );
+
+/// Una página abierta encima, sin la barra de secciones (Ajustes, la ficha…).
+/// El contenido se queda por encima de la barra de Android (atrás, inicio…)
+/// en vez de quedar tapado por ella; debajo de esa barra, papel.
+class PaginaEncima extends StatelessWidget {
+  const PaginaEncima({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final abajo = MediaQuery.paddingOf(context).bottom;
+    return Scaffold(
+      backgroundColor: C.papel,
+      body: Column(
+        children: [
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: child,
+            ),
+          ),
+          SizedBox(height: abajo),
+        ],
+      ),
+    );
+  }
+}

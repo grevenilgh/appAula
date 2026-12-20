@@ -115,6 +115,8 @@ class EstadoActualizacion extends StatelessWidget {
             child: Text(
               u.checking
                   ? 'Buscando versiones nuevas…'
+                  : u.ocupado
+                  ? 'GitHub pide esperar un rato. Se mirará solo más tarde.'
                   : u.checkFailed
                   ? 'No se pudo comprobar. ¿Hay conexión?'
                   : 'Tienes la última versión.',

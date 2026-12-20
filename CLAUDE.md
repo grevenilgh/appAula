@@ -105,7 +105,7 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    `ANDROID_KEYSTORE_BASE64`, lo pone el usuario: `docs/PUBLICAR.md`), comprueba la huella
    SHA-256 `e451460b…b889` y crea la release `v<versión>-<commits+100>`. La app pregunta a
    GitHub al abrirse (y al volver si hace >3 h), avisa con una hoja y un puntito rojo en «Más»
-   y la instala encima. **Subir a `main` es publicar.** Las instalaciones por adb deben llevar
+   y la instala encima. **Subir a `main` es publicar**: los cambios van a la rama `pruebas`, se prueba una APK hecha en el PC (`--build-number` = commits + 100, la misma cuenta que el action) en el emulador o el móvil, y a `main` solo cuando el usuario dé el visto bueno (2026-12-20). Las instalaciones por adb deben llevar
    un `--build-number` mayor que la última release. Se instala por adb **solo cuando el
    usuario diga que está probando en el móvil**.
 

@@ -31,8 +31,8 @@ class FichaPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListenableBuilder(
+    return PaginaEncima(
+      child: ListenableBuilder(
         listenable: aula,
         builder: (context, _) {
           final a = aula.alumno(idAlumno);
@@ -64,8 +64,8 @@ class FichaPage extends StatelessWidget {
                         color: colorAlumno(aula, idAlumno),
                         onInforme: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (c) => Scaffold(
-                              body: InformesPage(aula: aula, hoy: hoy, idAlumno: idAlumno, onVolver: () => Navigator.pop(c)),
+                            builder: (c) => PaginaEncima(
+                              child: InformesPage(aula: aula, hoy: hoy, idAlumno: idAlumno, onVolver: () => Navigator.pop(c)),
                             ),
                           ),
                         ),
