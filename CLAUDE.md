@@ -121,6 +121,8 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/cobro_form.dart` | `detalleMes()` (días, horas, extra; con o sin cobro), `cobrar()`, `euros()`, `desglose()`, colores de estado (pagado verde, con ajuste lima con borde rojo, pendiente rojo: los eligió el usuario) |
 | `lib/datos/modelo.dart` | Clases con **los mismos campos que las columnas de la hoja** (Alumno, Matricula, Horario, Sesion, Agenda, Examen…). Fechas como texto `yyyy-MM-dd` |
 | `lib/datos/aula.dart` | Todos los datos en memoria y las reglas (`filasHoy`, `marcar`, `guardarDiario`…). Cuando haya Firebase, cada método guardará además en la nube |
+| `lib/datos/guardar.dart` | Todos los datos a JSON y de vuelta (`aulaATexto`, `cargarTexto`), con los nombres de las columnas |
+| `lib/datos/fichero.dart` | Mientras no hay Firebase: guarda los datos en `aula.json` del móvil (400 ms tras cada cambio y al salir) y los carga al abrir; sin fichero, el ejemplo. Ajustes → «Datos de prueba» vuelve al ejemplo. En el navegador no guarda |
 | `lib/datos/ejemplo.dart` | Datos inventados |
 | `test/aula_test.dart` | Tests de las reglas |
 | `tool/bajar-letras.js` | Baja Kalam y Nunito (OFL) a `assets/fonts/` |

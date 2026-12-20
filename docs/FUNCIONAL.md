@@ -10,7 +10,7 @@ La app tiene **seis secciones** en la barra de abajo: Hoy, Mes, Alumnos, Exámen
 - **No hay botón de guardar** en el día a día: marcar, cobrar o poner una nota se guarda al momento.
 - Arriba, el **círculo amarillo** con tu inicial abre **Profesor y curso**: quién eres y qué curso estás viendo.
 - Las flechas **‹ ›** de arriba cambian de día, de mes o de curso según la pantalla.
-- Por ahora la app usa **datos de ejemplo** (inventados) y no guarda nada al cerrarla. Cuando conectemos la base de datos, serán los vuestros y se compartirán entre los dos al momento.
+- Por ahora la app empieza con **datos de ejemplo** (inventados). Lo que cambies **se guarda en el propio móvil** y sigue ahí al cerrarla y volver a abrirla; en **Ajustes → Datos de prueba** se puede volver al ejemplo. Cuando conectemos la base de datos, serán los vuestros y se compartirán entre los dos al momento.
 
 ## 📋 Hoy: pasar lista
 

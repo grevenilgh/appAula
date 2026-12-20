@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'datos/aula.dart';
 import 'estilo.dart';
+import 'datos/fichero.dart';
 import 'piezas.dart';
 
 class AjustesPage extends StatelessWidget {
@@ -69,11 +70,17 @@ class AjustesPage extends StatelessWidget {
                     cinta: C.cintas[0],
                   ),
                   const TituloSeccion('Datos'),
-                  const _Fila(
+                  _Fila(
                     icono: '🧪',
-                    titulo: 'Datos de ejemplo',
-                    sub: 'Ahora la app trabaja con alumnos inventados y no guarda nada al cerrarla. '
-                        'Cuando conectemos Firebase, los datos serán los vuestros y se guardarán solos.',
+                    titulo: 'Datos de prueba',
+                    sub: (ficheroAula?.guarda ?? false)
+                        ? 'Empezó con alumnos inventados. Lo que cambies se guarda en este móvil, solo aquí. '
+                              'Toca para borrarlo todo y volver a los datos de ejemplo.'
+                        : 'En el navegador no se guarda nada al cerrar. '
+                              'Cuando conectemos Firebase, los datos serán los vuestros y se compartirán.',
+                    onTap: (ficheroAula?.guarda ?? false)
+                        ? () => _volverAlEjemplo(context)
+                        : null,
                     indice: 1,
                   ),
                   const _Fila(
@@ -104,7 +111,8 @@ class AjustesPage extends StatelessWidget {
                     builder: (context, v) => _Fila(
                       icono: '📐',
                       titulo: 'Aula de estudio',
-                      sub: 'Versión ${v.data?.version ?? '…'}'
+                      sub:
+                          'Versión ${v.data?.version ?? '…'}'
                           '${(v.data?.buildNumber ?? '').isEmpty ? '' : ' (${v.data!.buildNumber})'}'
                           ' · Toca para ver las licencias',
                       indice: 5,
@@ -112,7 +120,8 @@ class AjustesPage extends StatelessWidget {
                         context: context,
                         applicationName: 'Aula de estudio',
                         applicationVersion: v.data?.version,
-                        applicationLegalese: 'Letras: Kalam y Nunito (SIL Open Font License).',
+                        applicationLegalese:
+                            'Letras: Kalam y Nunito (SIL Open Font License).',
                       ),
                     ),
                   ),
@@ -124,6 +133,19 @@ class AjustesPage extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _volverAlEjemplo(BuildContext context) async {
+  final aula = AulaScope.maybeOf(context)!;
+  if (!await confirmar(
+    context,
+    '¿Borrar todo lo que has apuntado en este móvil y volver a los datos de ejemplo? No se puede deshacer.',
+    si: 'Sí, borrar',
+  )) {
+    return;
+  }
+  await ficheroAula?.volverAlEjemplo(aula);
+  if (context.mounted) aviso(context, '🧪 Vuelta a los datos de ejemplo');
 }
 
 class _Fila extends StatelessWidget {
@@ -153,18 +175,35 @@ class _Fila extends StatelessWidget {
         cinta: cinta,
         child: Row(
           children: [
-            SizedBox(width: 38, child: Center(child: Text(icono, style: const TextStyle(fontSize: 24)))),
+            SizedBox(
+              width: 38,
+              child: Center(
+                child: Text(icono, style: const TextStyle(fontSize: 24)),
+              ),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(titulo, style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 18, height: 1.15)),
-                  Text(sub, style: const TextStyle(fontSize: 12.5, color: C.suave)),
+                  Text(
+                    titulo,
+                    style: const TextStyle(
+                      fontFamily: F.mano,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                      height: 1.15,
+                    ),
+                  ),
+                  Text(
+                    sub,
+                    style: const TextStyle(fontSize: 12.5, color: C.suave),
+                  ),
                 ],
               ),
             ),
-            if (onTap != null) const Text('›', style: TextStyle(fontSize: 24, color: C.suave)),
+            if (onTap != null)
+              const Text('›', style: TextStyle(fontSize: 24, color: C.suave)),
           ],
         ),
       ),

@@ -95,6 +95,20 @@ class Aula extends ChangeNotifier {
   /// Festivos: fecha → motivo (puede ir vacío). Solo informan, no bloquean.
   final festivos = <String, String>{};
 
+  /// Deja el aula sin datos (para cargar otros o volver a empezar).
+  void vaciar() {
+    for (final l in <List<Object>>[
+      profesores, alumnos, matriculas, horarios, sesiones, agenda, examenes, pagos, notasEval,
+    ]) {
+      l.clear();
+    }
+    festivos.clear();
+    cursoElegido = null;
+  }
+
+  /// Avisa a las pantallas (y al guardado) de que algo ha cambiado.
+  void avisar() => notifyListeners();
+
   Profesor? get profesor => esTodos
       ? Profesor(id: todos, nombre: 'Todos')
       : profesores.where((p) => p.id == idProfesor).firstOrNull;

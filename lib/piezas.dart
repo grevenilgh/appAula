@@ -754,19 +754,22 @@ class BotonGrande extends StatelessWidget {
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: onTap == null ? C.campo : color,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: C.tinta, width: 2),
         boxShadow: const [BoxShadow(color: C.tinta, offset: Offset(2, 3))],
       ),
-      child: Text(
-        texto,
-        style: TextStyle(
-          fontWeight: FontWeight.w800,
-          fontSize: 15,
-          color: onTap == null ? C.suave : colorTexto,
+      // A lo ancho, pero con su altura (no se estira si le sobra sitio).
+      child: Center(
+        heightFactor: 1,
+        child: Text(
+          texto,
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
+            color: onTap == null ? C.suave : colorTexto,
+          ),
         ),
       ),
     ),

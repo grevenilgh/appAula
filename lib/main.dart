@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'datos/aula.dart';
-import 'datos/ejemplo.dart';
+import 'datos/fichero.dart';
 import 'estilo.dart';
 import 'inicio.dart';
 import 'piezas.dart';
@@ -15,11 +15,13 @@ Future<void> main() async {
 
   // Las licencias de las letras (OFL), para «Acerca de → Licencias».
   LicenseRegistry.addLicense(() async* {
-    for (final (fuente, fichero) in [('Kalam', 'kalam'), ('Nunito', 'nunito')]) {
-      yield LicenseEntryWithLineBreaks(
-        [fuente],
-        await rootBundle.loadString('assets/fonts/OFL-$fichero.txt'),
-      );
+    for (final (fuente, fichero) in [
+      ('Kalam', 'kalam'),
+      ('Nunito', 'nunito'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        fuente,
+      ], await rootBundle.loadString('assets/fonts/OFL-$fichero.txt'));
     }
   });
 
@@ -30,9 +32,15 @@ Future<void> main() async {
     DateTime.tryParse(q['hoy'] ?? '') ?? DateTime.now(),
   );
 
-  // De momento, datos de ejemplo en memoria. Luego: Firebase.
+  // De momento, los datos viven en un fichero del móvil (al principio, los
+  // de ejemplo). Luego: Firebase.
   final aula = Aula(idProfesor: '')..hoy = hoy;
-  cargarEjemplo(aula, hoy);
+  final fichero = ficheroAula = await Fichero.abrir(aula, hoy);
+  // Al salir de la app (o pasar a otra), se guarda en el momento.
+  AppLifecycleListener(
+    onPause: () => fichero.guardar,
+    onHide: () => fichero.guardar,
+  );
   aula.alBloquear = () => mensajes.currentState
     ?..hideCurrentSnackBar()
     ..showSnackBar(
