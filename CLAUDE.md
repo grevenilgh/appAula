@@ -78,8 +78,11 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    **cambiar de curso** (los pasados son solo consulta salvo cobrar: `Aula.soloLectura` y
    `_bloqueado()` en cada método que escribe, con aviso `alBloquear`; al cambiar de curso, Hoy
    salta a su 1 de septiembre), **Traer del curso anterior** y **Ayuda**.
-   **Falta (a propósito, preguntar al usuario):** la vista «Todos los profesores» de la web
-   (todo junto, solo consulta salvo Pagos).
+   Y la vista **«👥 Todos los profesores»** (`Aula.todos` = '*' en `idProfesor`): todo junto y
+   solo consulta, **salvo Pagos, donde se cobra**. El usuario la usa para **ver toda la
+   facturación de golpe**: tiene que ser EXACTAMENTE como en la web. Hoy y Mes salen por parejas
+   alumno-profesor con el nombre del profesor; Horario, el conjunto y uno por profesor; la ficha,
+   el horario con cada profesor.
    **Decidido (2026-12-19):** la misma app se publicará TAMBIÉN como web en Firebase Hosting
    (gratis, plan Spark) para quien use el PC. Una sola app, mismos datos.
 4. Firebase: guía para el usuario, login con Google, Firestore con caché sin conexión, lista

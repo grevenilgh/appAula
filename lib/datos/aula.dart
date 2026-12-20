@@ -23,8 +23,13 @@ class FilaHoy {
     required this.previstas,
     required this.entrada,
     required this.sesion,
+    this.idProfesor = '',
+    this.profesor = '',
   });
   final Alumno alumno;
+
+  /// De qué profesor es la clase (en la vista «Todos», para distinguirlas).
+  final String idProfesor, profesor;
   final num previstas; // 0 = no venía ese día
   final String entrada; // '' = sin hora
   final Sesion? sesion;
@@ -47,7 +52,12 @@ class Aula extends ChangeNotifier {
 
   /// Un curso PASADO es solo de consulta (salvo cobrar en Pagos), como en la
   /// app web: lo decidió el usuario.
-  bool get soloLectura => curso < cursoActual;
+  bool get soloLectura => curso < cursoActual || esTodos;
+
+  /// La vista «Todos los profesores»: todo junto y solo consulta (salvo
+  /// cobrar en Pagos), como en la app web.
+  static const todos = '*';
+  bool get esTodos => idProfesor == todos;
 
   /// Se llama cuando algo no se guarda por ser solo consulta (para avisar).
   void Function()? alBloquear;
@@ -85,8 +95,9 @@ class Aula extends ChangeNotifier {
   /// Festivos: fecha → motivo (puede ir vacío). Solo informan, no bloquean.
   final festivos = <String, String>{};
 
-  Profesor? get profesor =>
-      profesores.where((p) => p.id == idProfesor).firstOrNull;
+  Profesor? get profesor => esTodos
+      ? Profesor(id: todos, nombre: 'Todos')
+      : profesores.where((p) => p.id == idProfesor).firstOrNull;
 
   Alumno? alumno(String id) => alumnos.where((a) => a.id == id).firstOrNull;
 
@@ -112,6 +123,21 @@ class Aula extends ChangeNotifier {
             h.idProfesor == idProfesor &&
             h.curso == curso,
       )
+      .firstOrNull;
+
+  /// El horario del alumno con un profesor concreto.
+  Horario? horarioDe(String idAlumno, String idProf, int curso) => horarios
+      .where((h) => h.idAlumno == idAlumno && h.idProfesor == idProf && h.curso == curso)
+      .firstOrNull;
+
+  /// Las filas de horario que se ven: las mías, o todas en «Todos».
+  Iterable<Horario> horariosVisibles(int curso) =>
+      horarios.where((h) => h.curso == curso && (esTodos || h.idProfesor == idProfesor));
+
+  bool sesionVisible(Sesion s) => esTodos || s.idProfesor == idProfesor;
+
+  Sesion? sesionCon(String fecha, String idAlumno, String idProf) => sesiones
+      .where((s) => s.fecha == fecha && s.idAlumno == idAlumno && s.idProfesor == idProf)
       .firstOrNull;
 
   bool esFestivo(String fecha) => festivos.containsKey(fecha);
@@ -140,19 +166,31 @@ class Aula extends ChangeNotifier {
     final dia = diaDe(d);
     final curso = cursoDe(d);
     final festivo = esFestivo(fecha);
+    // Parejas alumno-profesor: con la lente de un profesor, una por alumno.
+    final pares = <(String, String)>{};
+    if (dia != null && !festivo) {
+      for (final h in horariosVisibles(curso)) {
+        if ((h.horas[dia] ?? 0) > 0 && (matricula(h.idAlumno, curso)?.activo ?? false)) {
+          pares.add((h.idAlumno, h.idProfesor));
+        }
+      }
+    }
+    for (final s in sesiones) {
+      if (s.fecha == fecha && sesionVisible(s)) pares.add((s.idAlumno, s.idProfesor));
+    }
     final filas = <FilaHoy>[];
-    for (final a in alumnos) {
-      final h = horario(a.id, curso);
-      final prev = (dia == null || festivo) ? 0 : (h?.horas[dia] ?? 0);
-      final s = sesion(fecha, a.id);
-      final previsto = prev > 0 && (matricula(a.id, curso)?.activo ?? false);
-      if (!previsto && s == null) continue;
+    for (final (id, prof) in pares) {
+      final a = alumno(id);
+      if (a == null) continue;
+      final h = horarioDe(id, prof, curso);
       filas.add(
         FilaHoy(
           alumno: a,
-          previstas: prev,
+          previstas: (dia == null || festivo) ? 0 : (h?.horas[dia] ?? 0),
           entrada: dia == null ? '' : (h?.entrada[dia] ?? ''),
-          sesion: s,
+          sesion: sesionCon(fecha, id, prof),
+          idProfesor: prof,
+          profesor: esTodos ? (profesorDe(prof)?.nombre ?? '') : '',
         ),
       );
     }
@@ -160,7 +198,9 @@ class Aula extends ChangeNotifier {
       final ex = x.entrada.isEmpty ? '99' : x.entrada;
       final ey = y.entrada.isEmpty ? '99' : y.entrada;
       final c = ex.compareTo(ey);
-      return c != 0 ? c : comparaNombres(x.alumno.nombre, y.alumno.nombre);
+      if (c != 0) return c;
+      final n = comparaNombres(x.alumno.nombre, y.alumno.nombre);
+      return n != 0 ? n : x.profesor.compareTo(y.profesor);
     });
     return filas;
   }
@@ -249,7 +289,9 @@ class Aula extends ChangeNotifier {
   // ───────────── Alumnos ─────────────
 
   /// ¿Da clase conmigo? (tiene fila de horario conmigo en ese curso)
-  bool esMio(String idAlumno, int curso) => horario(idAlumno, curso) != null;
+  bool esMio(String idAlumno, int curso) => esTodos
+      ? horarios.any((h) => h.idAlumno == idAlumno && h.curso == curso)
+      : horario(idAlumno, curso) != null;
 
   bool esActivo(String idAlumno, int curso) =>
       matricula(idAlumno, curso)?.activo ?? false;
@@ -356,7 +398,7 @@ class Aula extends ChangeNotifier {
   /// Mis sesiones con el alumno, de la más reciente a la más antigua.
   List<Sesion> sesionesDe(String idAlumno) =>
       sesiones
-          .where((s) => s.idAlumno == idAlumno && s.idProfesor == idProfesor)
+          .where((s) => s.idAlumno == idAlumno && sesionVisible(s))
           .toList()
         ..sort((a, b) => b.fecha.compareTo(a.fecha));
 
@@ -522,7 +564,7 @@ class Aula extends ChangeNotifier {
                   s.idAlumno == idAlumno &&
                   s.fecha.startsWith(mes) &&
                   s.asiste == true &&
-                  (!soloMias || s.idProfesor == idProfesor),
+                  (!soloMias || sesionVisible(s)),
             )
             .toList()
           ..sort((x, y) => x.fecha.compareTo(y.fecha));
@@ -598,7 +640,7 @@ class Aula extends ChangeNotifier {
       (s) =>
           s.idAlumno == id &&
           s.fecha.startsWith(mes) &&
-          (!mias || s.idProfesor == idProfesor),
+          (!mias || sesionVisible(s)),
     );
     final l = alumnos
         .where(
@@ -643,7 +685,7 @@ class Aula extends ChangeNotifier {
           sesiones.any(
             (s) =>
                 s.idAlumno == a.id &&
-                s.idProfesor == idProfesor &&
+                sesionVisible(s) &&
                 cursoDe(fechaDe(s.fecha)) == curso,
           );
       if (!mio) continue;
@@ -695,20 +737,20 @@ class Aula extends ChangeNotifier {
     final d = fechaDe(fecha);
     final dia = diaDe(d);
     final curso = cursoDe(d);
-    final ids = <String>{};
+    final pares = <(String, String)>{};
     if (dia != null && fecha.compareTo(hoy) >= 0 && !esFestivo(fecha)) {
-      for (final a in alumnosDelCurso(curso)) {
-        if ((horario(a.id, curso)?.horas[dia] ?? 0) > 0) ids.add(a.id);
+      for (final h in horariosVisibles(curso)) {
+        if ((h.horas[dia] ?? 0) > 0 && esActivo(h.idAlumno, curso)) pares.add((h.idAlumno, h.idProfesor));
       }
     }
     for (final s in sesiones) {
-      if (s.fecha == fecha && s.idProfesor == idProfesor) ids.add(s.idAlumno);
+      if (s.fecha == fecha && sesionVisible(s)) pares.add((s.idAlumno, s.idProfesor));
     }
     final l = <DiaAlumno>[];
-    for (final id in ids) {
+    for (final (id, prof) in pares) {
       final a = alumno(id);
       if (a == null) continue;
-      final s = sesion(fecha, id);
+      final s = sesionCon(fecha, id, prof);
       final estado = s == null
           ? 'previsto'
           : RegExp(r'\(Movida al \d').hasMatch(s.diario)
@@ -722,8 +764,10 @@ class Aula extends ChangeNotifier {
         DiaAlumno(
           alumno: a,
           estado: estado,
-          entrada: dia == null ? '' : (horario(id, curso)?.entrada[dia] ?? ''),
+          entrada: dia == null ? '' : (horarioDe(id, prof, curso)?.entrada[dia] ?? ''),
           sesion: s,
+          idProfesor: prof,
+          profesor: esTodos ? (profesorDe(prof)?.nombre ?? '') : '',
         ),
       );
     }
@@ -731,7 +775,9 @@ class Aula extends ChangeNotifier {
       final ex = x.entrada.isEmpty ? '99' : x.entrada;
       final ey = y.entrada.isEmpty ? '99' : y.entrada;
       final c = ex.compareTo(ey);
-      return c != 0 ? c : comparaNombres(x.alumno.nombre, y.alumno.nombre);
+      if (c != 0) return c;
+      final n = comparaNombres(x.alumno.nombre, y.alumno.nombre);
+      return n != 0 ? n : x.profesor.compareTo(y.profesor);
     });
     return l;
   }
@@ -904,17 +950,20 @@ class Aula extends ChangeNotifier {
   /// sin hora de entrada. `desde`/`hasta`: el tramo ocupado, redondeado a
   /// medias horas (null si nadie tiene hora).
   ({
-    Map<String, List<({Alumno alumno, int ini, int fin})>> eventos,
+    Map<String, List<({Alumno alumno, int ini, int fin, String profesor})>> eventos,
     Map<String, List<Alumno>> sinHora,
     int? desde,
     int? hasta,
-  }) horarioSemanal(int curso) {
-    final eventos = {for (final d in diasSemana) d: <({Alumno alumno, int ini, int fin})>[]};
+  }) horarioSemanal(int curso, {String? soloProfesor}) {
+    final eventos = {for (final d in diasSemana) d: <({Alumno alumno, int ini, int fin, String profesor})>[]};
     final sinHora = {for (final d in diasSemana) d: <Alumno>[]};
     int? minIni, maxFin;
-    for (final a in alumnosDelCurso(curso)) {
-      final h = horario(a.id, curso);
-      if (h == null) continue;
+    final filas = horariosVisibles(curso).where((h) => soloProfesor == null || h.idProfesor == soloProfesor);
+    for (final h in filas) {
+      final a = alumno(h.idAlumno);
+      if (a == null || !esActivo(a.id, curso)) continue;
+      // Con todos juntos, cada clase lleva el nombre de su profesor.
+      final prof = esTodos && soloProfesor == null ? (profesorDe(h.idProfesor)?.nombre ?? '') : '';
       for (final d in diasSemana) {
         final dur = h.horas[d] ?? 0;
         if (dur <= 0) continue;
@@ -926,7 +975,7 @@ class Aula extends ChangeNotifier {
           continue;
         }
         final fin = ini + (dur * 60).round();
-        eventos[d]!.add((alumno: a, ini: ini, fin: fin));
+        eventos[d]!.add((alumno: a, ini: ini, fin: fin, profesor: prof));
         minIni = minIni == null ? ini : min(minIni, ini);
         maxFin = maxFin == null ? fin : max(maxFin, fin);
       }
@@ -936,6 +985,9 @@ class Aula extends ChangeNotifier {
         final c = x.ini.compareTo(y.ini);
         return c != 0 ? c : comparaNombres(x.alumno.nombre, y.alumno.nombre);
       });
+    }
+    for (final l in sinHora.values) {
+      l.sort((x, y) => comparaNombres(x.nombre, y.nombre));
     }
     return (
       eventos: eventos,
@@ -1146,9 +1198,19 @@ class FacturaMes {
 /// Un alumno en un día del calendario. `estado`: asiste, falta, previsto
 /// (o sin marcar) o movida.
 class DiaAlumno {
-  DiaAlumno({required this.alumno, required this.estado, required this.entrada, this.sesion});
+  DiaAlumno({
+    required this.alumno,
+    required this.estado,
+    required this.entrada,
+    this.sesion,
+    this.idProfesor = '',
+    this.profesor = '',
+  });
   final Alumno alumno;
-  final String estado, entrada;
+  final String estado, entrada, idProfesor;
+
+  /// Nombre del profesor (solo en la vista «Todos»).
+  final String profesor;
   final Sesion? sesion;
 }
 

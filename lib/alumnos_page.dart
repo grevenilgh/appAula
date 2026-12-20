@@ -327,6 +327,7 @@ class _FilaAlumno extends StatelessWidget {
                     Text(
                       [
                         aula.nivelDe(alumno.id, curso),
+                        if (aula.esTodos) '🧑‍🏫 ${aula.profesoresDe(alumno.id, curso).map((p) => p.nombre).join(', ')}',
                         if (dias.isNotEmpty) dias,
                       ].where((s) => s.isNotEmpty).join(' · '),
                       style: const TextStyle(fontSize: 12.5, color: C.suave),

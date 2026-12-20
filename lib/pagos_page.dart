@@ -61,6 +61,14 @@ class _PagosPageState extends State<PagosPage> {
                     actual: porMes,
                     onCambio: (v) => setState(() => porMes = v),
                   ),
+                  if (aula.esTodos)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
+                      child: Text(
+                        '👥 Cobros de todos los profesores: aquí sí puedes cobrar.',
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: C.azul),
+                      ),
+                    ),
                   const SizedBox(height: 14),
                   if (porMes) ..._porMes(context, aula) else ..._curso(context, aula),
                 ],

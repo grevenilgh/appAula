@@ -36,8 +36,12 @@ Future<void> main() async {
   aula.alBloquear = () => mensajes.currentState
     ?..hideCurrentSnackBar()
     ..showSnackBar(
-      const SnackBar(
-        content: Text('🕰 Es un curso pasado: solo consulta. Cámbialo en el círculo de arriba.'),
+      SnackBar(
+        content: Text(
+          aula.esTodos
+              ? '👥 Con «Todos» solo se consulta (y se cobra en Pagos). Elige tu nombre en el círculo de arriba.'
+              : '🕰 Es un curso pasado: solo consulta. Cámbialo en el círculo de arriba.',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );

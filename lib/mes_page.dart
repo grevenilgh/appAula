@@ -418,9 +418,13 @@ class _PanelDia extends StatelessWidget {
                                   g.alumno.nombre,
                                   style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 16.5, height: 1.15),
                                 ),
-                                if (g.entrada.isNotEmpty || (g.sesion?.diario ?? '').isNotEmpty)
+                                if (g.entrada.isNotEmpty || g.profesor.isNotEmpty || (g.sesion?.diario ?? '').isNotEmpty)
                                   Text(
-                                    [if (g.entrada.isNotEmpty) g.entrada, if ((g.sesion?.diario ?? '').isNotEmpty) g.sesion!.diario]
+                                    [
+                                      if (g.profesor.isNotEmpty) '🧑‍🏫 ${g.profesor}',
+                                      if (g.entrada.isNotEmpty) g.entrada,
+                                      if ((g.sesion?.diario ?? '').isNotEmpty) g.sesion!.diario,
+                                    ]
                                         .join(' · '),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,

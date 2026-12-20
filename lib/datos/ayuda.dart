@@ -71,6 +71,7 @@ const ayuda = <(String, List<String>)>[
   ('🧑‍🏫 Profesores y cursos', [
     'Toca el **círculo amarillo** de arriba.',
     '- **¿Quién eres?**: cada profesor ve **sus** alumnos, su horario y apunta **sus** clases. Un alumno puede ser de dos profesores (compartido).',
+    '- **👥 Todos**: junta a todos los profesores. Hoy, Mes, Alumnos y Horario enseñan las clases de todos (con el nombre del profesor), **solo para consultar**. En **Pagos sí se cobra**: sale la facturación de toda la academia de golpe, en la lista del mes y en la tabla del curso.',
     '- **Curso**: el curso va de **septiembre a agosto** (julio y agosto cierran el curso que termina). El **siguiente** se puede preparar antes de septiembre.',
     '- Los **cursos pasados son solo de consulta**: no se puede cambiar nada, salvo **cobrar** en Pagos.',
   ]),

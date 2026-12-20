@@ -221,6 +221,34 @@ class _Horario extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // En «Todos»: el horario con cada profesor, solo para mirar.
+    if (aula.esTodos) {
+      final filas = [
+        for (final p in aula.profesoresDe(idAlumno, curso)) (p, aula.horarioDe(idAlumno, p.id, curso)!),
+      ];
+      return Pegatina(
+        indice: 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (filas.isEmpty) const Text('Sin profesores asignados.', style: TextStyle(color: C.suave)),
+            for (final (p, h) in filas) ...[
+              Text('🧑‍🏫 ${p.nombre}', style: const TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  for (final d in diasSemana) ...[
+                    Expanded(child: _Dia(d: d, horas: h.horas[d] ?? 0, entrada: h.entrada[d] ?? '')),
+                    if (d != 'V') const SizedBox(width: 6),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
+      );
+    }
     final h = aula.horario(idAlumno, curso);
     return GestureDetector(
       onTap: () => editarHorario(context, aula, idAlumno: idAlumno, curso: curso),

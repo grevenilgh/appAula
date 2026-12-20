@@ -443,4 +443,48 @@ void main() {
       expect(evaluacionDe(DateTime(2027, 2, 1)), '2');
     });
   });
+
+  group('vista «Todos los profesores»', () {
+    test('Pagos: la facturación de toda la academia, y se puede cobrar', () {
+      final a = nueva();
+      a.marcar('2026-12-14', 'alm6', true); // Daniel con Ana
+      a.elegirProfesor('pluis');
+      a.marcar('2026-12-14', 'alm10', true); // Noa con Luis
+      a.marcar('2026-12-17', 'alm6', true); // Daniel con Luis
+      a.elegirProfesor(Aula.todos);
+      final ids = a.facturasMes('2026-12').map((f) => f.alumno.id).toList();
+      // Todos los activos de Ana y de Luis, una sola vez cada uno.
+      expect(ids.toSet(), {'alm1', 'alm2', 'alm3', 'alm4', 'alm5', 'alm6', 'alm7', 'alm8', 'alm10'});
+      expect(ids.length, ids.toSet().length);
+      expect(a.calcularMes('alm6', '2026-12').horas, 2.5); // las de los dos profesores
+      a.cobrar('alm10', '2026-12', importe: 110, fecha: '2026-12-20');
+      expect(a.pago('alm10', '2026-12')!.pagado, isTrue);
+      expect(a.cursoPagos(2026).any((x) => x.alumno.id == 'alm10'), isTrue);
+    });
+
+    test('Hoy: una fila por alumno y profesor, con su nombre; solo consulta', () {
+      final a = nueva();
+      a.elegirProfesor(Aula.todos);
+      final jueves = a.filasHoy(f);
+      final daniel = jueves.where((x) => x.alumno.id == 'alm6').toList();
+      expect(daniel.map((x) => x.profesor), ['Ana', 'Luis']);
+      var avisos = 0;
+      a.alBloquear = () => avisos++;
+      a.marcar(f, 'alm1', true);
+      expect(a.sesiones, isEmpty);
+      expect(avisos, 1);
+      expect(a.soloLectura, isTrue);
+    });
+
+    test('Alumnos, calendario y horario juntan a todos los profesores', () {
+      final a = nueva();
+      a.elegirProfesor(Aula.todos);
+      expect(a.listaAlumnos(2026).any((x) => x.id == 'alm10'), isTrue);
+      expect(a.diaCalendario('2026-12-21', hoy: f).any((x) => x.alumno.id == 'alm10' && x.profesor == 'Luis'), isTrue);
+      final h = a.horarioSemanal(2026);
+      expect(h.eventos['J']!.where((e) => e.alumno.id == 'alm6').map((e) => e.profesor).toSet(), {'Ana', 'Luis'});
+      final soloLuis = a.horarioSemanal(2026, soloProfesor: 'pluis');
+      expect(soloLuis.eventos['L']!.map((e) => e.alumno.id), ['alm10']);
+    });
+  });
 }

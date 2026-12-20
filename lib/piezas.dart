@@ -883,6 +883,12 @@ Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>
                 selected: p.id == aula.idProfesor,
                 onSelected: (_) => aula.elegirProfesor(p.id),
               ),
+            if (aula.profesores.length > 1)
+              ChoiceChip(
+                label: const Text('👥 Todos'),
+                selected: aula.esTodos,
+                onSelected: (_) => aula.elegirProfesor(Aula.todos),
+              ),
             ActionChip(
               label: const Text('＋ Otro profesor'),
               onPressed: () async {
@@ -913,7 +919,8 @@ Future<void> elegirProfesorYCurso(BuildContext context, Aula aula) => hoja<void>
         ),
         const SizedBox(height: 6),
         const Text(
-          'Cada profesor ve sus alumnos y apunta sus clases. Pagos e informes cuentan las de todos.',
+          'Cada profesor ve sus alumnos y apunta sus clases. Pagos e informes cuentan las de todos. '
+          '«Todos» junta a todos los profesores: solo para consultar y para cobrar en Pagos.',
           style: TextStyle(fontSize: 12.5, color: C.suave),
         ),
         const SizedBox(height: 16),

@@ -103,7 +103,7 @@ class _HoyPageState extends State<HoyPage> {
                       ),
                     for (final (i, f) in filas.indexed)
                       TarjetaHoy(
-                        key: ValueKey('$fecha/${f.alumno.id}'),
+                        key: ValueKey('$fecha/${f.alumno.id}/${f.idProfesor}'),
                         aula: aula,
                         fecha: fecha,
                         fila: f,
@@ -315,6 +315,7 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
       widget.aula.nivelDe(a.id, curso),
       if (f.entrada.isNotEmpty) f.entrada,
       if (f.previstas == 0) 'no previsto',
+      if (f.profesor.isNotEmpty) '🧑‍🏫 ${f.profesor}',
     ].where((s) => s.isNotEmpty).join(' · ');
     final examen = _textoExamen();
     final diarioTxt = f.sesion?.diario ?? '';

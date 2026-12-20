@@ -84,11 +84,24 @@ class HorarioPage extends StatelessWidget {
                           style: TextStyle(fontSize: 12.5, color: C.suave),
                         ),
                       ),
+                      if (aula.esTodos) const TituloSeccion('👥 Todos los profesores'),
                       Pegatina(
                         cinta: C.cintas[0],
                         padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
                         child: _Parrilla(aula: aula, h: h, hoy: hoy),
                       ),
+                      // En «Todos», debajo, el de cada profesor por separado.
+                      if (aula.esTodos)
+                        for (final p in aula.profesores)
+                          if (aula.horarioSemanal(curso, soloProfesor: p.id) case final hp
+                              when hp.desde != null || hp.sinHora.values.any((l) => l.isNotEmpty)) ...[
+                            TituloSeccion('🧑‍🏫 ${p.nombre}'),
+                            Pegatina(
+                              indice: 1,
+                              padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
+                              child: _Parrilla(aula: aula, h: hp, hoy: hoy),
+                            ),
+                          ],
                     ],
                   ],
                 ),
@@ -102,7 +115,7 @@ class HorarioPage extends StatelessWidget {
 }
 
 typedef _Horario = ({
-  Map<String, List<({Alumno alumno, int ini, int fin})>> eventos,
+  Map<String, List<({Alumno alumno, int ini, int fin, String profesor})>> eventos,
   Map<String, List<Alumno>> sinHora,
   int? desde,
   int? hasta,
@@ -130,7 +143,7 @@ class _Parrilla extends StatelessWidget {
       MaterialPageRoute<void>(builder: (_) => FichaPage(aula: aula, idAlumno: a.id, hoy: hoy)),
     );
 
-    Widget chip(Alumno a, {bool sigue = false}) {
+    Widget chip(Alumno a, {bool sigue = false, String prof = ''}) {
       final c = colorAlumno(aula, a.id);
       return GestureDetector(
         onTap: () => abrir(a),
@@ -143,7 +156,7 @@ class _Parrilla extends StatelessWidget {
             border: Border.all(color: c.withValues(alpha: sigue ? .3 : .8), width: 1.2),
           ),
           child: Text(
-            _corto(a),
+            prof.isEmpty ? _corto(a) : '${_corto(a)} ·${prof.length > 3 ? prof.substring(0, 3) : prof}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -227,7 +240,7 @@ class _Parrilla extends StatelessWidget {
                               style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: C.suave),
                             ),
                           ),
-                        for (final e in presentes) chip(e.alumno, sigue: !(e.ini >= t && e.ini < t + 30)),
+                        for (final e in presentes) chip(e.alumno, sigue: !(e.ini >= t && e.ini < t + 30), prof: e.profesor),
                       ],
                     ),
                   );
@@ -292,7 +305,7 @@ Future<Uint8List> pdfHorario(Aula aula, int curso) async {
   ];
   final haySinHora = h.sinHora.values.any((l) => l.isNotEmpty);
 
-  pw.Widget chip(Alumno a, bool sigue) {
+  pw.Widget chip(Alumno a, bool sigue, [String prof = '']) {
     final c = colorAlumno(aula, a.id);
     return pw.Container(
       margin: const pw.EdgeInsets.only(bottom: 1.5),
@@ -302,7 +315,7 @@ Future<Uint8List> pdfHorario(Aula aula, int curso) async {
         borderRadius: pw.BorderRadius.circular(3),
         border: pw.Border.all(color: pdfColor(c, sigue ? .3 : .8), width: .6),
       ),
-      child: pw.Text(_corto(a), style: pw.TextStyle(font: texto, fontSize: 7.5, color: sigue ? PdfColors.grey600 : PdfColors.black)),
+      child: pw.Text(prof.isEmpty ? _corto(a) : '${_corto(a)} ·${prof.length > 3 ? prof.substring(0, 3) : prof}', style: pw.TextStyle(font: texto, fontSize: 7.5, color: sigue ? PdfColors.grey600 : PdfColors.black)),
     );
   }
 
@@ -348,7 +361,7 @@ Future<Uint8List> pdfHorario(Aula aula, int curso) async {
                           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                           children: [
                             for (final e in h.eventos[d]!.where((e) => e.ini < t + 30 && e.fin > t))
-                              chip(e.alumno, !(e.ini >= t && e.ini < t + 30)),
+                              chip(e.alumno, !(e.ini >= t && e.ini < t + 30), e.profesor),
                           ],
                         ),
                       ),
