@@ -38,8 +38,7 @@ Future<void> main() async {
 
   // Para comparar diseños en el navegador: ?cab=0..2 (ver Cabecera).
   estiloCabecera = int.tryParse(q['cab'] ?? '') ?? estiloCabecera;
-  // Y los separadores de pestañas: ?sep=0..2 (ver Separadores).
-  estiloSeparador = int.tryParse(q['sep'] ?? '') ?? estiloSeparador;
+  // ?pest=n: la pestaña que sale abierta (Separadores).
   pestanaDeCaptura = int.tryParse(q['pest'] ?? '');
   final aula = Aula(idProfesor: '')..hoy = hoy;
   final Widget inicio;

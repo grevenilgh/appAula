@@ -62,7 +62,7 @@ class FichaPage extends StatelessWidget {
                       Pestana('📝', 'Notas'),
                       Pestana('💶', 'Pagos'),
                     ],
-                    hojas: [
+                    hoja: (i) => [
                       ListView(
                         padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                         children: [
@@ -102,7 +102,7 @@ class FichaPage extends StatelessWidget {
                           _Facturacion(aula: aula, idAlumno: idAlumno, curso: curso, hoy: fechaTexto(hoy)),
                         ],
                       ),
-                    ],
+                    ][i],
                   ),
                 ),
               ),

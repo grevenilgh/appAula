@@ -77,7 +77,7 @@ class ExamenesPage extends StatelessWidget {
                           Pestana('✏️', 'Sin nota', cuenta: pasados.length),
                           const Pestana('⭐', 'Notas'),
                         ],
-                        hojas: [
+                        hoja: (i) => [
                           ListView(
                             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                             children: [
@@ -161,7 +161,7 @@ class ExamenesPage extends StatelessWidget {
                                 ),
                             ],
                           ),
-                        ],
+                        ][i],
                       ),
                     ),
                   ],

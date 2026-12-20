@@ -12,6 +12,7 @@ import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'examen_form.dart';
 import 'piezas.dart';
+import 'separadores.dart';
 
 class InformesPage extends StatefulWidget {
   const InformesPage({
@@ -66,10 +67,11 @@ class _InformesPageState extends State<InformesPage> {
             ),
             Expanded(
               child: Papel(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                child: Column(
                   children: [
-                    GestureDetector(
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+                      child: GestureDetector(
                       onTap: _elegir,
                       behavior: HitTestBehavior.opaque,
                       child: Pegatina(
@@ -97,12 +99,15 @@ class _InformesPageState extends State<InformesPage> {
                         ),
                       ),
                     ),
-                    Opciones<bool>(
-                      valores: const {true: '📚 Para los padres', false: '💶 Facturación'},
-                      actual: padres,
-                      onCambio: (v) => setState(() => padres = v),
                     ),
-                    const SizedBox(height: 14),
+                    Expanded(
+                      child: Separadores(
+                        pestanas: const [Pestana('📚', 'Para los padres'), Pestana('💶', 'Facturación')],
+                        actual: padres ? 0 : 1,
+                        onCambio: (i) => setState(() => padres = i == 0),
+                        hoja: (_) => ListView(
+                          padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                          children: [
                     if (a == null)
                       const Pegatina(
                         child: Text(
@@ -156,6 +161,10 @@ class _InformesPageState extends State<InformesPage> {
                         style: const TextStyle(fontSize: 12.5, color: C.suave),
                       ),
                     ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
