@@ -10,6 +10,7 @@ import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'examen_form.dart';
 import 'piezas.dart';
+import 'separadores.dart';
 
 class ExamenesPage extends StatelessWidget {
   const ExamenesPage({super.key, required this.aula, required this.hoy});
@@ -41,99 +42,128 @@ class ExamenesPage extends StatelessWidget {
             ),
             Expanded(
               child: Papel(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                child: Column(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: BotonGrande(
-                            texto: '＋ Apuntar',
-                            onTap: () async {
-                              final id = await elegirAlumno(context, aula, aula.curso);
-                              if (id != null && context.mounted) {
-                                await apuntarExamen(context, aula, idAlumno: id, fecha: h);
-                              }
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: BotonGrande(
-                            texto: '👥 Para varios',
-                            color: Colors.white,
-                            onTap: () => examenVarios(context, aula, fecha: h),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (pasados.isNotEmpty) ...[
-                      const TituloSeccion('Ya pasados: ponles nota'),
-                      Pegatina(
-                        fondo: const Color(0xFFFFF4F2),
-                        cinta: C.cintas[3],
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const Text(
-                              'Al poner la nota, el examen pasa a la ficha del alumno.',
-                              style: TextStyle(fontSize: 12.5, color: C.suave),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: BotonGrande(
+                              texto: '＋ Apuntar',
+                              onTap: () async {
+                                final id = await elegirAlumno(context, aula, aula.curso);
+                                if (id != null && context.mounted) {
+                                  await apuntarExamen(context, aula, idAlumno: id, fecha: h);
+                                }
+                              },
                             ),
-                            for (final g in pasados) _FilaAgenda(aula: aula, g: g, conFecha: true, hoy: h),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: BotonGrande(
+                              texto: '👥 Para varios',
+                              color: Colors.white,
+                              onTap: () => examenVarios(context, aula, fecha: h),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                    const TituloSeccion('Próximos'),
-                    if (porDia.isEmpty)
-                      const Pegatina(
-                        child: Text('Nada pendiente 🎉', style: TextStyle(fontFamily: F.mano, fontSize: 18, color: C.suave)),
-                      ),
-                    for (final (i, e) in porDia.entries.indexed)
-                      _Dia(aula: aula, fecha: e.key, lista: e.value, hoy: h, indice: i),
-                    if (notas.isNotEmpty) ...[
-                      const TituloSeccion('Notas recientes'),
-                      Pegatina(
-                        indice: 1,
-                        child: Column(
-                          children: [
-                            for (final e in notas)
-                              InkWell(
-                                onTap: () => editarExamen(context, aula, e),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 6),
-                                  child: Row(
+                    ),
+                    Expanded(
+                      child: Separadores(
+                        pestanas: [
+                          Pestana('📅', 'Próximos', cuenta: proximos.length),
+                          Pestana('✏️', 'Sin nota', cuenta: pasados.length),
+                          const Pestana('⭐', 'Notas'),
+                        ],
+                        hojas: [
+                          ListView(
+                            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                            children: [
+                              if (porDia.isEmpty)
+                                const Pegatina(
+                                  child: Text('Nada pendiente 🎉', style: TextStyle(fontFamily: F.mano, fontSize: 18, color: C.suave)),
+                                ),
+                              for (final (i, e) in porDia.entries.indexed)
+                                _Dia(aula: aula, fecha: e.key, lista: e.value, hoy: h, indice: i),
+                            ],
+                          ),
+                          ListView(
+                            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                            children: [
+                              if (pasados.isEmpty)
+                                const Pegatina(
+                                  child: Text('Todos tienen nota 🎉', style: TextStyle(fontFamily: F.mano, fontSize: 18, color: C.suave)),
+                                )
+                              else
+                                Pegatina(
+                                  fondo: const Color(0xFFFFF4F2),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
-                                      Avatar(
-                                        iniciales: aula.alumno(e.idAlumno)?.iniciales ?? '?',
-                                        color: colorAlumno(aula, e.idAlumno),
-                                        tam: 32,
+                                      const Text(
+                                        'Ya pasados. Al poner la nota, el examen pasa a la ficha del alumno.',
+                                        style: TextStyle(fontSize: 12.5, color: C.suave),
                                       ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '${aula.alumno(e.idAlumno)?.nombre ?? ''} · ${e.asignatura}',
-                                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-                                            ),
-                                            Text(
-                                              [fechaCorta(e.fecha), if (e.comentario.isNotEmpty) e.comentario].join(' · '),
-                                              style: const TextStyle(fontSize: 12, color: C.suave),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      _Nota(e.nota),
+                                      for (final g in pasados) _FilaAgenda(aula: aula, g: g, conFecha: true, hoy: h),
                                     ],
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
+                            ],
+                          ),
+                          ListView(
+                            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                            children: [
+                              if (notas.isEmpty)
+                                const Pegatina(
+                                  child: Text('Aún no hay notas', style: TextStyle(fontFamily: F.mano, fontSize: 18, color: C.suave)),
+                                )
+                              else
+                                Pegatina(
+                                  child: Column(
+                                    children: [
+                                      for (final e in notas)
+                                        InkWell(
+                                          onTap: () => editarExamen(context, aula, e),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            child: Row(
+                                              children: [
+                                                Avatar(
+                                                  iniciales: aula.alumno(e.idAlumno)?.iniciales ?? '?',
+                                                  color: colorAlumno(aula, e.idAlumno),
+                                                  tam: 32,
+                                                ),
+                                                const SizedBox(width: 10),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        '${aula.alumno(e.idAlumno)?.nombre ?? ''} · ${e.asignatura}',
+                                                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                                                      ),
+                                                      Text(
+                                                        [fechaCorta(e.fecha), if (e.comentario.isNotEmpty) e.comentario].join(' · '),
+                                                        style: const TextStyle(fontSize: 12, color: C.suave),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                _Nota(e.nota),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),

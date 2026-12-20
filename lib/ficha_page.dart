@@ -15,6 +15,7 @@ import 'estilo.dart';
 import 'examen_form.dart';
 import 'informes_page.dart';
 import 'piezas.dart';
+import 'separadores.dart';
 
 class FichaPage extends StatelessWidget {
   const FichaPage({
@@ -55,33 +56,52 @@ class FichaPage extends StatelessWidget {
               ),
               Expanded(
                 child: Papel(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-                    children: [
-                      _Contacto(
-                        alumno: a,
-                        matricula: m,
-                        color: colorAlumno(aula, idAlumno),
-                        onInforme: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (c) => PaginaEncima(
-                              child: InformesPage(aula: aula, hoy: hoy, idAlumno: idAlumno, onVolver: () => Navigator.pop(c)),
+                  child: Separadores(
+                    pestanas: const [
+                      Pestana('📋', 'Ficha'),
+                      Pestana('📝', 'Notas'),
+                      Pestana('💶', 'Pagos'),
+                    ],
+                    hojas: [
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                        children: [
+                          _Contacto(
+                            alumno: a,
+                            matricula: m,
+                            color: colorAlumno(aula, idAlumno),
+                            onInforme: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (c) => PaginaEncima(
+                                  child: InformesPage(aula: aula, hoy: hoy, idAlumno: idAlumno, onVolver: () => Navigator.pop(c)),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          const TituloSeccion('Horario'),
+                          _Horario(aula: aula, idAlumno: idAlumno, curso: curso),
+                          const TituloSeccion('Asistencia por mes'),
+                          _Asistencia(aula: aula, idAlumno: idAlumno, curso: curso),
+                          const TituloSeccion('Últimas clases'),
+                          _Sesiones(aula: aula, idAlumno: idAlumno),
+                        ],
                       ),
-                      const TituloSeccion('Horario'),
-                      _Horario(aula: aula, idAlumno: idAlumno, curso: curso),
-                      const TituloSeccion('Asistencia por mes'),
-                      _Asistencia(aula: aula, idAlumno: idAlumno, curso: curso),
-                      const TituloSeccion('Exámenes'),
-                      _Examenes(aula: aula, idAlumno: idAlumno, hoy: fechaTexto(hoy)),
-                      const TituloSeccion('Notas de evaluación'),
-                      _NotasEval(aula: aula, idAlumno: idAlumno, curso: curso, hoy: hoy),
-                      const TituloSeccion('Últimas clases'),
-                      _Sesiones(aula: aula, idAlumno: idAlumno),
-                      const TituloSeccion('Facturación'),
-                      _Facturacion(aula: aula, idAlumno: idAlumno, curso: curso, hoy: fechaTexto(hoy)),
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                        children: [
+                          const TituloSeccion('Exámenes'),
+                          _Examenes(aula: aula, idAlumno: idAlumno, hoy: fechaTexto(hoy)),
+                          const TituloSeccion('Notas de evaluación'),
+                          _NotasEval(aula: aula, idAlumno: idAlumno, curso: curso, hoy: hoy),
+                        ],
+                      ),
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                        children: [
+                          const TituloSeccion('Facturación'),
+                          _Facturacion(aula: aula, idAlumno: idAlumno, curso: curso, hoy: fechaTexto(hoy)),
+                        ],
+                      ),
                     ],
                   ),
                 ),
