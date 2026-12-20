@@ -20,8 +20,12 @@ class Pegatina extends StatelessWidget {
     this.cinta,
     this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
     this.fondo = Colors.white,
+    this.recta = false,
   });
   final Widget child;
+
+  /// Sin torcer (el horario: una cuadrícula torcida se ve rara).
+  final bool recta;
 
   /// Posición en la lista: decide hacia dónde se tuerce.
   final int indice;
@@ -45,7 +49,7 @@ class Pegatina extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: 12, top: cinta != null ? 8 : 0),
       child: Transform.rotate(
-        angle: (indice.isEven ? -0.35 : 0.3) * pi / 180,
+        angle: recta ? 0 : (indice.isEven ? -0.35 : 0.3) * pi / 180,
         child: cinta == null
             ? tarjeta
             : Stack(
