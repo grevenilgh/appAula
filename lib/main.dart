@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'datos/aula.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 
+import 'actualizar.dart';
 import 'arranque.dart';
 import 'datos/fichero.dart';
 import 'estilo.dart';
@@ -18,9 +20,7 @@ Future<void> main() async {
 
   // Las licencias de las letras (OFL), para «Acerca de → Licencias».
   LicenseRegistry.addLicense(() async* {
-    for (final (fuente, fichero) in [
-      ('Nunito', 'nunito'),
-    ]) {
+    for (final (fuente, fichero) in [('Nunito', 'nunito')]) {
       yield LicenseEntryWithLineBreaks([
         fuente,
       ], await rootBundle.loadString('assets/fonts/OFL-$fichero.txt'));
@@ -41,10 +41,25 @@ Future<void> main() async {
   if (kIsWeb) {
     // En el navegador (para mirar y hacer capturas): datos de ejemplo.
     ficheroAula = await Fichero.abrir(aula, hoy);
-    inicio = Inicio(aula: aula, hoy: hoy, seccion: int.tryParse(q['p'] ?? '') ?? 0);
+    // Para capturas: ?nueva=1 hace como si hubiera una versión nueva.
+    if (q['nueva'] == '1') {
+      actualizador.available = const Release(
+        name: '0.1.1',
+        build: 120,
+        apkUrl: '',
+        size: 66 << 20,
+      );
+    }
+    inicio = Inicio(
+      aula: aula,
+      hoy: hoy,
+      seccion: int.tryParse(q['p'] ?? '') ?? 0,
+    );
   } else {
     // En el móvil: los datos de verdad, en Firebase (entrar con Google).
     await Firebase.initializeApp();
+    // ¿Hay versión nueva en GitHub? Si la hay, Inicio lo avisa.
+    actualizador.check();
     inicio = Arranque(aula: aula, hoy: hoy);
   }
   aula.alBloquear = () => mensajes.currentState
@@ -60,20 +75,14 @@ Future<void> main() async {
       ),
     );
 
-  runApp(
-    AppAula(aula: aula, inicio: inicio),
-  );
+  runApp(AppAula(aula: aula, inicio: inicio));
 }
 
 /// Para avisar desde fuera de las pantallas (p. ej. «solo consulta»).
 final mensajes = GlobalKey<ScaffoldMessengerState>();
 
 class AppAula extends StatelessWidget {
-  const AppAula({
-    super.key,
-    required this.aula,
-    required this.inicio,
-  });
+  const AppAula({super.key, required this.aula, required this.inicio});
   final Aula aula;
   final Widget inicio;
 

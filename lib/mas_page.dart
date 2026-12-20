@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'actualizar_aviso.dart';
 import 'datos/aula.dart';
 import 'estilo.dart';
 import 'ajustes_page.dart';
@@ -54,7 +55,14 @@ class MasPage extends StatelessWidget {
                         cinta: i == 0 ? C.cintas[0] : null,
                         child: Row(
                           children: [
-                            SizedBox(width: 40, child: Center(child: Text(icono, style: const TextStyle(fontSize: 28)))),
+                            SizedBox(
+                              width: 40,
+                              child: Center(
+                                child: i == opciones.length - 1
+                                    ? PuntoRojo(child: Text(icono, style: const TextStyle(fontSize: 28)))
+                                    : Text(icono, style: const TextStyle(fontSize: 28)),
+                              ),
+                            ),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(

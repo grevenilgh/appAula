@@ -30,11 +30,26 @@ android {
         versionName = flutter.versionName
     }
 
+    // Se firma con la clave de depuración del PC del autor (la misma que
+    // AppRol, y cuya huella SHA-1 está dada de alta en Firebase para entrar
+    // con Google): Android solo actualiza una app si la firma es la misma.
+    // En el action la deja en ANDROID_KEYSTORE_PATH (sale del secreto
+    // ANDROID_KEYSTORE_BASE64); en el PC es ~/.android/debug.keystore.
+    signingConfigs {
+        create("app") {
+            storeFile = file(
+                System.getenv("ANDROID_KEYSTORE_PATH")
+                    ?: "${System.getProperty("user.home")}/.android/debug.keystore",
+            )
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("app")
         }
     }
 }
@@ -47,4 +62,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // FileProvider, para pasarle al instalador la APK de una versión nueva.
+    implementation("androidx.core:core:1.13.1")
 }

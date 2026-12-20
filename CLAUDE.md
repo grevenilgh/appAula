@@ -100,10 +100,14 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
    (código de Index.html ejecutado en node con los datos reales; `test/facturas_real_test.dart`
    con `HOJA_REAL`/`WEB_REAL`, nunca datos en el repo): 733 filas, 0 importes distintos; solo
    cambian las horas de las duraciones-fecha recuperadas. Falta: exportar a Excel.
-6. **Al final** (lo pidió el usuario): APK automática con GitHub Actions y aviso de
-   actualización (copiar de AppRol). El repositorio ya es público, así que funcionará igual.
-   Mientras tanto se instala por depuración wifi (`adb pair` / `adb connect` + `adb install`),
-   **solo cuando el usuario diga que está probando en el móvil** (lo pidió el 2026-12-19).
+6. ~~Publicación automática~~: hecho (2026-12-20, copiado de AppRol). Cada push a `main` pasa
+   los tests, fabrica `Aula.apk` firmada con la clave de depuración del PC (secreto
+   `ANDROID_KEYSTORE_BASE64`, lo pone el usuario: `docs/PUBLICAR.md`), comprueba la huella
+   SHA-256 `e451460b…b889` y crea la release `v<versión>-<commits+100>`. La app pregunta a
+   GitHub al abrirse (y al volver si hace >3 h), avisa con una hoja y un puntito rojo en «Más»
+   y la instala encima. **Subir a `main` es publicar.** Las instalaciones por adb deben llevar
+   un `--build-number` mayor que la última release. Se instala por adb **solo cuando el
+   usuario diga que está probando en el móvil**.
 
 ## Mapa de ficheros
 
@@ -145,6 +149,9 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/datos/excel.dart` | Leer el .xlsx de la hoja (igual que `excel-a-datos.js`) y escribir la copia «Exportar a Excel» con las pestañas de la web |
 | `tool/pdf2png.ps1` | Pasa un PDF a PNG con el lector de Windows (para mirar los PDF que hace la app) |
 | `tool/servir.js` | Sirve `build/web` en http://localhost:8771 |
+| `lib/actualizar.dart` | `Updater` (= `updater.dart` de AppRol): última release de GitHub, bajar la APK, abrir el instalador (canal `aula/update` en `MainActivity.kt`); `actualizador` global |
+| `lib/actualizar_aviso.dart` | `ofrecerActualizacion()` (la hoja), `EstadoActualizacion` (Ajustes), `PuntoRojo` (en «Más») |
+| `.github/workflows/publicar.yml` + `docs/PUBLICAR.md` | La publicación automática y la guía del secreto |
 
 ## La Ayuda
 

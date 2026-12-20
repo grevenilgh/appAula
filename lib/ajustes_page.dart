@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'actualizar_aviso.dart';
 import 'arranque.dart';
 import 'datos/aula.dart';
 import 'datos/firebase.dart';
@@ -141,6 +142,10 @@ class AjustesPage extends StatelessWidget {
                             'Letra: Nunito (SIL Open Font License).',
                       ),
                     ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
+                    child: EstadoActualizacion(),
                   ),
                 ],
               ),

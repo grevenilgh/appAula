@@ -5,6 +5,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'actualizar.dart';
+import 'actualizar_aviso.dart';
 import 'alumnos_page.dart';
 import 'datos/aula.dart';
 import 'datos/modelo.dart';
@@ -59,14 +61,35 @@ class _InicioState extends State<Inicio> {
     dia.value = cursoDe(widget.hoy) == c ? widget.hoy : DateTime(c, 9, 1);
   }
 
+  /// Al volver a la app, si hace rato, se pregunta otra vez por versiones
+  /// nuevas: en el aula puede quedarse abierta días.
+  AppLifecycleListener? _vida;
+
+  /// El aviso de versión nueva sale una vez por versión, no a cada vuelta.
+  int _avisada = 0;
+
+  void _alHaberVersion() {
+    final r = actualizador.available;
+    if (r == null || r.build == _avisada || !mounted) return;
+    _avisada = r.build;
+    ofrecerActualizacion(context);
+  }
+
   @override
   void initState() {
     super.initState();
     widget.aula.addListener(_alCambiarAula);
+    if (Updater.supported) {
+      actualizador.addListener(_alHaberVersion);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _alHaberVersion());
+      _vida = AppLifecycleListener(onResume: actualizador.checkSiToca);
+    }
   }
 
   @override
   void dispose() {
+    _vida?.dispose();
+    actualizador.removeListener(_alHaberVersion);
     widget.aula.removeListener(_alCambiarAula);
     dia.dispose();
     super.dispose();
@@ -87,25 +110,45 @@ class _InicioState extends State<Inicio> {
         if (!hecho && actual != 0) setState(() => actual = 0);
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: actual,
-          children: [
-            for (final (i, (icono, nombre)) in _secciones.indexed)
-              switch (i) {
-                0 => HoyPage(aula: widget.aula, hoy: widget.hoy, dia: dia),
-                1 => MesPage(
-                  aula: widget.aula,
-                  hoy: widget.hoy,
-                  onAbrirDia: _abrirEnHoy,
+        body: ListenableBuilder(
+          listenable: actualizador,
+          builder: (context, pantallas) {
+            // Con versión nueva, un cartel amarillo fijo arriba en todas las
+            // secciones hasta que se instale.
+            if (actualizador.available == null) return pantallas!;
+            return Column(
+              children: [
+                const CartelVersion(),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: pantallas!,
+                  ),
                 ),
-                2 => HorarioPage(aula: widget.aula, hoy: widget.hoy),
-                3 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
-                4 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
-                5 => PagosPage(aula: widget.aula, hoy: widget.hoy),
-                6 => MasPage(aula: widget.aula, hoy: widget.hoy),
-                _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
-              },
-          ],
+              ],
+            );
+          },
+          child: IndexedStack(
+            index: actual,
+            children: [
+              for (final (i, (icono, nombre)) in _secciones.indexed)
+                switch (i) {
+                  0 => HoyPage(aula: widget.aula, hoy: widget.hoy, dia: dia),
+                  1 => MesPage(
+                    aula: widget.aula,
+                    hoy: widget.hoy,
+                    onAbrirDia: _abrirEnHoy,
+                  ),
+                  2 => HorarioPage(aula: widget.aula, hoy: widget.hoy),
+                  3 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
+                  4 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
+                  5 => PagosPage(aula: widget.aula, hoy: widget.hoy),
+                  6 => MasPage(aula: widget.aula, hoy: widget.hoy),
+                  _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
+                },
+            ],
+          ),
         ),
         bottomNavigationBar: _Barra(
           actual: actual,
@@ -169,10 +212,18 @@ class _Barra extends StatelessWidget {
                                   ]
                                 : null,
                           ),
-                          child: Text(
-                            icono,
-                            style: const TextStyle(fontSize: 19),
-                          ),
+                          child: i == _secciones.length - 1
+                              // «Más» lleva el puntito si hay versión nueva.
+                              ? PuntoRojo(
+                                  child: Text(
+                                    icono,
+                                    style: const TextStyle(fontSize: 19),
+                                  ),
+                                )
+                              : Text(
+                                  icono,
+                                  style: const TextStyle(fontSize: 19),
+                                ),
                         ),
                         const SizedBox(height: 3),
                         // Siete secciones: si el nombre no cabe, encoge un poco.
