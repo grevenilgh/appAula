@@ -14,6 +14,7 @@ const ayuda = <(String, List<String>)>[
     '- Se entra con la **cuenta de Google**; solo pueden los correos de **Ajustes → Usuarios con acceso**. Los datos están **en la nube** (Firebase): todos veis lo mismo al momento, y sin conexión se sigue trabajando y se manda al volver.',
     '- **Ajustes → Traer mis datos de la hoja de Google**: en la hoja, Archivo → Descargar → Microsoft Excel, y elige ese fichero. **Sustituye todo** lo que hay.',
     '- **Ajustes → Exportar a Excel**: una copia de todo, con las mismas pestañas que la hoja, para guardarla en Drive o mandarla por correo.',
+    '- **Traer**, **exportar** y cambiar los **usuarios con acceso** solo lo hace el **administrador** (👑 en la lista). Los demás usan la app para todo lo demás. Quién es administrador se pone en la consola de Firebase.',
     '- **Versiones nuevas**: la app mira sola si hay una nueva al abrirla. Si la hay, avisa (y sale un puntito rojo en **Más**): **Actualizar ahora** la baja y Android pregunta si la instalas encima. Los datos no se tocan. La primera vez Android pide permiso para «instalar aplicaciones de esta fuente». También se busca a mano al final de **Ajustes**.',
   ]),
   ('📋 Hoy: pasar lista', [

@@ -32,8 +32,12 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
   try {
     // El Excel bajado de la hoja (Archivo → Descargar → Microsoft Excel) o
     // el mismo pasado a .json en el ordenador.
-    d = esExcel(bytes) ? leerExcel(bytes) : jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-    if (d['ALUMNOS'] is! List) throw const FormatException('sin pestaña ALUMNOS');
+    d = esExcel(bytes)
+        ? leerExcel(bytes)
+        : jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    if (d['ALUMNOS'] is! List) {
+      throw const FormatException('sin pestaña ALUMNOS');
+    }
     r = cargarHoja(prueba, d, hoy: aula.hoy);
   } catch (e) {
     aviso(context, '⚠️ Ese fichero no son los datos de la hoja ($e)');
@@ -53,7 +57,10 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
             child: Row(
               children: [
                 Expanded(child: Text(e.key)),
-                Text('${e.value}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  '${e.value}',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ],
             ),
           ),
@@ -61,7 +68,10 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
         for (final a in r.avisos)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text('· $a', style: const TextStyle(fontSize: 12.5, color: C.suave)),
+            child: Text(
+              '· $a',
+              style: const TextStyle(fontSize: 12.5, color: C.suave),
+            ),
           ),
         const SizedBox(height: 8),
         const Text(
@@ -72,10 +82,19 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
         Row(
           children: [
             Expanded(
-              child: BotonGrande(texto: 'Cancelar', color: Colors.white, onTap: () => Navigator.pop(c, false)),
+              child: BotonGrande(
+                texto: 'Cancelar',
+                color: Colors.white,
+                onTap: () => Navigator.pop(c, false),
+              ),
             ),
             const SizedBox(width: 10),
-            Expanded(child: BotonGrande(texto: 'Sí, traerlos', onTap: () => Navigator.pop(c, true))),
+            Expanded(
+              child: BotonGrande(
+                texto: 'Sí, traerlos',
+                onTap: () => Navigator.pop(c, true),
+              ),
+            ),
           ],
         ),
       ],
@@ -100,14 +119,18 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
         title: const Text('Subiendo a la nube…'),
         content: ValueListenableBuilder(
           valueListenable: progreso,
-          builder: (_, v, _) => LinearProgressIndicator(value: v, color: C.azul),
+          builder: (_, v, _) =>
+              LinearProgressIndicator(value: v, color: C.azul),
         ),
       ),
     ),
   );
   Object? fallo;
   try {
-    await nube.subir(esperar: true, alAvanzar: (h, t) => progreso.value = t == 0 ? 1 : h / t);
+    await nube.subir(
+      esperar: true,
+      alAvanzar: (h, t) => progreso.value = t == 0 ? 1 : h / t,
+    );
   } catch (e) {
     fallo = e;
   }
@@ -129,58 +152,85 @@ Future<void> usuariosConAcceso(BuildContext context) async {
     titulo: 'Usuarios con acceso',
     contenido: (c) => StreamBuilder<List<String>>(
       stream: correosConAcceso(),
-      builder: (c, snap) {
-        final lista = snap.data;
-        if (lista == null) {
-          return const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator()));
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Las cuentas de Google que pueden usar la app con estos datos. Todas pueden verlo y cambiarlo todo.',
-              style: TextStyle(color: C.suave, fontSize: 13),
-            ),
-            const SizedBox(height: 10),
-            for (final correo in lista)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      correo + (correo == correoActual?.toLowerCase() ? '  (tú)' : ''),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  if (correo != correoActual?.toLowerCase())
-                    IconButton(
-                      tooltip: 'Quitar',
-                      icon: const Icon(Icons.close, color: C.no),
-                      onPressed: () async {
-                        if (await confirmar(c, '¿Quitar el acceso a $correo?', si: 'Sí, quitar')) {
-                          await ponerCorreos([...lista]..remove(correo));
-                        }
-                      },
-                    ),
-                ],
+      builder: (c, snap) => StreamBuilder<List<String>>(
+        stream: administradores(),
+        builder: (c, snapAdmins) {
+          final lista = snap.data;
+          final admins = snapAdmins.data ?? const <String>[];
+          // Solo el administrador cambia la lista; los demás la ven.
+          final puede = administrador.value;
+          if (lista == null) {
+            return const Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Las cuentas de Google que pueden usar la app con estos datos. Todas pueden ver y apuntar todo; '
+                'traer y exportar los datos y cambiar esta lista, solo el administrador (👑).'
+                '${puede ? '' : '\n\nPara añadir o quitar a alguien, pídeselo al administrador.'}',
+                style: const TextStyle(color: C.suave, fontSize: 13),
               ),
-            const SizedBox(height: 10),
-            Campo(etiqueta: 'Añadir un correo de Gmail', controller: nuevo, teclado: TextInputType.emailAddress),
-            BotonGrande(
-              texto: '＋ Añadir',
-              onTap: () async {
-                final t = nuevo.text.trim().toLowerCase();
-                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t)) {
-                  aviso(c, 'Escribe un correo completo (algo@gmail.com)');
-                  return;
-                }
-                await ponerCorreos([...lista, t]);
-                nuevo.clear();
-              },
-            ),
-          ],
-        );
-      },
+              const SizedBox(height: 10),
+              for (final correo in lista)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        (admins.contains(correo) ? '👑 ' : '') +
+                            correo +
+                            (correo == correoActual?.toLowerCase()
+                                ? '  (tú)'
+                                : ''),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    if (puede &&
+                        correo != correoActual?.toLowerCase() &&
+                        !admins.contains(correo))
+                      IconButton(
+                        tooltip: 'Quitar',
+                        icon: const Icon(Icons.close, color: C.no),
+                        onPressed: () async {
+                          if (await confirmar(
+                            c,
+                            '¿Quitar el acceso a $correo?',
+                            si: 'Sí, quitar',
+                          )) {
+                            await ponerCorreos([...lista]..remove(correo));
+                          }
+                        },
+                      ),
+                  ],
+                ),
+              if (puede) ...[
+                const SizedBox(height: 10),
+                Campo(
+                  etiqueta: 'Añadir un correo de Gmail',
+                  controller: nuevo,
+                  teclado: TextInputType.emailAddress,
+                ),
+                BotonGrande(
+                  texto: '＋ Añadir',
+                  onTap: () async {
+                    final t = nuevo.text.trim().toLowerCase();
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t)) {
+                      aviso(c, 'Escribe un correo completo (algo@gmail.com)');
+                      return;
+                    }
+                    await ponerCorreos([...lista, t]);
+                    nuevo.clear();
+                  },
+                ),
+              ],
+            ],
+          );
+        },
+      ),
     ),
   );
   nuevo.dispose();
@@ -188,7 +238,13 @@ Future<void> usuariosConAcceso(BuildContext context) async {
 
 /// Cerrar sesión (para entrar con otra cuenta).
 Future<void> cerrarSesion(BuildContext context) async {
-  if (!await confirmar(context, '¿Cerrar la sesión de ${correoActual ?? 'esta cuenta'}?', si: 'Sí, cerrar')) return;
+  if (!await confirmar(
+    context,
+    '¿Cerrar la sesión de ${correoActual ?? 'esta cuenta'}?',
+    si: 'Sí, cerrar',
+  )) {
+    return;
+  }
   if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   await salir();
 }
@@ -198,7 +254,8 @@ Future<void> cerrarSesion(BuildContext context) async {
 /// puede volver a traer con «Traer mis datos».
 Future<void> exportarExcel(BuildContext context, Aula aula) async {
   final hoy = DateTime.now();
-  final nombre = 'Aula-${hoy.year}-${hoy.month.toString().padLeft(2, '0')}-${hoy.day.toString().padLeft(2, '0')}.xlsx';
+  final nombre =
+      'Aula-${hoy.year}-${hoy.month.toString().padLeft(2, '0')}-${hoy.day.toString().padLeft(2, '0')}.xlsx';
   final bytes = escribirExcel(aulaAPestanas(aula));
   await SharePlus.instance.share(
     ShareParams(

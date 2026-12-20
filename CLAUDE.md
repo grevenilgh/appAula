@@ -152,6 +152,7 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/actualizar.dart` | `Updater` (= `updater.dart` de AppRol): última release de GitHub, bajar la APK, abrir el instalador (canal `aula/update` en `MainActivity.kt`); `actualizador` global |
 | `lib/actualizar_aviso.dart` | `ofrecerActualizacion()` (la hoja), `EstadoActualizacion` (Ajustes), `PuntoRojo` (en «Más») |
 | `.github/workflows/publicar.yml` + `docs/PUBLICAR.md` | La publicación automática y la guía del secreto |
+| `docs/SEGURIDAD.md` | Administrador (`config/acceso.admins`, solo desde la consola: traer, exportar y cambiar `correos`), reglas, clave limitada a la app, quién entra en la consola |
 
 ## La Ayuda
 

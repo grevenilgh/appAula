@@ -1,20 +1,41 @@
 // Reglas de seguridad de la base de datos (Firestore).
-// Solo pueden leer y escribir las cuentas de Google cuyo correo está en la
-// lista config/acceso -> campo «correos». Esa lista NO va aquí (el repositorio
-// es público): vive en la propia base de datos y se gestiona desde la app
-// (Ajustes -> Usuarios con acceso) o desde la consola de Firebase.
+// - Leer y escribir los datos del aula: las cuentas de Google cuyo correo está
+//   en config/acceso -> «correos».
+// - Cambiar config/acceso (quién entra y quién administra): solo los correos de
+//   config/acceso -> «admins». Esa lista se pone a mano en la consola de
+//   Firebase (docs/SEGURIDAD.md): desde la app no se puede cambiar.
+// Las listas NO van aquí (el repositorio es público): viven en la propia base
+// de datos y se gestionan desde la app (Ajustes -> Usuarios con acceso).
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function correo() {
+      return request.auth.token.email.lower();
+    }
+
+    function acceso() {
+      return get(/databases/$(database)/documents/config/acceso).data;
+    }
+
     function permitido() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower()
-           in get(/databases/$(database)/documents/config/acceso).data.correos;
+        && correo() in acceso().correos;
     }
 
-    match /{documento=**} {
-      allow read, write: if permitido();
+    function administrador() {
+      return permitido() && correo() in acceso().get('admins', []);
+    }
+
+    match /config/{documento} {
+      allow read: if permitido();
+      allow write: if administrador();
+    }
+
+    // Los datos del aula: una colección por pestaña de la hoja.
+    match /{coleccion}/{fila} {
+      allow read: if permitido();
+      allow write: if permitido() && coleccion != 'config';
     }
   }
 }

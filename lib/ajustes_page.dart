@@ -49,110 +49,129 @@ class AjustesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Traer, exportar y quién entra: solo el administrador (en el navegador,
+    // con datos de ejemplo, no hay nube y exportar se deja).
+    final enNube = nubeAula != null;
     return ListenableBuilder(
-      listenable: aula,
-      builder: (context, _) => Column(
-        children: [
-          Cabecera(
-            titulo: 'Ajustes',
-            sub: 'tu nombre, los datos y quién entra',
-            profesor: aula.profesor?.nombre ?? '',
-            onVolver: onVolver,
-          ),
-          Expanded(
-            child: Papel(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
-                children: [
-                  const TituloSeccion('Profesor'),
-                  _Fila(
-                    icono: '🧑‍🏫',
-                    titulo: aula.profesor?.nombre ?? '—',
-                    sub: 'Toca para cambiar tu nombre',
-                    onTap: () => _cambiarNombre(context),
-                    indice: 0,
-                    cinta: C.cintas[0],
-                  ),
-                  const TituloSeccion('Datos'),
-                  if (nubeAula == null)
+      listenable: Listenable.merge([aula, administrador]),
+      builder: (context, _) {
+        final admin = !enNube || administrador.value;
+        const soloAdmin = 'Solo lo hace el administrador.';
+        return Column(
+          children: [
+            Cabecera(
+              titulo: 'Ajustes',
+              sub: 'tu nombre, los datos y quién entra',
+              profesor: aula.profesor?.nombre ?? '',
+              onVolver: onVolver,
+            ),
+            Expanded(
+              child: Papel(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
+                  children: [
+                    const TituloSeccion('Profesor'),
                     _Fila(
-                      icono: '🧪',
-                      titulo: 'Datos de prueba',
-                      sub: (ficheroAula?.guarda ?? false)
-                          ? 'Empezó con alumnos inventados. Lo que cambies se guarda en este móvil, solo aquí. '
-                                'Toca para borrarlo todo y volver a los datos de ejemplo.'
-                          : 'En el navegador son datos de ejemplo y no se guarda nada al cerrar.',
-                      onTap: (ficheroAula?.guarda ?? false) ? () => _volverAlEjemplo(context) : null,
-                      indice: 1,
-                    )
-                  else
-                    _Fila(
-                      icono: '☁️',
-                      titulo: 'En la nube',
-                      sub: 'Los datos se guardan solos en Firebase y los dos móviles ven lo mismo. '
-                          'Sin conexión se sigue trabajando y se manda al volver.\n'
-                          'Cuenta: ${correoActual ?? '—'} · toca para cerrar la sesión.',
-                      onTap: () => cerrarSesion(context),
-                      indice: 1,
+                      icono: '🧑‍🏫',
+                      titulo: aula.profesor?.nombre ?? '—',
+                      sub: 'Toca para cambiar tu nombre',
+                      onTap: () => _cambiarNombre(context),
+                      indice: 0,
+                      cinta: C.cintas[0],
                     ),
-                  _Fila(
-                    icono: '📥',
-                    titulo: 'Traer mis datos de la hoja de Google',
-                    sub: nubeAula == null
-                        ? 'Solo en el móvil, con la nube'
-                        : 'En la hoja: Archivo → Descargar → Microsoft Excel. Luego elige ese fichero aquí. '
-                              'Sustituye todo lo que hay.',
-                    onTap: nubeAula == null ? null : () => traerDeLaHoja(context, aula),
-                    indice: 2,
-                    pronto: nubeAula == null,
-                  ),
-                  _Fila(
-                    icono: '📤',
-                    titulo: 'Exportar a Excel',
-                    sub: 'Una copia de todo, con las mismas pestañas que la hoja de Google. '
-                        'Guárdala en Drive o mándala por correo.',
-                    onTap: () => exportarExcel(context, aula),
-                    indice: 3,
-                  ),
-                  const TituloSeccion('Quién puede entrar'),
-                  _Fila(
-                    icono: '🔐',
-                    titulo: 'Usuarios con acceso',
-                    sub: 'Los correos de Google que pueden usar la app con estos datos',
-                    onTap: nubeAula == null ? null : () => usuariosConAcceso(context),
-                    indice: 4,
-                    pronto: nubeAula == null,
-                  ),
-                  const TituloSeccion('Acerca de'),
-                  FutureBuilder<PackageInfo>(
-                    future: PackageInfo.fromPlatform(),
-                    builder: (context, v) => _Fila(
-                      icono: '📐',
-                      titulo: 'Aula de estudio',
-                      sub:
-                          'Versión ${v.data?.version ?? '…'}'
-                          '${(v.data?.buildNumber ?? '').isEmpty ? '' : ' (${v.data!.buildNumber})'}'
-                          ' · Toca para ver las licencias',
-                      indice: 5,
-                      onTap: () => showLicensePage(
-                        context: context,
-                        applicationName: 'Aula de estudio',
-                        applicationVersion: v.data?.version,
-                        applicationLegalese:
-                            'Letra: Nunito (SIL Open Font License).',
+                    const TituloSeccion('Datos'),
+                    if (nubeAula == null)
+                      _Fila(
+                        icono: '🧪',
+                        titulo: 'Datos de prueba',
+                        sub: (ficheroAula?.guarda ?? false)
+                            ? 'Empezó con alumnos inventados. Lo que cambies se guarda en este móvil, solo aquí. '
+                                  'Toca para borrarlo todo y volver a los datos de ejemplo.'
+                            : 'En el navegador son datos de ejemplo y no se guarda nada al cerrar.',
+                        onTap: (ficheroAula?.guarda ?? false)
+                            ? () => _volverAlEjemplo(context)
+                            : null,
+                        indice: 1,
+                      )
+                    else
+                      _Fila(
+                        icono: '☁️',
+                        titulo: 'En la nube',
+                        sub:
+                            'Los datos se guardan solos en Firebase y los dos móviles ven lo mismo. '
+                            'Sin conexión se sigue trabajando y se manda al volver.\n'
+                            'Cuenta: ${correoActual ?? '—'} · toca para cerrar la sesión.',
+                        onTap: () => cerrarSesion(context),
+                        indice: 1,
+                      ),
+                    _Fila(
+                      icono: '📥',
+                      titulo: 'Traer mis datos de la hoja de Google',
+                      sub: !enNube
+                          ? 'Solo en el móvil, con la nube'
+                          : !admin
+                          ? soloAdmin
+                          : 'En la hoja: Archivo → Descargar → Microsoft Excel. Luego elige ese fichero aquí. '
+                                'Sustituye todo lo que hay.',
+                      onTap: enNube && admin
+                          ? () => traerDeLaHoja(context, aula)
+                          : null,
+                      indice: 2,
+                      pronto: !enNube || !admin,
+                    ),
+                    _Fila(
+                      icono: '📤',
+                      titulo: 'Exportar a Excel',
+                      sub: admin
+                          ? 'Una copia de todo, con las mismas pestañas que la hoja de Google. '
+                                'Guárdala en Drive o mándala por correo.'
+                          : soloAdmin,
+                      onTap: admin ? () => exportarExcel(context, aula) : null,
+                      indice: 3,
+                      pronto: !admin,
+                    ),
+                    const TituloSeccion('Quién puede entrar'),
+                    _Fila(
+                      icono: '🔐',
+                      titulo: 'Usuarios con acceso',
+                      sub: admin
+                          ? 'Los correos de Google que pueden usar la app con estos datos'
+                          : 'Los correos de Google que pueden usar la app. Solo el administrador los cambia.',
+                      onTap: enNube ? () => usuariosConAcceso(context) : null,
+                      indice: 4,
+                      pronto: !enNube,
+                    ),
+                    const TituloSeccion('Acerca de'),
+                    FutureBuilder<PackageInfo>(
+                      future: PackageInfo.fromPlatform(),
+                      builder: (context, v) => _Fila(
+                        icono: '📐',
+                        titulo: 'Aula de estudio',
+                        sub:
+                            'Versión ${v.data?.version ?? '…'}'
+                            '${(v.data?.buildNumber ?? '').isEmpty ? '' : ' (${v.data!.buildNumber})'}'
+                            ' · Toca para ver las licencias',
+                        indice: 5,
+                        onTap: () => showLicensePage(
+                          context: context,
+                          applicationName: 'Aula de estudio',
+                          applicationVersion: v.data?.version,
+                          applicationLegalese:
+                              'Letra: Nunito (SIL Open Font License).',
+                        ),
                       ),
                     ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
-                    child: EstadoActualizacion(),
-                  ),
-                ],
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
+                      child: EstadoActualizacion(),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }

@@ -77,6 +77,7 @@ class _ArranqueState extends State<Arranque> {
       return;
     }
     if (!mounted || nubeAula != nube) return;
+    vigilarAdministrador();
     // Quién eres: lo último elegido en este móvil, si sigue existiendo.
     final id = await _leerPreferencia();
     final a = widget.aula..hoy = widget.hoy;
