@@ -189,7 +189,6 @@ class BotonMarca extends StatelessWidget {
       duration: const Duration(milliseconds: 160),
       constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: activo ? color : fondo,
         borderRadius: BorderRadius.circular(20),
@@ -198,12 +197,17 @@ class BotonMarca extends StatelessWidget {
           BoxShadow(color: Color(0x401F3B60), offset: Offset(1.5, 2)),
         ],
       ),
-      child: Text(
-        texto,
-        style: TextStyle(
-          color: activo ? Colors.white : color,
-          fontWeight: FontWeight.w800,
-          fontSize: 14,
+      // Centrado si le dan ancho; si no, del tamaño del texto (no a lo ancho).
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text(
+          texto,
+          style: TextStyle(
+            color: activo ? Colors.white : color,
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+          ),
         ),
       ),
     ),

@@ -77,25 +77,37 @@ class _InicioState extends State<Inicio> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: actual,
-        children: [
-          for (final (i, (icono, nombre)) in _secciones.indexed)
-            switch (i) {
-              0 => HoyPage(aula: widget.aula, hoy: widget.hoy, dia: dia),
-              1 => MesPage(aula: widget.aula, hoy: widget.hoy, onAbrirDia: _abrirEnHoy),
-              2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
-              3 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
-              4 => PagosPage(aula: widget.aula, hoy: widget.hoy),
-              5 => MasPage(aula: widget.aula, hoy: widget.hoy),
-              _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
-            },
-        ],
-      ),
-      bottomNavigationBar: _Barra(
-        actual: actual,
-        onTap: (i) => setState(() => actual = i),
+    // El botón «atrás» de Android: desde otra sección vuelve a Hoy; solo
+    // sale de la app si ya estás en Hoy.
+    return PopScope(
+      canPop: actual == 0,
+      onPopInvokedWithResult: (hecho, _) {
+        if (!hecho && actual != 0) setState(() => actual = 0);
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: actual,
+          children: [
+            for (final (i, (icono, nombre)) in _secciones.indexed)
+              switch (i) {
+                0 => HoyPage(aula: widget.aula, hoy: widget.hoy, dia: dia),
+                1 => MesPage(
+                  aula: widget.aula,
+                  hoy: widget.hoy,
+                  onAbrirDia: _abrirEnHoy,
+                ),
+                2 => AlumnosPage(aula: widget.aula, hoy: widget.hoy),
+                3 => ExamenesPage(aula: widget.aula, hoy: widget.hoy),
+                4 => PagosPage(aula: widget.aula, hoy: widget.hoy),
+                5 => MasPage(aula: widget.aula, hoy: widget.hoy),
+                _ => _Pronto(aula: widget.aula, icono: icono, nombre: nombre),
+              },
+          ],
+        ),
+        bottomNavigationBar: _Barra(
+          actual: actual,
+          onTap: (i) => setState(() => actual = i),
+        ),
       ),
     );
   }
@@ -142,9 +154,7 @@ class _Barra extends StatelessWidget {
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: i == actual
-                                  ? C.tinta
-                                  : Colors.transparent,
+                              color: i == actual ? C.tinta : Colors.transparent,
                               width: 1.5,
                             ),
                             boxShadow: i == actual
@@ -184,7 +194,11 @@ class _Barra extends StatelessWidget {
 
 /// Sección aún sin hacer.
 class _Pronto extends StatelessWidget {
-  const _Pronto({required this.aula, required this.icono, required this.nombre});
+  const _Pronto({
+    required this.aula,
+    required this.icono,
+    required this.nombre,
+  });
   final Aula aula;
   final String icono, nombre;
 
