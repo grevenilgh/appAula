@@ -14,7 +14,6 @@ import 'estilo.dart';
 import 'ficha_page.dart';
 import 'inicio.dart';
 import 'piezas.dart';
-import 'grafica_notas.dart';
 import 'separadores.dart';
 
 Future<void> main() async {
@@ -41,8 +40,6 @@ Future<void> main() async {
   estiloCabecera = int.tryParse(q['cab'] ?? '') ?? estiloCabecera;
   // ?pest=n: la pestaña que sale abierta (Separadores).
   pestanaDeCaptura = int.tryParse(q['pest'] ?? '');
-  // Y la gráfica de notas de la ficha: ?graf=0..2 (ver GraficaNotas).
-  estiloGrafica = int.tryParse(q['graf'] ?? '') ?? estiloGrafica;
   final aula = Aula(idProfesor: '')..hoy = hoy;
   final Widget inicio;
   if (kIsWeb) {
