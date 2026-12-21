@@ -306,13 +306,9 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
       if (f.previstas == 0) 'no previsto',
       if (f.profesor.isNotEmpty) '🧑‍🏫 ${f.profesor}',
     ].where((s) => s.isNotEmpty).join(' · ');
-    // Sus exámenes de hoy en adelante: un aviso del color de lo cerca que
-    // está el primero; al tocarlo, la lista (solo para mirar).
+    // Sus exámenes de hoy en adelante: una pastilla del color de cuándo es
+    // el primero; al tocarla, la lista (solo para mirar).
     final proximos = proximosExamenes(widget.aula, a.id, widget.fecha);
-    // El de hoy, aparte y solo para avisar.
-    final deHoy = examenesDeHoy(widget.aula, a.id, widget.fecha);
-    void verlos() => verProximos(context, widget.aula, a, widget.fecha);
-    final avatar = Avatar(iniciales: a.iniciales, color: colorAlumno(widget.aula, a.id));
     final diarioTxt = f.sesion?.diario ?? '';
     final movidaAl = RegExp(r'\(Movida al (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     final movidaDel = RegExp(r'\(Clase movida del (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
@@ -324,46 +320,27 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
         children: [
           Row(
             children: [
-              if (estiloExamenHoy == 2 && proximos.isNotEmpty)
-                AvatarConExamen(avatar: avatar, lista: proximos, desde: widget.fecha, onTap: verlos)
-              else
-                avatar,
+              Avatar(iniciales: a.iniciales, color: colorAlumno(widget.aula, a.id)),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            a.nombre,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontFamily: F.mano,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                              height: 1.15,
-                              color: C.texto,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      a.nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: F.mano,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                        height: 1.15,
+                        color: C.texto,
+                      ),
                     ),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            meta,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5, color: C.suave),
-                          ),
-                        ),
-                        if (estiloExamenHoy == 0 && proximos.isNotEmpty)
-                          InsigniaExamen(lista: proximos, desde: widget.fecha, onTap: verlos),
-                      ],
+                    Text(
+                      meta,
+                      style: const TextStyle(fontSize: 12.5, color: C.suave),
                     ),
                   ],
                 ),
@@ -389,9 +366,12 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
               ),
             ],
           ),
-          for (final g in deHoy) LineaExamenHoy(g: g),
-          if (estiloExamenHoy == 1 && proximos.isNotEmpty)
-            PastillaExamen(lista: proximos, desde: widget.fecha, onTap: verlos),
+          if (proximos.isNotEmpty)
+            PastillaExamen(
+              lista: proximos,
+              desde: widget.fecha,
+              onTap: () => verProximos(context, widget.aula, a, widget.fecha),
+            ),
           if (asiste == true) ...[
             const SizedBox(height: 10),
             BordeDiscontinuo(

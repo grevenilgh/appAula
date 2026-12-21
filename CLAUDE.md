@@ -151,6 +151,7 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `tool/servir.js` | Sirve `build/web` en http://localhost:8771 |
 | `tool/captura.js` | Captura a tamaño de móvil (412×915 ×2) con Chrome: `node tool/captura.js "p=4" salida.png` (también `ficha=alm1`, `pest=n`) |
 | `lib/grafica_notas.dart` | Gráfica de la ficha → Notas: una fila por asignatura con minigráfica (nota en cada punto), ▲/▼ y la última nota; fondo rojo→amarillo→verde suave (eligió el usuario el 2026-12-20) |
+| `lib/examenes_hoy.dart` | Hoy → en cada tarjeta, la pastilla de exámenes de hoy en adelante (el primero; HOY si es ese día; rojo esta semana, amarillo la que viene, verde después, semanas L–D) y `verProximos()` (lista solo para mirar). Sin poner nota desde Hoy (lo decidió el usuario el 2026-12-21) |
 | `lib/separadores.dart` | `Separadores`: pestañas tipo cartulina de archivador (la elegida grande y de color; eligió el usuario el 2026-12-20). En Exámenes, la ficha (Ficha/Notas/Pagos), Pagos e Informes |
 | `lib/actualizar.dart` | `Updater` (= `updater.dart` de AppRol): última release de GitHub, bajar la APK, abrir el instalador (canal `aula/update` en `MainActivity.kt`); `actualizador` global |
 | `lib/actualizar_aviso.dart` | `ofrecerActualizacion()` (la hoja), `EstadoActualizacion` (Ajustes), `PuntoRojo` (en «Más») |
