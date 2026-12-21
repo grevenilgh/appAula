@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
-import 'examen_form.dart';
 import 'examenes_hoy.dart';
 import 'piezas.dart';
 
@@ -310,8 +309,8 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
     // Sus exámenes de hoy en adelante: un aviso del color de lo cerca que
     // está el primero; al tocarlo, la lista (solo para mirar).
     final proximos = proximosExamenes(widget.aula, a.id, widget.fecha);
-    // El de hoy (y los pasados sin nota), aparte y con su botón de nota.
-    final paraNota = examenesParaNota(widget.aula, a.id, widget.fecha);
+    // El de hoy, aparte y solo para avisar.
+    final deHoy = examenesDeHoy(widget.aula, a.id, widget.fecha);
     void verlos() => verProximos(context, widget.aula, a, widget.fecha);
     final avatar = Avatar(iniciales: a.iniciales, color: colorAlumno(widget.aula, a.id));
     final diarioTxt = f.sesion?.diario ?? '';
@@ -390,8 +389,7 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
               ),
             ],
           ),
-          for (final g in paraNota)
-            LineaExamenHoy(g: g, desde: widget.fecha, onNota: () => ponerNota(context, widget.aula, g)),
+          for (final g in deHoy) LineaExamenHoy(g: g),
           if (estiloExamenHoy == 1 && proximos.isNotEmpty)
             PastillaExamen(lista: proximos, desde: widget.fecha, onTap: verlos),
           if (asiste == true) ...[
