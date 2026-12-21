@@ -1,12 +1,13 @@
 // Captura de la app en el navegador con tamaño de móvil (412x915, x2):
-//   node tool/captura.js "<query de la url>" salida.png
+//   node tool/captura.js "<query de la url>" salida.png [x,y]
+// Con x,y (en puntos de la pantalla de 412x915) toca ahí antes de capturar.
 // Necesita build/web servido (node tool/servir.js) y Chrome instalado.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const [query, salida] = process.argv.slice(2);
+const [query, salida, toque] = process.argv.slice(2);
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'captura-'));
 const puerto = 9333;
@@ -40,6 +41,13 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await cmd('Page.enable');
   await cmd('Page.navigate', { url: `http://localhost:8771/?hoy=2026-12-17&${query}` });
   await espera(7000);
+  if (toque) {
+    const [x, y] = toque.split(',').map(Number);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    }
+    await espera(1500);
+  }
   const { data } = await cmd('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync(salida, Buffer.from(data, 'base64'));
   ws.close();

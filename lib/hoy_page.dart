@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
+import 'examenes_hoy.dart';
 import 'piezas.dart';
 
 class HoyPage extends StatefulWidget {
@@ -293,18 +294,6 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
     if (h != null) _guardar(h);
   }
 
-  String? _textoExamen() {
-    final e = widget.aula.examenCerca(widget.fila.alumno.id, widget.fecha);
-    if (e == null) return null;
-    final dias = fechaDe(e.fecha).difference(fechaDe(widget.fecha)).inDays;
-    final cuando = switch (dias) {
-      0 => 'hoy',
-      1 => 'mañana',
-      _ => 'el ${nombreDia(fechaDe(e.fecha)).toLowerCase()}',
-    };
-    return '📝 Examen de ${e.asignatura} $cuando';
-  }
-
   @override
   Widget build(BuildContext context) {
     final f = widget.fila;
@@ -317,7 +306,11 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
       if (f.previstas == 0) 'no previsto',
       if (f.profesor.isNotEmpty) '🧑‍🏫 ${f.profesor}',
     ].where((s) => s.isNotEmpty).join(' · ');
-    final examen = _textoExamen();
+    // Sus exámenes de hoy en adelante: un aviso del color de lo cerca que
+    // está el primero; al tocarlo, la lista (solo para mirar).
+    final proximos = proximosExamenes(widget.aula, a.id, widget.fecha);
+    void verlos() => verProximos(context, widget.aula, a, widget.fecha);
+    final avatar = Avatar(iniciales: a.iniciales, color: colorAlumno(widget.aula, a.id));
     final diarioTxt = f.sesion?.diario ?? '';
     final movidaAl = RegExp(r'\(Movida al (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     final movidaDel = RegExp(r'\(Clase movida del (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
@@ -329,27 +322,46 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
         children: [
           Row(
             children: [
-              Avatar(iniciales: a.iniciales, color: colorAlumno(widget.aula, a.id)),
+              if (estiloExamenHoy == 2 && proximos.isNotEmpty)
+                AvatarConExamen(avatar: avatar, lista: proximos, desde: widget.fecha, onTap: verlos)
+              else
+                avatar,
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      a.nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: F.mano,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 18,
-                        height: 1.15,
-                        color: C.texto,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            a.nombre,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: F.mano,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
+                              height: 1.15,
+                              color: C.texto,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      meta,
-                      style: const TextStyle(fontSize: 12.5, color: C.suave),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12.5, color: C.suave),
+                          ),
+                        ),
+                        if (estiloExamenHoy == 0 && proximos.isNotEmpty)
+                          InsigniaExamen(lista: proximos, desde: widget.fecha, onTap: verlos),
+                      ],
                     ),
                   ],
                 ),
@@ -375,6 +387,8 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
               ),
             ],
           ),
+          if (estiloExamenHoy == 1 && proximos.isNotEmpty)
+            PastillaExamen(lista: proximos, desde: widget.fecha, onTap: verlos),
           if (asiste == true) ...[
             const SizedBox(height: 10),
             BordeDiscontinuo(
@@ -443,7 +457,6 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                 ),
               ),
           ],
-          if (examen != null) Aviso(examen),
           if (movidaAl != null) Aviso('↪ Clase movida al $movidaAl'),
           if (movidaDel != null) Aviso('↪ Recupera la clase del $movidaDel'),
         ],
