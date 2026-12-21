@@ -302,10 +302,12 @@ void main() {
 
     test('exámenes del día y festivos', () {
       final a = nueva();
+      // El ejemplo ya trae alguno para hoy: se cuenta lo que se añade.
+      final antes = a.examenesDia(f).pendientes.length;
       a.apuntarExamen(idAlumno: 'alm1', fecha: f, asignatura: 'Inglés');
       a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'Lengua', nota: 8);
       final x = a.examenesDia(f);
-      expect(x.pendientes.length, 1);
+      expect(x.pendientes.length, antes + 1);
       expect(x.notas.single.nota, 8);
       a.ponerFestivo('2026-12-21', 'Fiesta local');
       expect(a.esFestivo('2026-12-21'), isTrue);

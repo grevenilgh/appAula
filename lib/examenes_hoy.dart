@@ -20,9 +20,62 @@ import 'piezas.dart';
 /// El diseño elegido (ver arriba).
 int estiloExamenHoy = 0;
 
-/// Los exámenes sin nota del alumno de [desde] en adelante, por fecha.
+/// Los exámenes sin nota del alumno DESPUÉS de [desde], por fecha (los de
+/// ese día, y los pasados sin nota, van aparte: [examenesParaNota]).
 List<Agenda> proximosExamenes(Aula aula, String idAlumno, String desde) =>
-    [for (final g in aula.pendientesDe(idAlumno)) if (g.fecha.compareTo(desde) >= 0) g];
+    [for (final g in aula.pendientesDe(idAlumno)) if (g.fecha.compareTo(desde) > 0) g];
+
+/// Los exámenes sin nota del alumno de [desde] o de antes: toca ponerles nota.
+List<Agenda> examenesParaNota(Aula aula, String idAlumno, String desde) =>
+    [for (final g in aula.pendientesDe(idAlumno)) if (g.fecha.compareTo(desde) <= 0) g];
+
+/// La línea del examen de hoy (o de uno pasado sin nota) con su botón de
+/// nota: sale siempre, sea cual sea el diseño de los próximos.
+class LineaExamenHoy extends StatelessWidget {
+  const LineaExamenHoy({super.key, required this.g, required this.desde, required this.onNota});
+  final Agenda g;
+  final String desde;
+  final VoidCallback onNota;
+
+  @override
+  Widget build(BuildContext context) {
+    final hoy = g.fecha == desde;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+      decoration: BoxDecoration(
+        // Hoy, en azul (para no confundirlo con el amarillo de «la semana
+        // que viene»); pasado sin nota, en rojo.
+        color: hoy ? const Color(0xFFE3EDF9) : C.noFondo,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: hoy ? C.azul : C.noBorde, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: hoy ? '📝 Hoy: ' : '📝 Del ${fechaCorta(g.fecha)}, sin nota: ',
+                    style: TextStyle(fontWeight: FontWeight.w900, color: hoy ? C.azul : C.no),
+                  ),
+                  TextSpan(text: g.asignatura, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  if (g.descripcion.isNotEmpty) TextSpan(text: ' · ${g.descripcion}', style: const TextStyle(color: C.suave)),
+                ],
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13.5, color: C.texto),
+            ),
+          ),
+          const SizedBox(width: 6),
+          BotonChico(texto: '✎ Nota', onTap: onNota),
+        ],
+      ),
+    );
+  }
+}
 
 int _dias(String fecha, String desde) => fechaDe(fecha).difference(fechaDe(desde)).inDays;
 
