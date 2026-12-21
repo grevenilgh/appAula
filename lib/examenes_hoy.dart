@@ -3,7 +3,8 @@
 // · en 4 días · +1 más») del color de cuándo es: rojo, esta semana;
 // amarillo, la que viene; verde, más adelante (semanas de lunes a domingo).
 // Si ha tenido alguno HOY, delante va una etiqueta azul con cuántos («💬 hoy:
-// 2»), para preguntarle qué tal le ha ido; el detalle, al tocar. Al tocarla, la lista de sus
+// 2»; el detalle, al tocar). Si solo tiene exámenes hoy, una línea azul: con
+// uno, cuál; con varios, cuántos. Al tocarla, la lista de sus
 // exámenes, solo para mirar: la nota se pone en Exámenes o en la ficha.
 // Lo eligió el usuario (2026-12-21) entre tres diseños.
 
@@ -143,41 +144,55 @@ class PastillaExamen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (siguiente != null) siguiente else _LineaHoy(cuantos: deHoy.length),
+          if (siguiente != null) siguiente else _LineaHoy(deHoy: deHoy),
         ],
       ),
     );
   }
 }
 
-/// Solo exámenes hoy y ninguno después: «💬 Hoy: 1 examen · pregúntale qué
-/// tal», en azul suave.
+/// Solo exámenes hoy y ninguno después, en azul suave y con la flechita de
+/// que se puede tocar. Si es uno, cuál («💬 Hoy: Lengua · Tema 4»); si son
+/// varios, cuántos («💬 Hoy: 2 exámenes»; el detalle, al tocar).
 class _LineaHoy extends StatelessWidget {
-  const _LineaHoy({required this.cuantos});
-  final int cuantos;
+  const _LineaHoy({required this.deHoy});
+  final List<Agenda> deHoy;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(top: 8),
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(
-      color: _azulSuave,
-      borderRadius: BorderRadius.circular(10),
-      border: const Border(left: BorderSide(color: C.azul, width: 4)),
-    ),
-    child: Text.rich(
-      TextSpan(
+  Widget build(BuildContext context) {
+    final uno = deHoy.length == 1 ? deHoy.first : null;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: _azulSuave,
+        borderRadius: BorderRadius.circular(10),
+        border: const Border(left: BorderSide(color: C.azul, width: 4)),
+      ),
+      child: Row(
         children: [
-          const TextSpan(text: '💬 Hoy: '),
-          TextSpan(text: '$cuantos ${cuantos == 1 ? 'examen' : 'exámenes'}', style: const TextStyle(fontWeight: FontWeight.w800)),
-          const TextSpan(text: ' · pregúntale qué tal', style: TextStyle(color: C.azul, fontWeight: FontWeight.w800)),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(text: '💬 Hoy: ', style: TextStyle(fontWeight: FontWeight.w900, color: C.azul)),
+                  if (uno != null) ...[
+                    TextSpan(text: uno.asignatura, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    if (uno.descripcion.isNotEmpty) TextSpan(text: ' · ${uno.descripcion}', style: const TextStyle(color: C.suave)),
+                  ] else
+                    TextSpan(text: '${deHoy.length} exámenes', style: const TextStyle(fontWeight: FontWeight.w800)),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, color: C.texto),
+            ),
+          ),
+          const Text('›', style: TextStyle(fontSize: 18, color: C.azul, fontWeight: FontWeight.w800)),
         ],
       ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontSize: 13, color: C.texto),
-    ),
-  );
+    );
+  }
 }
 
 /// La pastilla del siguiente examen, del color de cuándo es. Con [hoy],

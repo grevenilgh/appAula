@@ -93,6 +93,7 @@ void cargarEjemplo(Aula aula, DateTime hoy) {
     Agenda(id: 'ag5', idAlumno: 'alm1', fecha: dentro(0), asignatura: 'Lengua', descripcion: 'Tema 4'),
     Agenda(id: 'ag6', idAlumno: 'alm1', fecha: dentro(1), asignatura: 'Inglés', descripcion: 'Unit 5'),
     Agenda(id: 'ag7', idAlumno: 'alm1', fecha: dentro(0), asignatura: 'Física y Química', descripcion: 'Tema 4'),
+    Agenda(id: 'ag8', idAlumno: 'alm2', fecha: dentro(0), asignatura: 'Matemáticas', descripcion: 'Divisiones'),
   ]);
 
   // Un examen de grupo (la misma clase de matemáticas) dentro de dos semanas.

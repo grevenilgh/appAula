@@ -23,7 +23,7 @@ Salen los alumnos que **te tocan ese día** según su horario, ordenados por hor
 - **✓ Asiste** o **✕** (falta). Pulsar otra vez lo que ya está marcado lo deja **sin marcar**.
 - Al marcar «Asiste» aparece **¿Qué ha trabajado?** y las **horas** (en amarillo; tócalas para cambiarlas). Lo escrito se guarda con **Guardar**.
 - **＋ Alumno no previsto**: para quien viene un día que no le toca (cuenta como hora extra si paga mensualidad).
-- **Exámenes**: si tiene alguno apuntado de hoy en adelante, sale una línea con el siguiente («📝 Matemáticas · en 4 días · +1 más»; si hoy ha tenido alguno, delante «💬 hoy: 1», para preguntarle qué tal) del color de cuándo es: **rojo** esta semana, **amarillo** la que viene, **verde** más adelante. Tócala para ver todos (solo para mirar; la nota se pone en Exámenes o en la ficha).
+- **Exámenes**: si tiene alguno apuntado de hoy en adelante, sale una línea con el siguiente («📝 Matemáticas · en 4 días · +1 más»; si hoy ha tenido alguno, delante «💬 hoy: 1»; si solo tiene el de hoy, «💬 Hoy: Lengua») del color de cuándo es: **rojo** esta semana, **amarillo** la que viene, **verde** más adelante. Tócala para ver todos (solo para mirar; la nota se pone en Exámenes o en la ficha).
 - Aviso de **clase movida** («↪ Clase movida al…» / «↪ Recupera la clase del…»).
 - Se puede pasar lista de **días pasados** («ayer se me olvidó»): con las flechas o tocando la fecha.
 - En **festivo** o fin de semana no sale nadie previsto.
