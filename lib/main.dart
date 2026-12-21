@@ -11,7 +11,6 @@ import 'actualizar.dart';
 import 'arranque.dart';
 import 'datos/fichero.dart';
 import 'estilo.dart';
-import 'examenes_hoy.dart';
 import 'ficha_page.dart';
 import 'inicio.dart';
 import 'piezas.dart';
@@ -41,7 +40,6 @@ Future<void> main() async {
   estiloCabecera = int.tryParse(q['cab'] ?? '') ?? estiloCabecera;
   // ?pest=n: la pestaña que sale abierta (Separadores).
   pestanaDeCaptura = int.tryParse(q['pest'] ?? '');
-  estiloExamenHoy = int.tryParse(q['exh'] ?? '') ?? estiloExamenHoy;
   final aula = Aula(idProfesor: '')..hoy = hoy;
   final Widget inicio;
   if (kIsWeb) {

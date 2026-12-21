@@ -2,8 +2,8 @@
 // en adelante, una pastilla bajo el nombre con el siguiente («📝 Matemáticas
 // · en 4 días · +1 más») del color de cuándo es: rojo, esta semana;
 // amarillo, la que viene; verde, más adelante (semanas de lunes a domingo).
-// Si ha tenido uno HOY, se recuerda aparte, en azul, para preguntarle qué
-// tal le ha ido. Al tocarla, la lista de sus
+// Si ha tenido alguno HOY, delante va una etiqueta azul con cuántos («💬 hoy:
+// 2»), para preguntarle qué tal le ha ido; el detalle, al tocar. Al tocarla, la lista de sus
 // exámenes, solo para mirar: la nota se pone en Exámenes o en la ficha.
 // Lo eligió el usuario (2026-12-21) entre tres diseños.
 
@@ -116,14 +116,6 @@ class _ChipCuando extends StatelessWidget {
   }
 }
 
-/// Diseño (para elegir, ?exh=0..1 en el navegador) cuando el alumno ha
-/// tenido examen HOY: lo importante es el siguiente, pero el de hoy sirve
-/// para preguntarle qué tal le ha ido.
-///  0 · Dos líneas: una suave «💬 Hoy ha tenido Lengua: pregúntale qué
-///      tal» y debajo la pastilla del siguiente.
-///  1 · Una pastilla: la del siguiente, con «hoy: Lengua» delante.
-int estiloExamenHoy = 0;
-
 const _azulSuave = Color(0xFFE3EDF9);
 
 /// La pastilla bajo el nombre: el siguiente examen (después de hoy) con su
@@ -141,33 +133,28 @@ class PastillaExamen extends StatelessWidget {
   Widget build(BuildContext context) {
     final deHoy = [for (final g in lista) if (g.fecha == desde) g];
     final siguientes = [for (final g in lista) if (g.fecha != desde) g];
-    final asigHoy = deHoy.map((g) => g.asignatura).toSet().join(' y ');
-    final lineaHoy = deHoy.isEmpty ? null : _LineaHoy(asignaturas: asigHoy);
+    // Lo de hoy, solo cuántos (el detalle, al tocar: lo pidió el usuario).
     final siguiente = siguientes.isEmpty
         ? null
-        : _Siguiente(
-            lista: siguientes,
-            desde: desde,
-            hoy: estiloExamenHoy == 1 && deHoy.isNotEmpty ? asigHoy : null,
-          );
+        : _Siguiente(lista: siguientes, desde: desde, hoy: deHoy.isEmpty ? null : deHoy.length);
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (lineaHoy != null && (estiloExamenHoy == 0 || siguiente == null)) lineaHoy,
-          ?siguiente,
+          if (siguiente != null) siguiente else _LineaHoy(cuantos: deHoy.length),
         ],
       ),
     );
   }
 }
 
-/// «💬 Hoy ha tenido examen de Lengua: pregúntale qué tal», en azul suave.
+/// Solo exámenes hoy y ninguno después: «💬 Hoy: 1 examen · pregúntale qué
+/// tal», en azul suave.
 class _LineaHoy extends StatelessWidget {
-  const _LineaHoy({required this.asignaturas});
-  final String asignaturas;
+  const _LineaHoy({required this.cuantos});
+  final int cuantos;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -181,9 +168,9 @@ class _LineaHoy extends StatelessWidget {
     child: Text.rich(
       TextSpan(
         children: [
-          const TextSpan(text: '💬 Hoy ha tenido '),
-          TextSpan(text: asignaturas, style: const TextStyle(fontWeight: FontWeight.w800)),
-          const TextSpan(text: ': pregúntale qué tal', style: TextStyle(color: C.azul, fontWeight: FontWeight.w800)),
+          const TextSpan(text: '💬 Hoy: '),
+          TextSpan(text: '$cuantos ${cuantos == 1 ? 'examen' : 'exámenes'}', style: const TextStyle(fontWeight: FontWeight.w800)),
+          const TextSpan(text: ' · pregúntale qué tal', style: TextStyle(color: C.azul, fontWeight: FontWeight.w800)),
         ],
       ),
       maxLines: 1,
@@ -193,13 +180,13 @@ class _LineaHoy extends StatelessWidget {
   );
 }
 
-/// La pastilla del siguiente examen, del color de cuándo es. Con [hoy], lo
-/// de hoy va delante en una etiqueta azul.
+/// La pastilla del siguiente examen, del color de cuándo es. Con [hoy],
+/// cuántos ha tenido hoy, delante en una etiqueta azul («💬 hoy: 2»).
 class _Siguiente extends StatelessWidget {
   const _Siguiente({required this.lista, required this.desde, this.hoy});
   final List<Agenda> lista;
   final String desde;
-  final String? hoy;
+  final int? hoy;
 
   @override
   Widget build(BuildContext context) {
