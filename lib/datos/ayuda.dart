@@ -27,13 +27,14 @@ const ayuda = <(String, List<String>)>[
     '- Se puede pasar lista de **días pasados** («ayer se me olvidó»): con las flechas o tocando la fecha.',
     '- En **festivo** o fin de semana no sale nadie previsto.',
   ]),
-  ('📅 Mes: el calendario', [
+  ('📅 Mes: el calendario y la asistencia', [
     'Cada día lleva **un puntito por alumno**: verde asiste, rojo falta, gris previsto, morado clase movida. 📝 = examen, 🎉 = festivo.',
     '- Los **previstos** (gris) solo salen **de hoy en adelante**: en días pasados se ve solo lo apuntado de verdad.',
     '- **Toca un día** y debajo sale su lista: abrirlo en Hoy, apuntar un examen a cualquier alumno o marcar festivo.',
     '- **Toca un alumno** del día: apuntar examen, **mover la clase a otro día**, abrir en Hoy o ver su ficha.',
     '- **Mover una clase no es una falta**: el día de origen queda «movido» y el de destino suma esas horas, que **no cuentan como extra**.',
-    '- Los **fines de semana** están ocultos; el interruptor los muestra (y avisa si ese mes hay algo en sábado o domingo).',
+    '- Los **fines de semana** están ocultos; el interruptor (debajo del calendario) los muestra y avisa si ese mes hay algo en sábado o domingo.',
+    '- Pestaña **📊 Asistencia**: una fila por alumno del mes con sus clases, asistencias, faltas y horas extra. **📅** al final de la fila abre **su calendario del mes** con los puntitos de colores; **Cerrar** vuelve a la tabla.',
   ]),
   ('🧒 Alumnos y su ficha', [
     'La lista enseña **tus alumnos del curso**: activos primero, los de baja al final en gris. El buscador encuentra el nombre aunque escribas sin tildes.',

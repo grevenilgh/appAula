@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'asistencia_mes.dart';
 import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
@@ -13,6 +14,7 @@ import 'examen_form.dart';
 import 'ficha_page.dart';
 import 'festivos_page.dart';
 import 'piezas.dart';
+import 'separadores.dart';
 
 class MesPage extends StatefulWidget {
   const MesPage({
@@ -49,11 +51,15 @@ class _MesPageState extends State<MesPage> {
   late DateTime elegido = widget.hoy;
   bool verFinde = false;
 
+  /// 0 = calendario, 1 = asistencia (la tabla por alumno).
+  late int pestana = (pestanaDeCaptura ?? 0).clamp(0, 1);
+
   String get hoy => fechaTexto(widget.hoy);
 
   void _moverMes(int n) => setState(() {
     mes = DateTime(mes.year, mes.month + n);
-    final esteMes = widget.hoy.year == mes.year && widget.hoy.month == mes.month;
+    final esteMes =
+        widget.hoy.year == mes.year && widget.hoy.month == mes.month;
     elegido = esteMes ? widget.hoy : _primerDiaVisible(mes);
   });
 
@@ -76,38 +82,60 @@ class _MesPageState extends State<MesPage> {
           children: [
             Cabecera(
               titulo: '${nombre[0].toUpperCase()}${nombre.substring(1)}',
-              sub: '${mes.year} · toca un día para ver su lista',
+              sub: pestana == 0
+                  ? '${mes.year} · toca un día para ver su lista'
+                  : '${mes.year} · asistencia de cada alumno',
               profesor: aula.profesor?.nombre ?? '',
               onAtras: () => _moverMes(-1),
               onAdelante: () => _moverMes(1),
             ),
             Expanded(
               child: Papel(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
-                  children: [
-                    _barraFinde(aula),
-                    const SizedBox(height: 8),
-                    Pegatina(
-                      padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-                      child: _Calendario(
-                        aula: aula,
-                        mes: mes,
-                        hoy: hoy,
-                        elegido: fechaTexto(elegido),
-                        verFinde: verFinde,
-                        onElegir: (d) => setState(() => elegido = d),
-                      ),
-                    ),
-                    const _Leyenda(),
-                    _PanelDia(
-                      aula: aula,
-                      dia: elegido,
-                      hoy: hoy,
-                      onAbrirDia: widget.onAbrirDia,
-                      fechaHoy: widget.hoy,
-                    ),
+                child: Separadores(
+                  pestanas: const [
+                    Pestana('📅', 'Calendario'),
+                    Pestana('📊', 'Asistencia'),
                   ],
+                  actual: pestana,
+                  onCambio: (i) => setState(() => pestana = i),
+                  hoja: (i) => i == 1
+                      ? ListView(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
+                          children: [
+                            AsistenciaMes(aula: aula, mes: mes, hoy: hoy),
+                            const Text(
+                              'Toca 📅 para ver su calendario del mes.',
+                              style: TextStyle(fontSize: 12.5, color: C.suave),
+                            ),
+                          ],
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
+                          children: [
+                            Pegatina(
+                              padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+                              child: _Calendario(
+                                aula: aula,
+                                mes: mes,
+                                hoy: hoy,
+                                elegido: fechaTexto(elegido),
+                                verFinde: verFinde,
+                                onElegir: (d) => setState(() => elegido = d),
+                              ),
+                            ),
+                            const _Leyenda(),
+                            // Debajo, junto a la leyenda, para que las
+                            // pestañas queden pegadas a la cabecera.
+                            _barraFinde(aula),
+                            _PanelDia(
+                              aula: aula,
+                              dia: elegido,
+                              hoy: hoy,
+                              onAbrirDia: widget.onAbrirDia,
+                              fechaHoy: widget.hoy,
+                            ),
+                          ],
+                        ),
                 ),
               ),
             ),
@@ -122,7 +150,9 @@ class _MesPageState extends State<MesPage> {
     final prefijo = fechaTexto(mes).substring(0, 7);
     bool finde(String f) => fechaDe(f).weekday > 5;
     final hayFinde =
-        aula.sesiones.any((s) => s.fecha.startsWith(prefijo) && finde(s.fecha)) ||
+        aula.sesiones.any(
+          (s) => s.fecha.startsWith(prefijo) && finde(s.fecha),
+        ) ||
         aula.agenda.any((g) => g.fecha.startsWith(prefijo) && finde(g.fecha)) ||
         aula.examenes.any((e) => e.fecha.startsWith(prefijo) && finde(e.fecha));
     return Row(
@@ -130,10 +160,21 @@ class _MesPageState extends State<MesPage> {
         Expanded(
           child: Text(
             !verFinde && hayFinde ? '⚠️ Hay actividad en fin de semana' : '',
-            style: const TextStyle(fontSize: 12.5, color: C.avisoTexto, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: C.avisoTexto,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
-        const Text('Fines de semana', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.suave)),
+        const Text(
+          'Fines de semana',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: C.suave,
+          ),
+        ),
         Switch(
           value: verFinde,
           activeThumbColor: C.azul,
@@ -174,13 +215,15 @@ class _Calendario extends StatelessWidget {
     for (var d = 1; d <= diasMes; d++) {
       final f = DateTime(mes.year, mes.month, d);
       if (!verFinde && f.weekday > 5) continue;
-      celdas.add(_Celda(
-        aula: aula,
-        fecha: f,
-        hoy: hoy,
-        elegido: fechaTexto(f) == elegido,
-        onTap: () => onElegir(f),
-      ));
+      celdas.add(
+        _Celda(
+          aula: aula,
+          fecha: f,
+          hoy: hoy,
+          elegido: fechaTexto(f) == elegido,
+          onTap: () => onElegir(f),
+        ),
+      );
     }
     while (celdas.length % cols != 0) {
       celdas.add(null);
@@ -192,7 +235,14 @@ class _Calendario extends StatelessWidget {
             for (final c in cab)
               Expanded(
                 child: Center(
-                  child: Text(c, style: const TextStyle(fontWeight: FontWeight.w800, color: C.suave, fontSize: 13)),
+                  child: Text(
+                    c,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: C.suave,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
           ],
@@ -259,7 +309,9 @@ class _Celda extends StatelessWidget {
             color: elegido ? C.tinta : (esHoy ? C.azul : C.renglon),
             width: elegido || esHoy ? 2 : 1.2,
           ),
-          boxShadow: elegido ? const [BoxShadow(color: C.sombra, offset: Offset(1.5, 2))] : null,
+          boxShadow: elegido
+              ? const [BoxShadow(color: C.sombra, offset: Offset(1.5, 2))]
+              : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,11 +345,16 @@ class _Celda extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: colorEstado(g.estado),
                       shape: BoxShape.circle,
-                      border: g.estado == 'movida' ? Border.all(color: Colors.white, width: 1) : null,
+                      border: g.estado == 'movida'
+                          ? Border.all(color: Colors.white, width: 1)
+                          : null,
                     ),
                   ),
                 if (gente.length > maxPuntos)
-                  Text('+${gente.length - maxPuntos}', style: const TextStyle(fontSize: 9.5, color: C.suave)),
+                  Text(
+                    '+${gente.length - maxPuntos}',
+                    style: const TextStyle(fontSize: 9.5, color: C.suave),
+                  ),
               ],
             ),
           ],
@@ -318,10 +375,16 @@ class _Leyenda extends StatelessWidget {
         Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(color: colorEstado(estado), shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: colorEstado(estado),
+            shape: BoxShape.circle,
+          ),
         ),
         const SizedBox(width: 4),
-        Text(textoEstado(estado), style: const TextStyle(fontSize: 12, color: C.suave)),
+        Text(
+          textoEstado(estado),
+          style: const TextStyle(fontSize: 12, color: C.suave),
+        ),
       ],
     );
     return Padding(
@@ -334,7 +397,10 @@ class _Leyenda extends StatelessWidget {
           punto('falta'),
           punto('previsto'),
           punto('movida'),
-          const Text('📝 examen  🎉 festivo', style: TextStyle(fontSize: 12, color: C.suave)),
+          const Text(
+            '📝 examen  🎉 festivo',
+            style: TextStyle(fontSize: 12, color: C.suave),
+          ),
         ],
       ),
     );
@@ -365,15 +431,22 @@ class _PanelDia extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TituloSeccion('${nombreDia(dia)} ${dia.day} de ${nombreMes(dia.month)}'),
+        TituloSeccion(
+          '${nombreDia(dia)} ${dia.day} de ${nombreMes(dia.month)}',
+        ),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             BotonChico(texto: '📋 Abrir en Hoy', onTap: () => onAbrirDia(dia)),
-            BotonChico(texto: '📝 Apuntar examen', onTap: () => _examenParaAlguien(context)),
             BotonChico(
-              texto: festivo == null ? '🎉 Marcar festivo' : '🎉 Quitar festivo',
+              texto: '📝 Apuntar examen',
+              onTap: () => _examenParaAlguien(context),
+            ),
+            BotonChico(
+              texto: festivo == null
+                  ? '🎉 Marcar festivo'
+                  : '🎉 Quitar festivo',
               onTap: () => cambiarFestivo(context, aula, f),
             ),
           ],
@@ -384,13 +457,19 @@ class _PanelDia extends StatelessWidget {
             fondo: const Color(0xFFFFF1D6),
             child: Text(
               '🎉 Festivo${festivo.isEmpty ? '' : ': $festivo'}',
-              style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 17),
+              style: const TextStyle(
+                fontFamily: F.mano,
+                fontWeight: FontWeight.w700,
+                fontSize: 17,
+              ),
             ),
           ),
         if (gente.isEmpty && ex.pendientes.isEmpty && ex.notas.isEmpty)
           Pegatina(
             child: Text(
-              f.compareTo(hoy) < 0 ? 'Nada apuntado este día.' : 'Nadie previsto este día.',
+              f.compareTo(hoy) < 0
+                  ? 'Nada apuntado este día.'
+                  : 'Nadie previsto este día.',
               style: const TextStyle(color: C.suave),
             ),
           ),
@@ -407,7 +486,11 @@ class _PanelDia extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(
                         children: [
-                          Avatar(iniciales: g.alumno.iniciales, color: colorAlumno(aula, g.alumno.id), tam: 34),
+                          Avatar(
+                            iniciales: g.alumno.iniciales,
+                            color: colorAlumno(aula, g.alumno.id),
+                            tam: 34,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -415,35 +498,57 @@ class _PanelDia extends StatelessWidget {
                               children: [
                                 Text(
                                   g.alumno.nombre,
-                                  style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 16.5, height: 1.15),
+                                  style: const TextStyle(
+                                    fontFamily: F.mano,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 16.5,
+                                    height: 1.15,
+                                  ),
                                 ),
-                                if (g.entrada.isNotEmpty || g.profesor.isNotEmpty || (g.sesion?.diario ?? '').isNotEmpty)
+                                if (g.entrada.isNotEmpty ||
+                                    g.profesor.isNotEmpty ||
+                                    (g.sesion?.diario ?? '').isNotEmpty)
                                   Text(
                                     [
-                                      if (g.profesor.isNotEmpty) '🧑‍🏫 ${g.profesor}',
+                                      if (g.profesor.isNotEmpty)
+                                        '🧑‍🏫 ${g.profesor}',
                                       if (g.entrada.isNotEmpty) g.entrada,
-                                      if ((g.sesion?.diario ?? '').isNotEmpty) g.sesion!.diario,
-                                    ]
-                                        .join(' · '),
+                                      if ((g.sesion?.diario ?? '').isNotEmpty)
+                                        g.sesion!.diario,
+                                    ].join(' · '),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 12, color: C.suave),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: C.suave,
+                                    ),
                                   ),
                               ],
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
-                              color: colorEstado(g.estado).withValues(alpha: .15),
+                              color: colorEstado(g.estado)
+                                  .withValues(alpha: .15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               textoEstado(g.estado),
-                              style: TextStyle(color: colorEstado(g.estado), fontWeight: FontWeight.w800, fontSize: 12),
+                              style: TextStyle(
+                                color: colorEstado(g.estado),
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
-                          const Text('  ›', style: TextStyle(color: C.suave, fontSize: 20)),
+                          const Text(
+                            '  ›',
+                            style: TextStyle(color: C.suave, fontSize: 20),
+                          ),
                         ],
                       ),
                     ),
@@ -457,17 +562,28 @@ class _PanelDia extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('📝 Exámenes', style: TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 17)),
+                const Text(
+                  '📝 Exámenes',
+                  style: TextStyle(
+                    fontFamily: F.mano,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                  ),
+                ),
                 for (final g in ex.pendientes)
                   _FilaExamen(
-                    texto: '${aula.alumno(g.idAlumno)?.nombre.split(' ').first}: ${g.asignatura}',
-                    sub: g.descripcion.isEmpty ? 'sin nota' : '${g.descripcion} · sin nota',
+                    texto:
+                        '${aula.alumno(g.idAlumno)?.nombre.split(' ').first}: ${g.asignatura}',
+                    sub: g.descripcion.isEmpty
+                        ? 'sin nota'
+                        : '${g.descripcion} · sin nota',
                     nota: null,
                     onTap: () => _menuPendiente(context, g),
                   ),
                 for (final e in ex.notas)
                   _FilaExamen(
-                    texto: '${aula.alumno(e.idAlumno)?.nombre.split(' ').first}: ${e.asignatura}',
+                    texto:
+                        '${aula.alumno(e.idAlumno)?.nombre.split(' ').first}: ${e.asignatura}',
                     sub: e.comentario,
                     nota: e.nota,
                     onTap: () => editarExamen(context, aula, e),
@@ -519,7 +635,8 @@ class _PanelDia extends StatelessWidget {
             Navigator.pop(c);
             Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => FichaPage(aula: aula, idAlumno: g.alumno.id, hoy: fechaHoy),
+                builder: (_) =>
+                    FichaPage(aula: aula, idAlumno: g.alumno.id, hoy: fechaHoy),
               ),
             );
           },
@@ -548,7 +665,11 @@ class _PanelDia extends StatelessWidget {
           color: C.noFondo,
           colorTexto: C.no,
           onTap: () async {
-            if (await confirmar(c, '¿Quitar este examen apuntado?', si: 'Quitar')) {
+            if (await confirmar(
+              c,
+              '¿Quitar este examen apuntado?',
+              si: 'Quitar',
+            )) {
               aula.borrarAgenda(g.id);
               if (c.mounted) Navigator.pop(c);
             }
@@ -570,8 +691,19 @@ class _PanelDia extends StatelessWidget {
           for (final a in lista)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Avatar(iniciales: a.iniciales, color: colorAlumno(aula, a.id), tam: 36),
-              title: Text(a.nombre, style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 17)),
+              leading: Avatar(
+                iniciales: a.iniciales,
+                color: colorAlumno(aula, a.id),
+                tam: 36,
+              ),
+              title: Text(
+                a.nombre,
+                style: const TextStyle(
+                  fontFamily: F.mano,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
+                ),
+              ),
               subtitle: Text(aula.nivelDe(a.id, cursoDe(dia))),
               onTap: () => Navigator.pop(c, a.id),
             ),
@@ -585,7 +717,12 @@ class _PanelDia extends StatelessWidget {
 }
 
 class _FilaExamen extends StatelessWidget {
-  const _FilaExamen({required this.texto, required this.sub, required this.nota, required this.onTap});
+  const _FilaExamen({
+    required this.texto,
+    required this.sub,
+    required this.nota,
+    required this.onTap,
+  });
   final String texto, sub;
   final num? nota;
   final VoidCallback onTap;
@@ -601,8 +738,18 @@ class _FilaExamen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(texto, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 12, color: C.suave)),
+                Text(
+                  texto,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14.5,
+                  ),
+                ),
+                if (sub.isNotEmpty)
+                  Text(
+                    sub,
+                    style: const TextStyle(fontSize: 12, color: C.suave),
+                  ),
               ],
             ),
           ),
@@ -617,7 +764,10 @@ class _FilaExamen extends StatelessWidget {
               ),
               child: Text(
                 notaTexto(nota!),
-                style: TextStyle(fontWeight: FontWeight.w800, color: nota! >= 5 ? C.si : C.no),
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: nota! >= 5 ? C.si : C.no,
+                ),
               ),
             )
           else
