@@ -211,7 +211,6 @@ class _Mensaje extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pegatina(
-    cinta: C.cintas[0],
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -259,7 +258,6 @@ class _EntrarState extends State<_Entrar> {
   @override
   Widget build(BuildContext context) => _Pantalla(
     child: Pegatina(
-      cinta: C.cintas[0],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -292,7 +290,6 @@ class _Elegir extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pegatina(
-    cinta: C.cintas[0],
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -10,14 +10,13 @@ import 'package:flutter/services.dart';
 import 'datos/aula.dart';
 import 'estilo.dart';
 
-/// Tarjeta con borde de tinta y sombra dura, un poquito torcida. Con
-/// `cinta` lleva un trozo de cinta adhesiva arriba.
+/// Tarjeta con borde de tinta y sombra dura, un poquito torcida. (Sin cinta
+/// adhesiva: el usuario la quitó el 2026-12-21, parecía un fallo.)
 class Pegatina extends StatelessWidget {
   const Pegatina({
     super.key,
     required this.child,
     this.indice = 0,
-    this.cinta,
     this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
     this.fondo = Colors.white,
     this.recta = false,
@@ -29,7 +28,6 @@ class Pegatina extends StatelessWidget {
 
   /// Posición en la lista: decide hacia dónde se tuerce.
   final int indice;
-  final Color? cinta;
   final EdgeInsets padding;
   final Color fondo;
 
@@ -47,57 +45,13 @@ class Pegatina extends StatelessWidget {
       child: child,
     );
     return Padding(
-      padding: EdgeInsets.only(bottom: 12, top: cinta != null ? 8 : 0),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Transform.rotate(
         angle: recta ? 0 : (indice.isEven ? -0.35 : 0.3) * pi / 180,
-        child: cinta == null
-            ? tarjeta
-            : Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  tarjeta,
-                  Positioned(
-                    top: -9,
-                    left: 0,
-                    right: 0,
-                    child: Center(child: Cinta(color: cinta!)),
-                  ),
-                ],
-              ),
+        child: tarjeta,
       ),
     );
   }
-}
-
-/// Trozo de cinta adhesiva (washi) con los bordes picados.
-class Cinta extends StatelessWidget {
-  const Cinta({super.key, required this.color, this.ancho = 74});
-  final Color color;
-  final double ancho;
-
-  @override
-  Widget build(BuildContext context) => Transform.rotate(
-    angle: -3 * pi / 180,
-    child: CustomPaint(size: Size(ancho, 18), painter: _Cinta(color)),
-  );
-}
-
-class _Cinta extends CustomPainter {
-  _Cinta(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    canvas.drawRect(Offset.zero & s, Paint()..color = color);
-    final p = Paint()..color = Colors.white.withValues(alpha: .7);
-    for (double y = 1; y < s.height; y += 4) {
-      canvas.drawRect(Rect.fromLTWH(0, y, 2, 2), p);
-      canvas.drawRect(Rect.fromLTWH(s.width - 2, y, 2, 2), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Cinta old) => old.color != color;
 }
 
 /// Título de sección a mano, con subrayado amarillo de rotulador.

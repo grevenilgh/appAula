@@ -23,11 +23,12 @@ Salen los alumnos que **te tocan ese día** según su horario, ordenados por hor
 - **✓ Asiste** o **✕** (falta). Pulsar otra vez lo que ya está marcado lo deja **sin marcar**.
 - Al marcar «Asiste» aparece **¿Qué ha trabajado?** y las **horas** (en amarillo; tócalas para cambiarlas). Lo escrito se guarda con **Guardar**.
 - **＋ Alumno no previsto**: para quien viene un día que no le toca (cuenta como hora extra si paga mensualidad).
-- Avisos: **examen** en los próximos 7 días y **clase movida** («↪ Clase movida al…» / «↪ Recupera la clase del…»).
+- **Exámenes**: si tiene alguno apuntado de hoy en adelante, sale una línea con el siguiente («📝 Matemáticas · en 4 días · +1 más»; si hoy ha tenido alguno, delante «💬 hoy: 1»; si solo tiene el de hoy, «💬 Hoy: Lengua») del color de cuándo es: **rojo** esta semana, **amarillo** la que viene, **verde** más adelante. Tócala para ver todos (solo para mirar; la nota se pone en Exámenes o en la ficha).
+- Aviso de **clase movida** («↪ Clase movida al…» / «↪ Recupera la clase del…»).
 - Se puede pasar lista de **días pasados** («ayer se me olvidó»): con las flechas o tocando la fecha.
 - En **festivo** o fin de semana no sale nadie previsto.
 
-## 📅 Mes: el calendario
+## 📅 Mes: el calendario y la asistencia
 
 Cada día lleva **un puntito por alumno**: verde asiste, rojo falta, gris previsto, morado clase movida. 📝 = examen, 🎉 = festivo.
 
@@ -35,7 +36,8 @@ Cada día lleva **un puntito por alumno**: verde asiste, rojo falta, gris previs
 - **Toca un día** y debajo sale su lista: abrirlo en Hoy, apuntar un examen a cualquier alumno o marcar festivo.
 - **Toca un alumno** del día: apuntar examen, **mover la clase a otro día**, abrir en Hoy o ver su ficha.
 - **Mover una clase no es una falta**: el día de origen queda «movido» y el de destino suma esas horas, que **no cuentan como extra**.
-- Los **fines de semana** están ocultos; el interruptor los muestra (y avisa si ese mes hay algo en sábado o domingo).
+- Los **fines de semana** están ocultos; el interruptor (debajo del calendario) los muestra y avisa si ese mes hay algo en sábado o domingo.
+- Pestaña **📊 Asistencia**: una fila por alumno del mes con sus clases, asistencias, faltas y horas extra. **📅** al final de la fila abre **su calendario del mes** con los puntitos de colores; **Cerrar** vuelve a la tabla.
 
 ## 🧒 Alumnos y su ficha
 

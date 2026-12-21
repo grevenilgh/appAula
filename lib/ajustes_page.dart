@@ -77,7 +77,6 @@ class AjustesPage extends StatelessWidget {
                       sub: 'Toca para cambiar tu nombre',
                       onTap: () => _cambiarNombre(context),
                       indice: 0,
-                      cinta: C.cintas[0],
                     ),
                     const TituloSeccion('Datos'),
                     if (nubeAula == null)
@@ -196,13 +195,11 @@ class _Fila extends StatelessWidget {
     required this.sub,
     required this.indice,
     this.onTap,
-    this.cinta,
     this.pronto = false,
   });
   final String icono, titulo, sub;
   final int indice;
   final VoidCallback? onTap;
-  final Color? cinta;
   final bool pronto;
 
   @override
@@ -213,7 +210,6 @@ class _Fila extends StatelessWidget {
       opacity: pronto ? .55 : 1,
       child: Pegatina(
         indice: indice,
-        cinta: cinta,
         child: Row(
           children: [
             SizedBox(

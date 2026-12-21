@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
+import 'examenes_hoy.dart';
 import 'piezas.dart';
 
 class HoyPage extends StatefulWidget {
@@ -83,7 +84,6 @@ class _HoyPageState extends State<HoyPage> {
                     const SizedBox(height: 14),
                     if (filas.isEmpty)
                       Pegatina(
-                        cinta: C.cintas[0],
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 18),
                           child: Text(
@@ -293,18 +293,6 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
     if (h != null) _guardar(h);
   }
 
-  String? _textoExamen() {
-    final e = widget.aula.examenCerca(widget.fila.alumno.id, widget.fecha);
-    if (e == null) return null;
-    final dias = fechaDe(e.fecha).difference(fechaDe(widget.fecha)).inDays;
-    final cuando = switch (dias) {
-      0 => 'hoy',
-      1 => 'mañana',
-      _ => 'el ${nombreDia(fechaDe(e.fecha)).toLowerCase()}',
-    };
-    return '📝 Examen de ${e.asignatura} $cuando';
-  }
-
   @override
   Widget build(BuildContext context) {
     final f = widget.fila;
@@ -317,13 +305,14 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
       if (f.previstas == 0) 'no previsto',
       if (f.profesor.isNotEmpty) '🧑‍🏫 ${f.profesor}',
     ].where((s) => s.isNotEmpty).join(' · ');
-    final examen = _textoExamen();
+    // Sus exámenes de hoy en adelante: una pastilla del color de cuándo es
+    // el primero; al tocarla, la lista (solo para mirar).
+    final proximos = proximosExamenes(widget.aula, a.id, widget.fecha);
     final diarioTxt = f.sesion?.diario ?? '';
     final movidaAl = RegExp(r'\(Movida al (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     final movidaDel = RegExp(r'\(Clase movida del (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     return Pegatina(
       indice: widget.indice,
-      cinta: widget.indice < 2 ? C.cintas[widget.indice] : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -375,6 +364,12 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
               ),
             ],
           ),
+          if (proximos.isNotEmpty)
+            PastillaExamen(
+              lista: proximos,
+              desde: widget.fecha,
+              onTap: () => verProximos(context, widget.aula, a, widget.fecha),
+            ),
           if (asiste == true) ...[
             const SizedBox(height: 10),
             BordeDiscontinuo(
@@ -443,7 +438,6 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                 ),
               ),
           ],
-          if (examen != null) Aviso(examen),
           if (movidaAl != null) Aviso('↪ Clase movida al $movidaAl'),
           if (movidaDel != null) Aviso('↪ Recupera la clase del $movidaDel'),
         ],

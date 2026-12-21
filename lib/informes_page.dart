@@ -75,7 +75,6 @@ class _InformesPageState extends State<InformesPage> {
                       onTap: _elegir,
                       behavior: HitTestBehavior.opaque,
                       child: Pegatina(
-                        cinta: C.cintas[0],
                         child: Row(
                           children: [
                             if (a != null)

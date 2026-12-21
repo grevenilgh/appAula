@@ -2,7 +2,7 @@
 // appAcademia/maquetas-apk, ?t=e). Cabecera azul de la escuadra del logo,
 // amarillo de los carteles, títulos en Nunito (elegida el 2026-12-20; antes
 // Kalam, a mano), papel con
-// renglones y tarjetas como pegatinas con cinta adhesiva.
+// renglones y tarjetas como pegatinas.
 // Las pantallas no llevan colores a mano: los toman de aquí.
 
 import 'package:flutter/material.dart';
@@ -32,14 +32,6 @@ abstract final class C {
   static const avisoFondo = Color(0xFFFFF3CD);
   static const avisoTexto = Color(0xFF8A6200);
   static const sombra = Color(0x381F3B60);
-
-  /// Colores de las cintas adhesivas, por turno.
-  static const cintas = [
-    Color(0xC0F7C815),
-    Color(0x8C4D96FF),
-    Color(0x9943C59E),
-    Color(0xA6F78FB3),
-  ];
 
   /// Color del círculo de cada alumno (por su posición en la lista).
   static const alumnos = [

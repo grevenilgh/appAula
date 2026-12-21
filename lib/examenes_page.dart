@@ -196,7 +196,6 @@ class _Dia extends StatelessWidget {
     final d = fechaDe(fecha);
     return Pegatina(
       indice: indice,
-      cinta: indice < 2 ? C.cintas[indice] : null,
       fondo: pronto ? const Color(0xFFFFFBEA) : Colors.white,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

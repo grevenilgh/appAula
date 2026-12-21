@@ -98,7 +98,7 @@ void main() {
     final a = nueva();
     expect(a.examenCerca('alm5', f)!.asignatura, 'Inglés');
     expect(a.examenCerca('alm5', '2026-12-30'), isNull);
-    expect(a.examenCerca('alm2', f), isNull);
+    expect(a.examenCerca('alm7', f), isNull); // sin exámenes
   });
 
   test('lista de alumnos: activos primero, buscador sin acentos', () {
@@ -128,13 +128,13 @@ void main() {
 
   test('examen sin nota queda pendiente; al calificar pasa a la ficha', () {
     final a = nueva();
-    a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'mates', descripcion: 'T4');
-    a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'Lengua', nota: 7.5);
-    expect(a.examenesDe('alm2').last.nota, 7.5);
-    final g = a.pendientesDe('alm2').single;
+    a.apuntarExamen(idAlumno: 'alm7', fecha: f, asignatura: 'mates', descripcion: 'T4');
+    a.apuntarExamen(idAlumno: 'alm7', fecha: f, asignatura: 'Lengua', nota: 7.5);
+    expect(a.examenesDe('alm7').last.nota, 7.5);
+    final g = a.pendientesDe('alm7').single;
     a.calificar(g.id, 6);
-    expect(a.pendientesDe('alm2'), isEmpty);
-    final e = a.examenesDe('alm2').firstWhere((x) => x.asignatura == 'mates');
+    expect(a.pendientesDe('alm7'), isEmpty);
+    final e = a.examenesDe('alm7').firstWhere((x) => x.asignatura == 'mates');
     expect(e.nota, 6);
     expect(e.comentario, 'T4');
   });
@@ -302,10 +302,12 @@ void main() {
 
     test('exámenes del día y festivos', () {
       final a = nueva();
+      // El ejemplo ya trae alguno para hoy: se cuenta lo que se añade.
+      final antes = a.examenesDia(f).pendientes.length;
       a.apuntarExamen(idAlumno: 'alm1', fecha: f, asignatura: 'Inglés');
       a.apuntarExamen(idAlumno: 'alm2', fecha: f, asignatura: 'Lengua', nota: 8);
       final x = a.examenesDia(f);
-      expect(x.pendientes.length, 1);
+      expect(x.pendientes.length, antes + 1);
       expect(x.notas.single.nota, 8);
       a.ponerFestivo('2026-12-21', 'Fiesta local');
       expect(a.esFestivo('2026-12-21'), isTrue);
