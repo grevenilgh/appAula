@@ -150,7 +150,6 @@ class _PagosPageState extends State<PagosPage> {
         )
       else
         Pegatina(
-          cinta: C.cintas[1],
           padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
           child: _Tabla(
             aula: aula,
@@ -199,7 +198,6 @@ class _Totales extends StatelessWidget {
     );
     final parte = total <= 0 ? 0.0 : (cobrado / total).clamp(0, 1).toDouble();
     return Pegatina(
-      cinta: C.cintas[0],
       child: Column(
         children: [
           Row(

@@ -240,7 +240,6 @@ class _AlumnosPageState extends State<AlumnosPage> {
                     const SizedBox(height: 16),
                     if (lista.isEmpty)
                       Pegatina(
-                        cinta: C.cintas[0],
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Text(

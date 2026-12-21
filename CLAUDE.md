@@ -46,7 +46,7 @@ Maquetas en `docs/maquetas/` (`maqueta.html?t=e`; capturas en `capturas/`; el or
 página (degradado, borde de tinta, escuadra de marca de agua). **Todo en Nunito** (el usuario
 descartó la letra a mano Kalam, Baloo 2 y Poppins; capturas en `docs/capturas/opciones/`),
 amarillo de los carteles, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
-dura, un poco torcidas) y **cinta adhesiva** en las primeras, barra de abajo con el botón activo
+dura, un poco torcidas) y sin cinta adhesiva (estaba en las dos primeras; el usuario la quitó el 2026-12-21 porque parecía un fallo), barra de abajo con el botón activo
 como pegatina. Todo sale de `lib/estilo.dart` y `lib/piezas.dart`: las pantallas no llevan
 colores a mano. El logo es una aproximación dibujada; falta el logo real del aula.
 

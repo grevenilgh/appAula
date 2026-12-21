@@ -169,7 +169,6 @@ class _Contacto extends StatelessWidget {
               '${m.tarifaHoraExtra > 0 ? ' · extra ${_euros(m.tarifaHoraExtra)}/h' : ''}';
     final hayTel = alumno.telefono.trim().isNotEmpty;
     return Pegatina(
-      cinta: C.cintas[0],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -430,7 +429,6 @@ class _Examenes extends StatelessWidget {
     final notas = aula.examenesDe(idAlumno);
     return Pegatina(
       indice: 3,
-      cinta: C.cintas[2],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -644,7 +642,6 @@ class _Facturacion extends StatelessWidget {
     const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     return Pegatina(
       indice: 5,
-      cinta: C.cintas[3],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -729,7 +726,6 @@ class _NotasEval extends StatelessWidget {
     const cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
     return Pegatina(
       indice: 4,
-      cinta: C.cintas[1],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

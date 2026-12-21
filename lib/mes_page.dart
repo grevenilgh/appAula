@@ -89,7 +89,6 @@ class _MesPageState extends State<MesPage> {
                     _barraFinde(aula),
                     const SizedBox(height: 8),
                     Pegatina(
-                      cinta: C.cintas[0],
                       padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
                       child: _Calendario(
                         aula: aula,
@@ -455,7 +454,6 @@ class _PanelDia extends StatelessWidget {
         if (ex.pendientes.isNotEmpty || ex.notas.isNotEmpty)
           Pegatina(
             indice: 2,
-            cinta: C.cintas[2],
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

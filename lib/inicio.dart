@@ -275,7 +275,6 @@ class _Pronto extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             children: [
               Pegatina(
-                cinta: C.cintas[1],
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Column(

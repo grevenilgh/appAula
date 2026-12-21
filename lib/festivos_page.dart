@@ -113,7 +113,6 @@ class _FestivosPageState extends State<FestivosPage> {
                     ),
                     const TituloSeccion('Festivos de este curso'),
                     Pegatina(
-                      cinta: C.cintas[0],
                       child: delCurso.isEmpty
                           ? const Text('Ninguno todavía.', style: TextStyle(color: C.suave))
                           : Column(

@@ -84,7 +84,6 @@ class _HoyPageState extends State<HoyPage> {
                     const SizedBox(height: 14),
                     if (filas.isEmpty)
                       Pegatina(
-                        cinta: C.cintas[0],
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 18),
                           child: Text(
@@ -314,7 +313,6 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
     final movidaDel = RegExp(r'\(Clase movida del (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     return Pegatina(
       indice: widget.indice,
-      cinta: widget.indice < 2 ? C.cintas[widget.indice] : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
