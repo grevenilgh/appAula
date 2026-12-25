@@ -796,6 +796,20 @@ class Aula extends ChangeNotifier {
     return l;
   }
 
+  /// Clases previstas (aún sin marcar) de cada alumno en el mes 'yyyy-MM':
+  /// los puntitos grises del calendario. Están todos los alumnos que salen
+  /// ese mes, también con 0.
+  Map<String, int> previstasMes(String mes, {required String hoy}) {
+    final p = fechaDe('$mes-01');
+    final r = <String, int>{};
+    for (var d = 1; d <= DateTime(p.year, p.month + 1, 0).day; d++) {
+      for (final x in diaCalendario(fechaTexto(DateTime(p.year, p.month, d)), hoy: hoy)) {
+        r[x.alumno.id] = (r[x.alumno.id] ?? 0) + (x.estado == 'previsto' ? 1 : 0);
+      }
+    }
+    return r;
+  }
+
   /// Exámenes del día de mis alumnos: apuntados sin nota y ya calificados.
   ({List<Agenda> pendientes, List<Examen> notas}) examenesDia(String fecha) {
     final curso = cursoDe(fechaDe(fecha));

@@ -271,6 +271,21 @@ void main() {
       expect((x.alumno.id, x.estado), ('alm1', 'falta'));
     });
 
+    test('previstas del mes: horario sin festivos ni lo ya marcado', () {
+      final a = nueva();
+      int previstas() => a.previstasMes('2027-01', hoy: f)['alm1']!;
+      expect(previstas(), 12); // enero: 4 L + 4 X + 4 J
+      a.ponerFestivo('2027-01-06', 'Reyes');
+      expect(previstas(), 11);
+      // Al marcar, deja de ser prevista y cuenta en el resumen: total igual.
+      a.marcar('2027-01-04', 'alm1', false);
+      expect(previstas(), 10);
+      expect(a.resumenMensual('alm1', 2026)['2027-01']!.dias, 1);
+      // Movida dentro del mes: sigue siendo una sola clase.
+      a.moverClase('alm1', '2027-01-07', '2027-01-08');
+      expect(previstas(), 10);
+    });
+
     test('mover una clase: origen «movida», destino con las horas', () {
       final a = nueva();
       a.moverClase('alm1', '2026-12-14', '2026-12-15'); // lunes → martes
