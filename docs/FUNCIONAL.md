@@ -37,7 +37,7 @@ Cada día lleva **un puntito por alumno**: verde asiste, rojo falta, gris previs
 - **Toca un alumno** del día: apuntar examen, **mover la clase a otro día**, abrir en Hoy o ver su ficha.
 - **Mover una clase no es una falta**: el día de origen queda «movido» y el de destino suma esas horas, que **no cuentan como extra**.
 - Los **fines de semana** están ocultos; el interruptor (debajo del calendario) los muestra y avisa si ese mes hay algo en sábado o domingo.
-- Pestaña **📊 Asistencia**: una fila por alumno del mes con sus clases, asistencias, faltas y horas extra. **📅** al final de la fila abre **su calendario del mes** con los puntitos de colores; **Cerrar** vuelve a la tabla.
+- Pestaña **📊 Asistencia**: una fila por alumno del mes. **Clases** es el total del mes: las que ha asistido, las faltas y las **previstas** que quedan por su horario (sin los festivos marcados); en su ficha, solo cuentan las ya marcadas. Además, asistencias, faltas y horas extra. **📅** al final de la fila abre **su calendario del mes** con los puntitos de colores; **Cerrar** vuelve a la tabla.
 
 ## 🧒 Alumnos y su ficha
 

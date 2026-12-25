@@ -1,6 +1,8 @@
 // Mes → pestaña «Asistencia»: una tabla como la de la ficha (Clases, Asiste,
 // Faltas, Extra) pero del mes elegido y con una fila por alumno de los que
-// salen ese mes en el calendario. Al final de cada fila, 📅 abre el
+// salen ese mes en el calendario. Aquí «Clases» es el total del mes: asiste
+// + faltas + previstas (en la ficha, solo las marcadas; lo pidió así el
+// usuario el 2026-12-25). Al final de cada fila, 📅 abre el
 // calendario del mes de ese alumno con sus puntitos (asiste, falta,
 // previsto, movida) y se cierra con «Cerrar».
 
@@ -34,13 +36,8 @@ class AsistenciaMes extends StatelessWidget {
     final clave = fechaTexto(mes).substring(0, 7);
     final curso = cursoDe(mes);
     // Los alumnos que salen algún día del mes en el calendario.
-    final alumnos = <String, Alumno>{};
-    for (final d in _diasDe(mes)) {
-      for (final x in aula.diaCalendario(fechaTexto(d), hoy: hoy)) {
-        alumnos[x.alumno.id] = x.alumno;
-      }
-    }
-    final lista = alumnos.values.toList()
+    final previstas = aula.previstasMes(clave, hoy: hoy);
+    final lista = [for (final id in previstas.keys) aula.alumno(id)!]
       ..sort((a, b) => comparaNombres(a.nombre, b.nombre));
     if (lista.isEmpty) {
       return const Pegatina(
@@ -82,13 +79,19 @@ class AsistenciaMes extends StatelessWidget {
             ],
           ),
           const Divider(height: 12),
-          for (final a in lista) _fila(context, a, clave, curso),
+          for (final a in lista) _fila(context, a, clave, curso, previstas[a.id]!),
         ],
       ),
     );
   }
 
-  Widget _fila(BuildContext context, Alumno a, String clave, int curso) {
+  Widget _fila(
+    BuildContext context,
+    Alumno a,
+    String clave,
+    int curso,
+    int previstas,
+  ) {
     final r =
         aula.resumenMensual(a.id, curso)[clave] ??
         (dias: 0, asiste: 0, faltas: 0, extra: 0);
@@ -113,7 +116,7 @@ class AsistenciaMes extends StatelessWidget {
           ),
           Expanded(
             flex: 2,
-            child: Text('${r.dias}', textAlign: TextAlign.center),
+            child: Text('${r.dias + previstas}', textAlign: TextAlign.center),
           ),
           Expanded(
             flex: 2,

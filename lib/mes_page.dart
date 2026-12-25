@@ -104,6 +104,7 @@ class _MesPageState extends State<MesPage> {
                           children: [
                             AsistenciaMes(aula: aula, mes: mes, hoy: hoy),
                             const Text(
+                              'Clases: asiste + faltas + las previstas que quedan. '
                               'Toca 📅 para ver su calendario del mes.',
                               style: TextStyle(fontSize: 12.5, color: C.suave),
                             ),
