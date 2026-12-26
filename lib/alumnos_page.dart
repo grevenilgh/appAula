@@ -298,7 +298,6 @@ class _FilaAlumno extends StatelessWidget {
       child: Opacity(
         opacity: activo ? 1 : .6,
         child: Pegatina(
-          indice: indice,
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Row(
             children: [

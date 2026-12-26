@@ -86,7 +86,7 @@ void main() {
   });
 
   test('en los temas nuevos la letra se lee bien (contraste 4,5)', () {
-    for (final t in [TemaApp.oficina, TemaApp.noche]) {
+    for (final t in [TemaApp.lila, TemaApp.oficina, TemaApp.noche]) {
       final p = paletas[t]!;
       for (final (n, letra, fondo) in [
         ('texto', p.texto, p.carta),
@@ -108,6 +108,7 @@ void main() {
         ('avatar', p.avatarTexto, p.avatar),
         ('festivo', p.texto, p.festivoFuerte),
         ('mensaje', Colors.white, p.mensaje),
+        if (p.vivo) ('cabecera', Colors.white, p.azulOscuro),
       ]) {
         expect(contraste(letra, fondo), greaterThanOrEqualTo(4.5), reason: '${t.nombre}: $n');
       }

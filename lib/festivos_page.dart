@@ -194,7 +194,6 @@ class _MiniMes extends StatelessWidget {
         }(),
     ];
     return Pegatina(
-      indice: indice,
       padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
       child: Column(
         children: [

@@ -80,6 +80,8 @@ class Nube {
   void _recibir(Tabla<Object> t, List<CambioNube> cambios) {
     final base = _base[t.nombre]!;
     var algo = false;
+    // Las puestas, todas juntas al final (cada una sale una vez por aviso).
+    final puestas = <Map<String, dynamic>>[];
     for (final c in cambios) {
       final datos = c.datos;
       if (datos == null) {
@@ -92,9 +94,10 @@ class Nube {
       final f = firma(m);
       if (base[c.id] == f) continue; // es lo nuestro de vuelta
       base[c.id] = f;
-      t.poner(aula, m);
+      puestas.add(m);
       algo = true;
     }
+    if (puestas.isNotEmpty) t.ponerVarias(aula, puestas);
     final primera = _cargadas.add(t.nombre);
     if (primera && _cargadas.length == tablas.length && !_listo.isCompleted) {
       _listo.complete();

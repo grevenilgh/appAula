@@ -52,7 +52,6 @@ class MasPage extends StatelessWidget {
                     child: Opacity(
                       opacity: 1,
                       child: Pegatina(
-                        indice: i,
                         child: Row(
                           children: [
                             SizedBox(

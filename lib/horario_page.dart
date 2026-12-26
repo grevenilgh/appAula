@@ -82,7 +82,6 @@ class HorarioPage extends StatelessWidget {
                           children: [
                             if (aula.esTodos) const TituloSeccion('👥 Todos los profesores'),
                             Pegatina(
-                              recta: true,
                               padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
                               child: _Parrilla(aula: aula, h: h, hoy: hoy),
                             ),
@@ -93,7 +92,6 @@ class HorarioPage extends StatelessWidget {
                                     when hp.desde != null || hp.sinHora.values.any((l) => l.isNotEmpty)) ...[
                                   TituloSeccion('🧑‍🏫 ${p.nombre}'),
                                   Pegatina(
-                                    recta: true,
                                     padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
                                     child: _Parrilla(aula: aula, h: hp, hoy: hoy),
                                   ),

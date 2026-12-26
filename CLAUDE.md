@@ -46,17 +46,20 @@ Maquetas en `docs/maquetas/` (`maqueta.html?t=e`; capturas en `capturas/`; el or
 página (degradado, borde de tinta, escuadra de marca de agua). **Todo en Nunito** (el usuario
 descartó la letra a mano Kalam, Baloo 2 y Poppins; capturas en `docs/capturas/opciones/`),
 amarillo de los carteles, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
-dura, un poco torcidas) y sin cinta adhesiva (estaba en las dos primeras; el usuario la quitó el 2026-12-21 porque parecía un fallo), barra de abajo con el botón activo
+dura; rectas: el usuario quitó la inclinación el 2026-12-26) y sin cinta adhesiva (estaba en las dos primeras; el usuario la quitó el 2026-12-21 porque parecía un fallo), barra de abajo con el botón activo
 como pegatina. Todo sale de `lib/estilo.dart` y `lib/piezas.dart`: las pantallas no llevan
 colores a mano.
 **Temas (2026-12-26):** ese estilo es el tema **Cuaderno** (el de por defecto). El usuario pidió
 otros más profesionales y eligió **Oficina** (azul marino) y **Noche** (oscuro) entre cuatro
-(`docs/maquetas/temas.html`; descartados Grafito y Salvia). Se eligen en Ajustes → Tema y cada
+(`docs/maquetas/temas.html`; descartados Grafito y Salvia). Luego pidió uno rosa y lila «más
+profesional pero no tan plano, con diferentes colores»: **Lila** (`docs/maquetas/lila.html`;
+descartado Malva), que es `C.sobrio` en las formas y además `C.vivo` (cabecera en degradado,
+sombras, un color por alumno). `C.plano` = Oficina y Noche. Se eligen en Ajustes → Tema y cada
 móvil recuerda el suyo. `C.xxx` da el color del tema elegido: **no puede ir en `const`**, ni
 guardarse en un `static final`. `C.sobrio` = sin adornos (tarjetas rectas, pestañas
 subrayadas, avatares iguales). Colores por su papel: `C.carta` (tarjetas, no `Colors.white`),
 `C.sobre` (letra sobre un relleno), `C.sobreAmarillo` (letra del botón principal). Al cambiar
-algo, mirarlo en los tres (`?tema=oficina|noche`). El logo es una aproximación dibujada; falta el logo real del aula.
+algo, mirarlo en los cuatro (`?tema=lila|oficina|noche`). El logo es una aproximación dibujada; falta el logo real del aula.
 
 ## Plan acordado (por fases)
 
@@ -149,6 +152,7 @@ algo, mirarlo en los tres (`?tema=oficina|noche`). El logo es una aproximación 
 | `lib/datos/aula.dart` | Todos los datos en memoria y las reglas (`filasHoy`, `marcar`, `guardarDiario`…). Cuando haya Firebase, cada método guardará además en la nube |
 | `lib/datos/guardar.dart` | Todos los datos a JSON y de vuelta (`aulaATexto`, `cargarTexto`), con los nombres de las columnas |
 | `lib/datos/fichero.dart` | Mientras no hay Firebase: guarda los datos en `aula.json` del móvil (400 ms tras cada cambio y al salir) y los carga al abrir; sin fichero, el ejemplo. Ajustes → «Datos de prueba» vuelve al ejemplo. En el navegador no guarda |
+| `test/carga_test.dart` | Que recibir 3.000 clases sea inmediato (antes, 8 s en el PC: se buscaba cada fila en toda la lista). Al abrir se espera a las 10 colecciones enteras |
 | `lib/datos/nube.dart` | Sincronización con Firestore: una colección por tabla, un documento por fila (su ID); compara con lo último de la nube y escribe solo lo cambiado; lo que llega se pone en el aula. `Almacen` es interfaz (test con uno falso) |
 | `lib/datos/firebase.dart` | Lo que toca Firebase: entrar con Google (google_sign_in 7 + firebase_auth), `FirestoreAlmacen`, lista de correos `config/acceso.correos` |
 | `lib/datos/hoja.dart` | `cargarHoja()`: trae el JSON de la hoja (Excel pasado por `aula-app/local/excel-a-datos.js`) con las migraciones de la web: sesiones sin profesor → el primero; duraciones guardadas como fecha ('2026-05-01' = «1,5») → 1,5; matrículas/horarios de legado |

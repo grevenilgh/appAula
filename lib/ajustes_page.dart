@@ -213,7 +213,6 @@ class _Fila extends StatelessWidget {
     child: Opacity(
       opacity: pronto ? .55 : 1,
       child: Pegatina(
-        indice: indice,
         child: Row(
           children: [
             SizedBox(

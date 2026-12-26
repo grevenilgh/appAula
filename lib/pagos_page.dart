@@ -252,7 +252,6 @@ class _FilaCobro extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Pegatina(
-        indice: indice,
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(
           children: [

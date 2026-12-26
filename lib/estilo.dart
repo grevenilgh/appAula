@@ -4,7 +4,9 @@
 // pegatinas. «Oficina» (azul marino y blanco) y «Noche» (oscuro) son los
 // sobrios que eligió el usuario el 2026-12-26 (docs/maquetas/temas.html):
 // tarjetas rectas y finas, iconos de línea en vez de emojis y el color solo
-// para avisar.
+// para avisar. «Lila» (elegido el mismo día entre dos, docs/maquetas/lila.html)
+// es sobrio en las formas pero vivo: cabecera en degradado, sombras y un color
+// por alumno.
 // Las pantallas no llevan colores a mano: los toman de C, que da los del
 // tema elegido (por eso no pueden ir en `const`).
 
@@ -13,6 +15,7 @@ import 'package:flutter/services.dart';
 
 enum TemaApp {
   cuaderno('Cuaderno', 'El de siempre, con color'),
+  lila('Lila', 'Rosa y morado, con volumen'),
   oficina('Oficina', 'Sobrio, azul marino'),
   noche('Noche', 'Oscuro');
 
@@ -30,6 +33,7 @@ final temaElegido = ValueNotifier<TemaApp>(TemaApp.cuaderno);
 class Paleta {
   const Paleta({
     required this.sobrio,
+    this.vivo = false,
     required this.oscuro,
     required this.radio,
     required this.azul,
@@ -77,6 +81,10 @@ class Paleta {
 
   /// Sin adornos: tarjetas rectas, iconos de línea, pestañas subrayadas.
   final bool sobrio;
+
+  /// Sobrio, pero con volumen y colores (Lila): cabecera en bloque, sombras
+  /// suaves, un color por alumno, pestañas y recuadros rellenos.
+  final bool vivo;
   final bool oscuro;
 
   /// Lo redondas que son las tarjetas.
@@ -171,6 +179,62 @@ const paletas = <TemaApp, Paleta>{
       Color(0xFFD9534F), // rojo
       Color(0xFF7B55B8), // morado
     ],
+  ),
+  TemaApp.lila: Paleta(
+    sobrio: true,
+    vivo: true,
+    oscuro: false,
+    radio: 14,
+    azul: Color(0xFF5B3A82),
+    azulClaro: Color(0xFF5B3A82),
+    azulOscuro: Color(0xFFB84C85),
+    azulSuave: Color(0xFFEDE5F7),
+    amarillo: Color(0xFF6A4597),
+    amarilloSuave: Color(0xFFF0E7FA),
+    sobreAmarillo: Colors.white,
+    papel: Color(0xFFF7F4FB),
+    carta: Colors.white,
+    renglon: Color(0xFFEEE7F5),
+    tinta: Color(0xFFE6DDF0),
+    elegido: Color(0xFF6A4597),
+    texto: Color(0xFF2C2338),
+    suave: Color(0xFF6C6079),
+    campo: Color(0xFFF5F1FA),
+    campoBorde: Color(0xFFCDBFDD),
+    sobre: Colors.white,
+    barra: Colors.white,
+    barraTexto: Color(0xFF5B3A82),
+    barraSuave: Color(0xFF6C6079),
+    avatar: Color(0xFFEDE5F7),
+    avatarTexto: Color(0xFF5B3A82),
+    si: Color(0xFF29735A),
+    siFondo: Color(0xFFE3F2EC),
+    siBorde: Color(0xFFB0D6C7),
+    no: Color(0xFFB03A5E),
+    noFondo: Color(0xFFFBE6ED),
+    noBorde: Color(0xFFEDBBCB),
+    ambar: Color(0xFF96600F),
+    avisoFondo: Color(0xFFFBF0DB),
+    avisoTexto: Color(0xFF80540D),
+    parcialFondo: Color(0xFFF1F4DF),
+    parcialTexto: Color(0xFF55641F),
+    festivo: Color(0xFFFBE8CF),
+    festivoFuerte: Color(0xFFF3CB8E),
+    movida: Color(0xFF9466B8),
+    previsto: Color(0xFFBBB2C6),
+    sombra: Color(0x1F4B2E63),
+    mensaje: Color(0xFF4A3159),
+    alumnos: [
+      Color(0xFF7C5CBF),
+      Color(0xFFB27426),
+      Color(0xFF38857C),
+      Color(0xFFBF5089),
+      Color(0xFF5076BD),
+      Color(0xFF9E4E70),
+      Color(0xFF63844A),
+      Color(0xFF9460BA),
+    ],
+    separadores: [Color(0xFF6A4597)],
   ),
   TemaApp.oficina: Paleta(
     sobrio: true,
@@ -288,7 +352,11 @@ abstract final class C {
   static Paleta get _p => paletas[temaElegido.value]!;
 
   static bool get sobrio => _p.sobrio;
+  static bool get vivo => _p.vivo;
   static bool get oscuro => _p.oscuro;
+
+  /// Sin color ni volumen: Oficina y Noche.
+  static bool get plano => sobrio && !vivo;
   static double get radio => _p.radio;
 
   static Color get azul => _p.azul;
@@ -374,7 +442,7 @@ ThemeData temaApp() {
 /// Los iconos del móvil (hora, batería) sobre la barra de la app, y la barra
 /// de gestos de abajo, del color de la barra de secciones.
 SystemUiOverlayStyle barrasMovil({bool papel = false}) {
-  final claro = papel || !C.sobrio ? !C.oscuro : false;
+  final claro = papel ? !C.oscuro : C.barra.computeLuminance() > .5;
   return (claro ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
       .copyWith(
         systemNavigationBarColor: C.sobrio ? C.carta : C.barra,

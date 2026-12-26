@@ -182,16 +182,14 @@ class _Resumen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget caja(int n, String t, Color color, double giro) => Expanded(
-      child: Transform.rotate(
-        angle: C.sobrio ? 0 : giro * 3.1416 / 180,
+    Widget caja(int n, String t, Color color, Color fondo) => Expanded(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
-            color: C.carta,
+            color: C.vivo ? fondo : C.carta,
             borderRadius: BorderRadius.circular(C.radio),
-            border: Border.all(color: C.tinta, width: C.sobrio ? 1 : 1.5),
+            border: C.vivo ? null : Border.all(color: C.tinta, width: C.sobrio ? 1 : 1.5),
             boxShadow: C.sobrio
                 ? null
                 : const [
@@ -210,18 +208,24 @@ class _Resumen extends StatelessWidget {
                   color: color,
                 ),
               ),
-              Text(t, style: TextStyle(fontSize: 11.5, color: C.suave)),
+              Text(
+                t,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: C.vivo ? color : C.suave,
+                  fontWeight: C.vivo ? FontWeight.w700 : null,
+                ),
+              ),
             ],
           ),
         ),
-      ),
     );
     return Row(
       children: [
-        caja(previstos, 'en lista', C.texto, -1),
-        caja(asisten, 'asisten', C.si, 1.2),
-        caja(faltan, 'faltan', C.no, -1),
-        caja(sinMarcar, 'sin marcar', C.texto, .8),
+        caja(previstos, 'en lista', C.vivo ? C.azul : C.texto, C.azulSuave),
+        caja(asisten, 'asisten', C.si, C.siFondo),
+        caja(faltan, 'faltan', C.no, C.noFondo),
+        caja(sinMarcar, 'sin marcar', C.vivo ? C.avisoTexto : C.texto, C.avisoFondo),
       ],
     );
   }
@@ -314,7 +318,6 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
     final movidaAl = RegExp(r'\(Movida al (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     final movidaDel = RegExp(r'\(Clase movida del (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     return Pegatina(
-      indice: widget.indice,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

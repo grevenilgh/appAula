@@ -67,7 +67,55 @@ class _SeparadoresState extends State<Separadores> {
           child: Text('$n', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: texto)),
         );
 
-  /// En los temas sobrios: los nombres en fila, subrayado el elegido.
+  /// En Lila: fichas rellenas, la elegida en morado y las demás en rosa.
+  Widget _fichas() => Container(
+    margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.amarillo, width: 3))),
+    child: Row(
+      children: [
+        for (final (i, p) in widget.pestanas.indexed) ...[
+          if (i > 0) const SizedBox(width: 7),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _elegir(i),
+              child: Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: i == actual ? C.amarillo : const Color(0xFFF6E3EE),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      Text(
+                        p.texto,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14.5,
+                          color: i == actual ? C.sobre : const Color(0xFF8C3565),
+                        ),
+                      ),
+                      _cuenta(
+                        p.cuenta,
+                        fondo: i == actual ? C.sobre : const Color(0xFF8C3565),
+                        texto: i == actual ? C.amarillo : C.sobre,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  /// En Oficina y Noche: los nombres en fila, subrayado el elegido.
   Widget _sobrias() => Container(
     margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.tinta, width: 1.5))),
@@ -112,7 +160,7 @@ class _SeparadoresState extends State<Separadores> {
     if (C.sobrio) {
       return Column(
         children: [
-          _sobrias(),
+          C.vivo ? _fichas() : _sobrias(),
           Expanded(child: KeyedSubtree(key: ValueKey(actual), child: widget.hoja(actual))),
         ],
       );
