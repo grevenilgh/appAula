@@ -46,7 +46,7 @@ Maquetas en `docs/maquetas/` (`maqueta.html?t=e`; capturas en `capturas/`; el or
 página (degradado, borde de tinta, escuadra de marca de agua). **Todo en Nunito** (el usuario
 descartó la letra a mano Kalam, Baloo 2 y Poppins; capturas en `docs/capturas/opciones/`),
 amarillo de los carteles, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
-dura, un poco torcidas) y sin cinta adhesiva (estaba en las dos primeras; el usuario la quitó el 2026-12-21 porque parecía un fallo), barra de abajo con el botón activo
+dura; rectas: el usuario quitó la inclinación el 2026-12-26) y sin cinta adhesiva (estaba en las dos primeras; el usuario la quitó el 2026-12-21 porque parecía un fallo), barra de abajo con el botón activo
 como pegatina. Todo sale de `lib/estilo.dart` y `lib/piezas.dart`: las pantallas no llevan
 colores a mano.
 **Temas (2026-12-26):** ese estilo es el tema **Cuaderno** (el de por defecto). El usuario pidió
@@ -149,6 +149,7 @@ algo, mirarlo en los tres (`?tema=oficina|noche`). El logo es una aproximación 
 | `lib/datos/aula.dart` | Todos los datos en memoria y las reglas (`filasHoy`, `marcar`, `guardarDiario`…). Cuando haya Firebase, cada método guardará además en la nube |
 | `lib/datos/guardar.dart` | Todos los datos a JSON y de vuelta (`aulaATexto`, `cargarTexto`), con los nombres de las columnas |
 | `lib/datos/fichero.dart` | Mientras no hay Firebase: guarda los datos en `aula.json` del móvil (400 ms tras cada cambio y al salir) y los carga al abrir; sin fichero, el ejemplo. Ajustes → «Datos de prueba» vuelve al ejemplo. En el navegador no guarda |
+| `test/carga_test.dart` | Que recibir 3.000 clases sea inmediato (antes, 8 s en el PC: se buscaba cada fila en toda la lista). Al abrir se espera a las 10 colecciones enteras |
 | `lib/datos/nube.dart` | Sincronización con Firestore: una colección por tabla, un documento por fila (su ID); compara con lo último de la nube y escribe solo lo cambiado; lo que llega se pone en el aula. `Almacen` es interfaz (test con uno falso) |
 | `lib/datos/firebase.dart` | Lo que toca Firebase: entrar con Google (google_sign_in 7 + firebase_auth), `FirestoreAlmacen`, lista de correos `config/acceso.correos` |
 | `lib/datos/hoja.dart` | `cargarHoja()`: trae el JSON de la hoja (Excel pasado por `aula-app/local/excel-a-datos.js`) con las migraciones de la web: sesiones sin profesor → el primero; duraciones guardadas como fecha ('2026-05-01' = «1,5») → 1,5; matrículas/horarios de legado |

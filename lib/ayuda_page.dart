@@ -44,7 +44,6 @@ class AyudaPage extends StatelessWidget {
               ),
               for (final (i, (titulo, lineas)) in ayuda.indexed)
                 Pegatina(
-                  indice: i,
                   padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
                   child: Theme(
                     data: Theme.of(context).copyWith(dividerColor: Colors.transparent),

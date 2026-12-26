@@ -476,7 +476,6 @@ class _PanelDia extends StatelessWidget {
           ),
         if (gente.isNotEmpty)
           Pegatina(
-            indice: 1,
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
             child: Column(
               children: [
@@ -559,7 +558,6 @@ class _PanelDia extends StatelessWidget {
           ),
         if (ex.pendientes.isNotEmpty || ex.notas.isNotEmpty)
           Pegatina(
-            indice: 2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -182,9 +182,7 @@ class _Resumen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget caja(int n, String t, Color color, double giro) => Expanded(
-      child: Transform.rotate(
-        angle: C.sobrio ? 0 : giro * 3.1416 / 180,
+    Widget caja(int n, String t, Color color) => Expanded(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -214,14 +212,13 @@ class _Resumen extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
     return Row(
       children: [
-        caja(previstos, 'en lista', C.texto, -1),
-        caja(asisten, 'asisten', C.si, 1.2),
-        caja(faltan, 'faltan', C.no, -1),
-        caja(sinMarcar, 'sin marcar', C.texto, .8),
+        caja(previstos, 'en lista', C.texto),
+        caja(asisten, 'asisten', C.si),
+        caja(faltan, 'faltan', C.no),
+        caja(sinMarcar, 'sin marcar', C.texto),
       ],
     );
   }
@@ -314,7 +311,6 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
     final movidaAl = RegExp(r'\(Movida al (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     final movidaDel = RegExp(r'\(Clase movida del (\d\d/\d\d)\)').firstMatch(diarioTxt)?.group(1);
     return Pegatina(
-      indice: widget.indice,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

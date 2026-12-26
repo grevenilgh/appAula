@@ -2,7 +2,6 @@
 // de sección con subrayado de rotulador, círculo del alumno, botones, logo,
 // cabecera azul, hoja desde abajo y aviso.
 
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,24 +10,16 @@ import 'datos/aula.dart';
 import 'estilo.dart';
 import 'iconos.dart';
 
-/// Tarjeta con borde de tinta y sombra dura, un poquito torcida. (Sin cinta
-/// adhesiva: el usuario la quitó el 2026-12-21, parecía un fallo.)
+/// Tarjeta con borde de tinta y sombra dura. (Recta y sin cinta adhesiva: el
+/// usuario quitó la cinta el 2026-12-21 y la inclinación el 2026-12-26.)
 class Pegatina extends StatelessWidget {
   const Pegatina({
     super.key,
     required this.child,
-    this.indice = 0,
     this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
     this.fondo,
-    this.recta = false,
   });
   final Widget child;
-
-  /// Sin torcer (el horario: una cuadrícula torcida se ve rara).
-  final bool recta;
-
-  /// Posición en la lista: decide hacia dónde se tuerce.
-  final int indice;
   final EdgeInsets padding;
 
   /// Si no se da, el de las tarjetas.
@@ -36,8 +27,9 @@ class Pegatina extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tarjeta = Container(
+    return Container(
       width: double.infinity,
+      margin: EdgeInsets.only(bottom: C.sobrio ? 9 : 12),
       padding: padding,
       decoration: BoxDecoration(
         color: fondo ?? C.carta,
@@ -48,13 +40,6 @@ class Pegatina extends StatelessWidget {
             : [BoxShadow(color: C.sombra, offset: const Offset(2, 3))],
       ),
       child: child,
-    );
-    return Padding(
-      padding: EdgeInsets.only(bottom: C.sobrio ? 9 : 12),
-      child: Transform.rotate(
-        angle: recta || C.sobrio ? 0 : (indice.isEven ? -0.35 : 0.3) * pi / 180,
-        child: tarjeta,
-      ),
     );
   }
 }

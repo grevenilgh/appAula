@@ -10,7 +10,7 @@ import 'modelo.dart';
 
 /// Una colección: cómo sacar sus filas del aula, pasarlas a mapa y al revés.
 class Tabla<T> {
-  Tabla(this.nombre, this._filas, this._aMapa, this._deMapa, this._poner, this._quitar);
+  Tabla(this.nombre, this._filas, this._aMapa, this._deMapa, this._ponerVarias, this._quitar);
 
   /// Las tablas normales: una lista del aula.
   factory Tabla.lista(
@@ -25,13 +25,19 @@ class Tabla<T> {
       lista,
       aMapa,
       deMapa,
-      (a, x) {
+      (a, nuevas) {
+        // Dónde está cada fila, una sola vez para todas: buscarla de una en
+        // una hacía que abrir la app tardara segundos (miles × miles).
         final l = lista(a);
-        final i = l.indexWhere((e) => id(e) == id(x));
-        if (i >= 0) {
-          l[i] = x;
-        } else {
-          l.add(x);
+        final sitio = {for (final (i, e) in l.indexed) id(e): i};
+        for (final x in nuevas) {
+          final i = sitio[id(x)];
+          if (i != null) {
+            l[i] = x;
+          } else {
+            sitio[id(x)] = l.length;
+            l.add(x);
+          }
         }
       },
       (a, idQuitar) => lista(a).removeWhere((e) => id(e) == idQuitar),
@@ -42,7 +48,7 @@ class Tabla<T> {
   final Iterable<T> Function(Aula) _filas;
   final Map<String, Object?> Function(T) _aMapa;
   final T Function(Map<String, dynamic>) _deMapa;
-  final void Function(Aula, T) _poner;
+  final void Function(Aula, Iterable<T>) _ponerVarias;
   final void Function(Aula, String) _quitar;
 
   Iterable<T> lista(Aula a) => _filas(a);
@@ -53,8 +59,9 @@ class Tabla<T> {
     for (final x in lista(a)) aMapa(x as Object)['id'] as String: aMapa(x),
   };
 
-  /// Pone (o sustituye, por id) una fila.
-  void poner(Aula a, Map<String, dynamic> m) => _poner(a, _deMapa(m));
+  /// Pone (o sustituye, por id) filas; siempre todas las que haya juntas.
+  void ponerVarias(Aula a, Iterable<Map<String, dynamic>> filas) =>
+      _ponerVarias(a, [for (final m in filas) _deMapa(m)]);
 
   void quitar(Aula a, String id) => _quitar(a, id);
 }
@@ -250,7 +257,11 @@ final List<Tabla<Object>> tablas = [
     (a) => [for (final e in a.festivos.entries) (id: e.key, motivo: e.value)],
     (f) => {'id': f.id, 'motivo': f.motivo},
     (m) => (id: _s(m, 'id'), motivo: _s(m, 'motivo')),
-    (a, f) => a.festivos[f.id] = f.motivo,
+    (a, nuevas) {
+      for (final f in nuevas) {
+        a.festivos[f.id] = f.motivo;
+      }
+    },
     (a, id) => a.festivos.remove(id),
   ),
 ];
@@ -300,13 +311,11 @@ void cargarMapa(Aula a, Map<String, dynamic> d) {
     final filas = d[t.nombre];
     if (filas is Map) {
       // Formato antiguo de los festivos: fecha → motivo.
-      for (final e in filas.entries) {
-        t.poner(a, {'id': e.key, 'motivo': e.value});
-      }
+      t.ponerVarias(a, [
+        for (final e in filas.entries) {'id': e.key, 'motivo': e.value},
+      ]);
       continue;
     }
-    for (final m in (filas as List? ?? const [])) {
-      t.poner(a, m as Map<String, dynamic>);
-    }
+    t.ponerVarias(a, (filas as List? ?? const []).cast<Map<String, dynamic>>());
   }
 }

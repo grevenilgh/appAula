@@ -1,7 +1,6 @@
 // La pantalla principal: la sección elegida y la barra de abajo con las seis
 // secciones (Hoy, Mes, Alumnos, Exámenes, Pagos, Más).
 
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -205,10 +204,6 @@ class _Barra extends StatelessWidget {
                           width: 50,
                           height: 30,
                           alignment: Alignment.center,
-                          transform: i == actual && !C.sobrio
-                              ? (Matrix4.identity()..rotateZ(-3 * pi / 180))
-                              : Matrix4.identity(),
-                          transformAlignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: i == actual && !C.sobrio
                                 ? const Color(0xFFDBE8F7)

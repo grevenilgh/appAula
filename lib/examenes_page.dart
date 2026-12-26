@@ -195,7 +195,6 @@ class _Dia extends StatelessWidget {
     final pronto = dias <= 7;
     final d = fechaDe(fecha);
     return Pegatina(
-      indice: indice,
       fondo: pronto ? (C.sobrio ? C.carta : const Color(0xFFFFFBEA)) : C.carta,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

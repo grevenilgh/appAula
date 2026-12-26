@@ -121,7 +121,6 @@ class _InformesPageState extends State<InformesPage> {
                       )
                     else ...[
                       Pegatina(
-                        indice: 1,
                         child: SelectableText(texto, style: TextStyle(fontSize: 14, height: 1.45, color: C.texto)),
                       ),
                       Row(

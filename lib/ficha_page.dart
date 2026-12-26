@@ -233,7 +233,6 @@ class _Horario extends StatelessWidget {
         for (final p in aula.profesoresDe(idAlumno, curso)) (p, aula.horarioDe(idAlumno, p.id, curso)!),
       ];
       return Pegatina(
-        indice: 1,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -260,7 +259,6 @@ class _Horario extends StatelessWidget {
       onTap: () => editarHorario(context, aula, idAlumno: idAlumno, curso: curso),
       behavior: HitTestBehavior.opaque,
       child: Pegatina(
-        indice: 1,
         child: Column(
           children: [
             Row(
@@ -332,7 +330,6 @@ class _Asistencia extends StatelessWidget {
     }
     TextStyle cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
     return Pegatina(
-      indice: 2,
       child: Column(
         children: [
           Row(
@@ -415,7 +412,6 @@ class _Examenes extends StatelessWidget {
     final pendientes = aula.pendientesDe(idAlumno);
     final notas = aula.examenesDe(idAlumno);
     return Pegatina(
-      indice: 3,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -548,7 +544,6 @@ class _Sesiones extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = aula.sesionesDe(idAlumno).take(12).toList();
     return Pegatina(
-      indice: 4,
       child: l.isEmpty
           ? Text('Sin clases todavía.', style: TextStyle(color: C.suave))
           : Column(
@@ -628,7 +623,6 @@ class _Facturacion extends StatelessWidget {
     final pendiente = l.where((f) => !f.pagado).fold<num>(0, (t, f) => t + f.importeCalc);
     const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     return Pegatina(
-      indice: 5,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -712,7 +706,6 @@ class _NotasEval extends StatelessWidget {
     final filas = asigs.values.toList()..sort(comparaNombres);
     final cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
     return Pegatina(
-      indice: 4,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
