@@ -159,17 +159,32 @@ class _InicioState extends State<Inicio> {
   }
 }
 
+/// Los iconos de la barra en los temas sobrios (en Cuaderno, emojis).
+const _iconosSobrios = [
+  Icons.assignment_turned_in_outlined,
+  Icons.calendar_month_outlined,
+  Icons.schedule_outlined,
+  Icons.people_outline,
+  Icons.description_outlined,
+  Icons.payments_outlined,
+  Icons.menu,
+];
+
 class _Barra extends StatelessWidget {
   const _Barra({required this.actual, required this.onTap});
   final int actual;
   final ValueChanged<int> onTap;
 
+  Widget _icono(int i, String emoji) => C.sobrio
+      ? Icon(_iconosSobrios[i], size: 24, color: i == actual ? C.azul : C.suave)
+      : Text(emoji, style: const TextStyle(fontSize: 19));
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFFFFFDF7),
-        border: Border(top: BorderSide(color: C.tinta, width: 2)),
+      decoration: BoxDecoration(
+        color: C.sobrio ? C.carta : C.barra,
+        border: Border(top: BorderSide(color: C.tinta, width: C.sobrio ? 1 : 2)),
       ),
       child: SafeArea(
         top: false,
@@ -190,20 +205,20 @@ class _Barra extends StatelessWidget {
                           width: 50,
                           height: 30,
                           alignment: Alignment.center,
-                          transform: i == actual
+                          transform: i == actual && !C.sobrio
                               ? (Matrix4.identity()..rotateZ(-3 * pi / 180))
                               : Matrix4.identity(),
                           transformAlignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: i == actual
+                            color: i == actual && !C.sobrio
                                 ? const Color(0xFFDBE8F7)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: i == actual ? C.tinta : Colors.transparent,
+                              color: i == actual && !C.sobrio ? C.tinta : Colors.transparent,
                               width: 1.5,
                             ),
-                            boxShadow: i == actual
+                            boxShadow: i == actual && !C.sobrio
                                 ? const [
                                     BoxShadow(
                                       color: Color(0x401F3B60),
@@ -215,15 +230,9 @@ class _Barra extends StatelessWidget {
                           child: i == _secciones.length - 1
                               // «Más» lleva el puntito si hay versión nueva.
                               ? PuntoRojo(
-                                  child: Text(
-                                    icono,
-                                    style: const TextStyle(fontSize: 19),
-                                  ),
+                                  child: _icono(i, icono),
                                 )
-                              : Text(
-                                  icono,
-                                  style: const TextStyle(fontSize: 19),
-                                ),
+                              : _icono(i, icono),
                         ),
                         const SizedBox(height: 3),
                         // Siete secciones: si el nombre no cabe, encoge un poco.
@@ -281,7 +290,7 @@ class _Pronto extends StatelessWidget {
                     children: [
                       Text(icono, style: const TextStyle(fontSize: 40)),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Esta pantalla llega pronto',
                         style: TextStyle(
                           fontFamily: F.mano,

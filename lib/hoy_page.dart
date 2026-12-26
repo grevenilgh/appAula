@@ -93,7 +93,7 @@ class _HoyPageState extends State<HoyPage> {
                                 ? '😴 Fin de semana: nadie previsto'
                                 : 'Nadie previsto este día',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: F.mano,
                               fontSize: 20,
                               color: C.suave,
@@ -184,17 +184,19 @@ class _Resumen extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget caja(int n, String t, Color color, double giro) => Expanded(
       child: Transform.rotate(
-        angle: giro * 3.1416 / 180,
+        angle: C.sobrio ? 0 : giro * 3.1416 / 180,
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: C.tinta, width: 1.5),
-            boxShadow: const [
-              BoxShadow(color: Color(0x331F3B60), offset: Offset(1.5, 2)),
-            ],
+            color: C.carta,
+            borderRadius: BorderRadius.circular(C.radio),
+            border: Border.all(color: C.tinta, width: C.sobrio ? 1 : 1.5),
+            boxShadow: C.sobrio
+                ? null
+                : const [
+                    BoxShadow(color: Color(0x331F3B60), offset: Offset(1.5, 2)),
+                  ],
           ),
           child: Column(
             children: [
@@ -208,7 +210,7 @@ class _Resumen extends StatelessWidget {
                   color: color,
                 ),
               ),
-              Text(t, style: const TextStyle(fontSize: 11.5, color: C.suave)),
+              Text(t, style: TextStyle(fontSize: 11.5, color: C.suave)),
             ],
           ),
         ),
@@ -328,7 +330,7 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                       a.nombre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: F.mano,
                         fontWeight: FontWeight.w700,
                         fontSize: 18,
@@ -338,7 +340,7 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                     ),
                     Text(
                       meta,
-                      style: const TextStyle(fontSize: 12.5, color: C.suave),
+                      style: TextStyle(fontSize: 12.5, color: C.suave),
                     ),
                   ],
                 ),
@@ -377,7 +379,9 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                 padding: const EdgeInsets.fromLTRB(10, 2, 6, 2),
                 child: Row(
                   children: [
-                    const Text('✍️', style: TextStyle(fontSize: 16)),
+                    C.sobrio
+                        ? Icon(Icons.edit_outlined, size: 17, color: C.suave)
+                        : const Text('✍️', style: TextStyle(fontSize: 16)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: TextField(
@@ -385,7 +389,7 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                         minLines: 1,
                         maxLines: 6,
                         textCapitalization: TextCapitalization.sentences,
-                        style: const TextStyle(fontSize: 14, color: C.texto),
+                        style: TextStyle(fontSize: 14, color: C.texto),
                         decoration: const InputDecoration(
                           hintText: '¿Qué ha trabajado?',
                           border: InputBorder.none,
@@ -405,14 +409,14 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: C.amarillo,
-                          borderRadius: BorderRadius.circular(8),
+                          color: C.sobrio ? C.carta : C.amarillo,
+                          borderRadius: BorderRadius.circular(C.sobrio ? 6 : 8),
                         ),
                         child: Text(
                           horasTexto(horas),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: C.tinta,
+                            color: C.sobrio ? C.texto : C.tinta,
                             fontSize: 13,
                           ),
                         ),
@@ -430,7 +434,7 @@ class _TarjetaHoyState extends State<TarjetaHoy> {
                   child: BotonMarca(
                     texto: 'Guardar',
                     color: C.azul,
-                    fondo: Colors.white,
+                    fondo: C.carta,
                     borde: C.azul,
                     activo: true,
                     onTap: _guardar,
@@ -453,26 +457,6 @@ class _BotonNoPrevisto extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 4),
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: C.amarillo,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: C.tinta, width: 2),
-          boxShadow: const [BoxShadow(color: C.tinta, offset: Offset(2, 3))],
-        ),
-        child: const Text(
-          '＋ Alumno no previsto',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 15,
-            color: C.tinta,
-          ),
-        ),
-      ),
-    ),
+    child: BotonGrande(texto: '＋ Alumno no previsto', onTap: onTap),
   );
 }

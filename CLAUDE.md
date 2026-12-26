@@ -48,7 +48,15 @@ descartó la letra a mano Kalam, Baloo 2 y Poppins; capturas en `docs/capturas/o
 amarillo de los carteles, **fondo de papel con renglones**, tarjetas como **pegatinas** (borde de tinta, sombra
 dura, un poco torcidas) y sin cinta adhesiva (estaba en las dos primeras; el usuario la quitó el 2026-12-21 porque parecía un fallo), barra de abajo con el botón activo
 como pegatina. Todo sale de `lib/estilo.dart` y `lib/piezas.dart`: las pantallas no llevan
-colores a mano. El logo es una aproximación dibujada; falta el logo real del aula.
+colores a mano.
+**Temas (2026-12-26):** ese estilo es el tema **Cuaderno** (el de por defecto). El usuario pidió
+otros más profesionales y eligió **Oficina** (azul marino) y **Noche** (oscuro) entre cuatro
+(`docs/maquetas/temas.html`; descartados Grafito y Salvia). Se eligen en Ajustes → Tema y cada
+móvil recuerda el suyo. `C.xxx` da el color del tema elegido: **no puede ir en `const`**, ni
+guardarse en un `static final`. `C.sobrio` = sin adornos (tarjetas rectas, pestañas
+subrayadas, avatares iguales). Colores por su papel: `C.carta` (tarjetas, no `Colors.white`),
+`C.sobre` (letra sobre un relleno), `C.sobreAmarillo` (letra del botón principal). Al cambiar
+algo, mirarlo en los tres (`?tema=oficina|noche`). El logo es una aproximación dibujada; falta el logo real del aula.
 
 ## Plan acordado (por fases)
 
@@ -114,8 +122,12 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | Fichero | Qué es |
 |---|---|
 | `lib/main.dart` | Arranque. En el navegador: `?hoy=yyyy-MM-dd` fija el día y `?p=0..5` abre una sección (para capturas) |
-| `lib/estilo.dart` | Colores (`C`), letras (`F`), tema y el fondo de papel (`Papel`) |
-| `lib/piezas.dart` | `Pegatina`, `Cinta`, `TituloSeccion`, `Avatar`, `BotonMarca`, `Aviso`, `BordeDiscontinuo`, `Logo`, `Cabecera` (con `onVolver` y `accion`), `Campo`, `Opciones`, `BotonGrande`, `BotonChico`, `hoja()`, `aviso()`, `confirmar()`, `colorAlumno()`, `notaTexto()`, `fechaCorta()` |
+| `lib/estilo.dart` | Los temas (`TemaApp`, `Paleta`, `paletas`, `temaElegido`), colores del elegido (`C`), letras (`F`), `temaApp()`, `barrasMovil()` y el fondo (`Papel`) |
+| `lib/preferencias.dart` | Lo que recuerda este móvil (`preferencias.json`): quién eres y el tema; `elegirTema()` |
+| `lib/tema_page.dart` | `SelectorTema` (Ajustes): una muestra de cada tema |
+| `lib/iconos.dart` | `Icono` y `TextoIcono`: en los sobrios, el emoji que abre un botón o fila → icono de línea |
+| `tool/bajar-iconos.js` | Los demás emojis, en un trazo (Noto Emoji): volver a ejecutarlo si se usa un emoji nuevo (lo avisa `test/tema_test.dart`) |
+| `lib/piezas.dart` | `Pegatina`, `TituloSeccion`, `Avatar`, `BotonMarca`, `Aviso`, `BordeDiscontinuo`, `Logo`, `Cabecera` (con `onVolver` y `accion`: `AccionCabecera`), `Campo`, `Opciones`, `BotonGrande`, `BotonChico`, `hoja()`, `aviso()`, `confirmar()`, `colorAlumno()`, `notaTexto()`, `fechaCorta()` |
 | `lib/inicio.dart` | Barra de abajo (Hoy, Mes, Alumnos, Exámenes, Pagos, Más) y secciones «en construcción» |
 | `lib/hoy_page.dart` | Pasar lista: resumen, Asiste/Falta, lo trabajado + horas, examen cercano, alumno no previsto |
 | `lib/alumnos_page.dart` | Mis alumnos del curso (activos primero), buscador sin acentos, ＋ Nuevo |
@@ -140,7 +152,7 @@ colores a mano. El logo es una aproximación dibujada; falta el logo real del au
 | `lib/datos/nube.dart` | Sincronización con Firestore: una colección por tabla, un documento por fila (su ID); compara con lo último de la nube y escribe solo lo cambiado; lo que llega se pone en el aula. `Almacen` es interfaz (test con uno falso) |
 | `lib/datos/firebase.dart` | Lo que toca Firebase: entrar con Google (google_sign_in 7 + firebase_auth), `FirestoreAlmacen`, lista de correos `config/acceso.correos` |
 | `lib/datos/hoja.dart` | `cargarHoja()`: trae el JSON de la hoja (Excel pasado por `aula-app/local/excel-a-datos.js`) con las migraciones de la web: sesiones sin profesor → el primero; duraciones guardadas como fecha ('2026-05-01' = «1,5») → 1,5; matrículas/horarios de legado |
-| `lib/arranque.dart` | En el móvil: entrar con Google → cargar de la nube → «¿Quién eres?» (se guarda en `preferencias.json` del móvil) → la app; «Esta cuenta no tiene acceso» si no está en la lista |
+| `lib/arranque.dart` | En el móvil: entrar con Google → cargar de la nube → «¿Quién eres?» (lo recuerda `preferencias.dart`) → la app; «Esta cuenta no tiene acceso» si no está en la lista |
 | `lib/nube_ajustes.dart` | Ajustes con Firebase: traer de la hoja (elegir fichero, resumen, sustituye todo), usuarios con acceso, cerrar sesión |
 | `lib/datos/ejemplo.dart` | Datos inventados |
 | `test/aula_test.dart` | Tests de las reglas |

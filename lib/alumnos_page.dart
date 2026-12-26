@@ -52,14 +52,14 @@ class _AlumnosPageState extends State<AlumnosPage> {
           const SizedBox(height: 10),
           BotonGrande(
             texto: '📥 Traer del curso anterior',
-            color: Colors.white,
+            color: C.carta,
             onTap: () => Navigator.pop(c, 'traer'),
           ),
           if (otros.isNotEmpty) ...[
             const SizedBox(height: 10),
             BotonGrande(
               texto: '🤝 Alumno de otro profesor',
-              color: Colors.white,
+              color: C.carta,
               onTap: () => Navigator.pop(c, 'compartir'),
             ),
           ],
@@ -95,7 +95,7 @@ class _AlumnosPageState extends State<AlumnosPage> {
               lista.isEmpty
                   ? 'No queda nadie del curso anterior por traer.'
                   : 'Desmarca a los que NO siguen. Se traen su tarifa, su curso del año pasado (para que lo corrijas) y su horario contigo.',
-              style: const TextStyle(color: C.suave),
+              style: TextStyle(color: C.suave),
             ),
             for (final a in lista)
               CheckboxListTile(
@@ -144,7 +144,7 @@ class _AlumnosPageState extends State<AlumnosPage> {
                 ],
               ),
               const SizedBox(height: 8),
-              if (lista.isEmpty) const Text('Ya tienes a todos sus alumnos.', style: TextStyle(color: C.suave)),
+              if (lista.isEmpty) Text('Ya tienes a todos sus alumnos.', style: TextStyle(color: C.suave)),
               for (final a in lista)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -197,7 +197,7 @@ class _AlumnosPageState extends State<AlumnosPage> {
                               hintText: '🔍 Buscar alumno…',
                               isDense: true,
                               filled: true,
-                              fillColor: Colors.white,
+                              fillColor: C.carta,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 12,
@@ -211,14 +211,14 @@ class _AlumnosPageState extends State<AlumnosPage> {
                                     ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(22),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: C.tinta,
                                   width: 1.5,
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(22),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: C.azul,
                                   width: 2,
                                 ),
@@ -229,7 +229,7 @@ class _AlumnosPageState extends State<AlumnosPage> {
                         const SizedBox(width: 10),
                         BotonMarca(
                           texto: '＋ Nuevo',
-                          color: C.tinta,
+                          color: C.sobreAmarillo,
                           fondo: C.amarillo,
                           borde: C.tinta,
                           activo: false,
@@ -247,7 +247,7 @@ class _AlumnosPageState extends State<AlumnosPage> {
                                 ? 'Aún no hay alumnos este curso'
                                 : 'Nadie se llama así',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: F.mano,
                               fontSize: 19,
                               color: C.suave,
@@ -329,7 +329,7 @@ class _FilaAlumno extends StatelessWidget {
                         if (aula.esTodos) '🧑‍🏫 ${aula.profesoresDe(alumno.id, curso).map((p) => p.nombre).join(', ')}',
                         if (dias.isNotEmpty) dias,
                       ].where((s) => s.isNotEmpty).join(' · '),
-                      style: const TextStyle(fontSize: 12.5, color: C.suave),
+                      style: TextStyle(fontSize: 12.5, color: C.suave),
                     ),
                   ],
                 ),
@@ -341,13 +341,13 @@ class _FilaAlumno extends StatelessWidget {
                     color: C.campo,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Baja',
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: C.suave),
                   ),
                 ),
               const SizedBox(width: 4),
-              const Text('›', style: TextStyle(fontSize: 24, color: C.suave)),
+              Text('›', style: TextStyle(fontSize: 24, color: C.suave)),
             ],
           ),
         ),

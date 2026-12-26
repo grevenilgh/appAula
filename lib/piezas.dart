@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import 'datos/aula.dart';
 import 'estilo.dart';
+import 'iconos.dart';
 
 /// Tarjeta con borde de tinta y sombra dura, un poquito torcida. (Sin cinta
 /// adhesiva: el usuario la quitó el 2026-12-21, parecía un fallo.)
@@ -18,7 +19,7 @@ class Pegatina extends StatelessWidget {
     required this.child,
     this.indice = 0,
     this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
-    this.fondo = Colors.white,
+    this.fondo,
     this.recta = false,
   });
   final Widget child;
@@ -29,7 +30,9 @@ class Pegatina extends StatelessWidget {
   /// Posición en la lista: decide hacia dónde se tuerce.
   final int indice;
   final EdgeInsets padding;
-  final Color fondo;
+
+  /// Si no se da, el de las tarjetas.
+  final Color? fondo;
 
   @override
   Widget build(BuildContext context) {
@@ -37,17 +40,19 @@ class Pegatina extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: fondo,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: C.tinta, width: 1.5),
-        boxShadow: const [BoxShadow(color: C.sombra, offset: Offset(2, 3))],
+        color: fondo ?? C.carta,
+        borderRadius: BorderRadius.circular(C.radio),
+        border: Border.all(color: C.tinta, width: C.sobrio ? 1 : 1.5),
+        boxShadow: C.sobrio
+            ? null
+            : [BoxShadow(color: C.sombra, offset: const Offset(2, 3))],
       ),
       child: child,
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: C.sobrio ? 9 : 12),
       child: Transform.rotate(
-        angle: recta ? 0 : (indice.isEven ? -0.35 : 0.3) * pi / 180,
+        angle: recta || C.sobrio ? 0 : (indice.isEven ? -0.35 : 0.3) * pi / 180,
         child: tarjeta,
       ),
     );
@@ -65,24 +70,25 @@ class TituloSeccion extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        TextoIcono(
           texto,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: F.mano,
             fontWeight: FontWeight.w700,
-            fontSize: 21,
+            fontSize: C.sobrio ? 18 : 21,
             height: 1.1,
-            color: C.azul,
+            color: C.sobrio ? C.texto : C.azul,
           ),
         ),
-        Container(
-          width: 74,
-          height: 7,
-          decoration: BoxDecoration(
-            color: C.amarillo.withValues(alpha: .85),
-            borderRadius: BorderRadius.circular(4),
+        if (!C.sobrio)
+          Container(
+            width: 74,
+            height: 7,
+            decoration: BoxDecoration(
+              color: C.amarillo.withValues(alpha: .85),
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
-        ),
       ],
     ),
   );
@@ -106,21 +112,24 @@ class Avatar extends StatelessWidget {
     height: tam,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: color,
+      // En los temas sobrios, todos iguales: el color no dice nada.
+      color: C.sobrio ? C.avatar : color,
       shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: 2.5),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x4D1F3B60),
-          blurRadius: 5,
-          offset: Offset(0, 2),
-        ),
-      ],
+      border: C.sobrio ? null : Border.all(color: Colors.white, width: 2.5),
+      boxShadow: C.sobrio
+          ? null
+          : const [
+              BoxShadow(
+                color: Color(0x4D1F3B60),
+                blurRadius: 5,
+                offset: Offset(0, 2),
+              ),
+            ],
     ),
     child: Text(
       iniciales,
       style: TextStyle(
-        color: Colors.white,
+        color: C.sobrio ? C.avatarTexto : Colors.white,
         fontWeight: FontWeight.w800,
         fontSize: tam * .36,
       ),
@@ -145,7 +154,22 @@ class BotonMarca extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) {
+    // Sobrio: relleno si está marcado o es el botón principal; si no, solo
+    // el contorno en gris.
+    final lleno = activo || fondo == C.amarillo;
+    final relleno = activo
+        ? color
+        : (C.sobrio && !lleno ? C.carta : fondo);
+    final linea = activo
+        ? color
+        : !C.sobrio
+        ? borde
+        : (lleno ? fondo : C.campoBorde);
+    final letra = activo
+        ? C.sobre
+        : (C.sobrio && !lleno ? C.suave : color);
+    return GestureDetector(
     onTap: onTap,
     behavior: HitTestBehavior.opaque,
     child: AnimatedContainer(
@@ -153,21 +177,23 @@ class BotonMarca extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: activo ? color : fondo,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: activo ? color : borde, width: 2),
-        boxShadow: const [
-          BoxShadow(color: Color(0x401F3B60), offset: Offset(1.5, 2)),
-        ],
+        color: relleno,
+        borderRadius: BorderRadius.circular(C.sobrio ? C.radio : 20),
+        border: Border.all(color: linea, width: C.sobrio ? 1 : 2),
+        boxShadow: C.sobrio
+            ? null
+            : const [
+                BoxShadow(color: Color(0x401F3B60), offset: Offset(1.5, 2)),
+              ],
       ),
       // Centrado si le dan ancho; si no, del tamaño del texto (no a lo ancho).
       child: Center(
         widthFactor: 1,
         heightFactor: 1,
-        child: Text(
+        child: TextoIcono(
           texto,
           style: TextStyle(
-            color: activo ? Colors.white : color,
+            color: letra,
             fontWeight: FontWeight.w800,
             fontSize: 14,
           ),
@@ -175,6 +201,7 @@ class BotonMarca extends StatelessWidget {
       ),
     ),
   );
+  }
 }
 
 /// Etiqueta de aviso amarilla («📝 Examen de Inglés mañana»).
@@ -192,7 +219,7 @@ class Aviso extends StatelessWidget {
     ),
     child: Text(
       texto,
-      style: const TextStyle(
+      style: TextStyle(
         color: C.avisoTexto,
         fontWeight: FontWeight.w700,
         fontSize: 12.5,
@@ -206,18 +233,26 @@ class BordeDiscontinuo extends StatelessWidget {
   const BordeDiscontinuo({
     super.key,
     required this.child,
-    this.color = C.campoBorde,
+    this.color,
     this.radio = 10,
-    this.fondo = C.campo,
+    this.fondo,
   });
   final Widget child;
-  final Color color;
+  final Color? color;
   final double radio;
-  final Color fondo;
+  final Color? fondo;
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(painter: _Discontinuo(color, radio, fondo), child: child);
+      CustomPaint(
+        // En los sobrios, el campo es liso, sin borde.
+        painter: _Discontinuo(
+          color ?? (C.sobrio ? Colors.transparent : C.campoBorde),
+          C.sobrio ? C.radio - 2 : radio,
+          fondo ?? C.campo,
+        ),
+        child: child,
+      );
 }
 
 class _Discontinuo extends CustomPainter {
@@ -256,12 +291,15 @@ class Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(tam), painter: _Escuadra(color));
+      CustomPaint(
+        size: Size.square(tam),
+        painter: _Escuadra(color, C.sobrio ? color : C.amarillo),
+      );
 }
 
 class _Escuadra extends CustomPainter {
-  _Escuadra(this.color);
-  final Color color;
+  _Escuadra(this.color, this.raya);
+  final Color color, raya;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -286,23 +324,20 @@ class _Escuadra extends CustomPainter {
       Offset(20 * k, 90 * k),
       Offset(84 * k, 90 * k),
       linea
-        ..color = C.amarillo
+        ..color = raya
         ..strokeWidth = 3 * k,
     );
   }
 
   @override
-  bool shouldRepaint(_Escuadra old) => old.color != color;
+  bool shouldRepaint(_Escuadra old) =>
+      old.color != color || old.raya != raya;
 }
 
-/// La cabecera azul de todas las pantallas: logo, profesor, título y, si se
-/// pasan, flechas para ir atrás y adelante.
-/// Diseño de la cabecera. El usuario eligió el 2 (2026-12-20): barra de la
-/// app clara sobre el papel y la cabecera azul de la página aparte, para que
-/// se distingan. Los otros, por si se quiere volver a mirar (?cab= en el
-/// navegador): 0 = todo en un bloque azul, 1 = barra oscura + pestaña de carpeta.
-int estiloCabecera = 2;
-
+/// La cabecera de todas las pantallas: la barra de la app (logo, profesor y
+/// curso) y, aparte, la de la página: título y, si se pasan, flechas para ir
+/// atrás y adelante. En Cuaderno, un bloque azul (la eligió el usuario el
+/// 2026-12-20); en los temas sobrios, el título sobre el fondo.
 class Cabecera extends StatelessWidget {
   const Cabecera({
     super.key,
@@ -324,24 +359,23 @@ class Cabecera extends StatelessWidget {
   /// Botón a la derecha del título (p. ej. «✏️ Editar»).
   final Widget? accion;
 
-  static const _degradado = LinearGradient(
+  static LinearGradient get _degradado => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [C.azulClaro, C.azulOscuro],
   );
 
   /// La barra de la app: logo, «Aula de estudio», profesor y curso, y el
-  /// círculo amarillo. `claro` = sobre fondo claro (letras oscuras).
-  Widget _barraApp(BuildContext context, {bool claro = false}) {
+  /// círculo amarillo.
+  Widget _barraApp(BuildContext context) {
     final aula = AulaScope.maybeOf(context);
     final nombre = aula?.profesor?.nombre ?? profesor;
     final linea = aula == null
         ? nombre
         : '$nombre · curso ${etiquetaCurso(aula.curso)}${aula.soloLectura ? ' · solo consulta' : ''}';
-    final tinta = claro ? C.azul : Colors.white;
     return Row(
       children: [
-        Logo(tam: claro ? 32 : 38, color: tinta),
+        Logo(tam: 32, color: C.barraTexto),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -352,9 +386,9 @@ class Cabecera extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: F.mano,
                   fontWeight: FontWeight.w700,
-                  fontSize: claro ? 19 : 22,
+                  fontSize: 19,
                   height: 1.05,
-                  color: tinta,
+                  color: C.barraTexto,
                 ),
               ),
               Text(
@@ -364,8 +398,8 @@ class Cabecera extends StatelessWidget {
                   fontSize: 13,
                   height: 1.1,
                   color: aula?.soloLectura ?? false
-                      ? (claro ? C.avisoTexto : C.amarillo)
-                      : (claro ? C.suave : const Color(0xDDFFFFFF)),
+                      ? (C.sobrio ? C.barraTexto : C.avisoTexto)
+                      : C.barraSuave,
                 ),
               ),
             ],
@@ -380,18 +414,15 @@ class Cabecera extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: C.amarillo,
+              color: C.sobrio ? C.barraTexto : C.amarillo,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: claro ? C.tinta : Colors.white,
-                width: 2,
-              ),
+              border: C.sobrio ? null : Border.all(color: C.tinta, width: 2),
             ),
             child: Text(
               nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w800,
-                color: C.tinta,
+                color: C.sobrio ? C.barra : C.sobreAmarillo,
               ),
             ),
           ),
@@ -401,19 +432,19 @@ class Cabecera extends StatelessWidget {
   }
 
   /// La parte de la página: «‹ Volver», título, subtítulo y botones.
-  Widget _pagina({bool conTitulo = true, bool conVolver = true}) => Column(
+  Widget _pagina() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if (conVolver && onVolver != null)
+      if (onVolver != null)
         GestureDetector(
           onTap: onVolver,
           behavior: HitTestBehavior.opaque,
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.only(bottom: 2),
             child: Text(
               '‹ Volver',
               style: TextStyle(
-                color: Color(0xE6FFFFFF),
+                color: C.sobrio ? C.azul : const Color(0xE6FFFFFF),
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
               ),
@@ -429,24 +460,23 @@ class Cabecera extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (conTitulo)
-                    Text(
+                  Text(
                       titulo,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: F.mano,
                         fontWeight: FontWeight.w700,
-                        fontSize: 30,
+                        fontSize: C.sobrio ? 26 : 30,
                         height: 1.15,
-                        color: Colors.white,
+                        color: C.sobrio ? C.texto : Colors.white,
                       ),
                     ),
                   Text(
                     sub,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
-                      color: Color(0xE6FFFFFF),
+                      color: C.sobrio ? C.suave : const Color(0xE6FFFFFF),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -456,10 +486,11 @@ class Cabecera extends StatelessWidget {
           ),
           ?accion,
           if (onAtras != null || onAdelante != null) ...[
-            Transform.rotate(
-              angle: .2,
-              child: const Text('✏️', style: TextStyle(fontSize: 24)),
-            ),
+            if (!C.sobrio)
+              Transform.rotate(
+                angle: .2,
+                child: const Text('✏️', style: TextStyle(fontSize: 24)),
+              ),
             const SizedBox(width: 8),
             _Flecha('‹', onAtras),
             const SizedBox(width: 6),
@@ -483,167 +514,95 @@ class Cabecera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final arriba = MediaQuery.paddingOf(context).top;
-    switch (estiloCabecera) {
-      case 1:
-        // Barra de la app oscura; la página, como una carpeta con su pestaña.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: barrasMovil(),
+      child: Container(
+        color: C.papel,
+        child: Column(
           children: [
             Container(
-              color: const Color(0xFF14305A),
               padding: EdgeInsets.fromLTRB(16, arriba + 6, 16, 8),
+              decoration: BoxDecoration(
+                color: C.barra,
+                border: C.sobrio
+                    ? null
+                    : Border(bottom: BorderSide(color: C.tinta, width: 2)),
+              ),
               child: _barraApp(context),
             ),
-            Container(
-              color: C.papel,
-              padding: const EdgeInsets.only(top: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // La pestaña de la carpeta, con el título; «‹ Volver» al lado.
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Flexible(
-                        child: Container(
-                          margin: const EdgeInsets.only(left: 12),
-                          padding: const EdgeInsets.fromLTRB(18, 6, 22, 2),
-                          decoration: const BoxDecoration(
-                            color: C.azulClaro,
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(14),
-                            ),
-                          ),
-                          child: Text(
-                            titulo,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontFamily: F.mano,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 28,
-                              height: 1.15,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (onVolver != null)
-                        GestureDetector(
-                          onTap: onVolver,
-                          behavior: HitTestBehavior.opaque,
-                          child: const Padding(
-                            padding: EdgeInsets.fromLTRB(14, 0, 16, 8),
-                            child: Text(
-                              '‹ Volver',
-                              style: TextStyle(
-                                color: C.azul,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  Container(
-                    width: double.infinity,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [C.azulClaro, C.azulOscuro],
-                      ),
-                      borderRadius: BorderRadius.only(
-                        topRight: Radius.circular(16),
-                        bottomLeft: Radius.circular(22),
-                        bottomRight: Radius.circular(22),
-                      ),
+            if (C.sobrio)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: _pagina(),
+              )
+            else
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  gradient: _degradado,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: C.tinta, width: 2),
+                  boxShadow: [
+                    BoxShadow(color: C.tinta, offset: const Offset(2, 3)),
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    _marcaDeAgua(top: -50),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                      child: _pagina(),
                     ),
-                    child: Stack(
-                      children: [
-                        _marcaDeAgua(top: -60),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-                          child: _pagina(conTitulo: false, conVolver: false),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
-        );
-      case 2:
-        // Barra de la app clara sobre el papel; la página, un bloque azul aparte.
-        // Iconos de arriba oscuros, para que se vean sobre lo claro.
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.dark,
-          child: Container(
-            color: C.papel,
-            child: Column(
-              children: [
-                Container(
-                  padding: EdgeInsets.fromLTRB(16, arriba + 6, 16, 8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFFDF7),
-                    border: Border(
-                      bottom: BorderSide(color: C.tinta, width: 2),
-                    ),
-                  ),
-                  child: _barraApp(context, claro: true),
-                ),
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    gradient: _degradado,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: C.tinta, width: 2),
-                    boxShadow: const [
-                      BoxShadow(color: C.tinta, offset: Offset(2, 3)),
-                    ],
-                  ),
-                  child: Stack(
-                    children: [
-                      _marcaDeAgua(top: -50),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                        child: _pagina(),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-    }
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-        gradient: _degradado,
+        ),
       ),
-      child: Stack(
-        children: [
-          _marcaDeAgua(),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, arriba + 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _barraApp(context),
-                const SizedBox(height: 10),
-                _pagina(),
-              ],
-            ),
-          ),
-        ],
+    );
+  }
+}
+
+/// Botón a la derecha del título («✏️ Editar», «🖨 Imprimir»).
+class AccionCabecera extends StatelessWidget {
+  const AccionCabecera({super.key, required this.texto, required this.onTap});
+  final String texto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _EnCabecera(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      child: TextoIcono(
+        texto,
+        style: TextStyle(
+          color: C.sobrio ? C.texto : Colors.white,
+          fontWeight: FontWeight.w800,
+        ),
       ),
+    ),
+  );
+}
+
+/// El fondo de los botones de la cabecera.
+class _EnCabecera extends StatelessWidget {
+  const _EnCabecera({required this.onTap, required this.child});
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(C.sobrio ? C.radio : 10),
+      side: C.sobrio ? BorderSide(color: C.tinta) : BorderSide.none,
+    );
+    return Material(
+      color: C.sobrio ? C.carta : Colors.white.withValues(alpha: .18),
+      shape: forma,
+      child: InkWell(onTap: onTap, customBorder: forma, child: child),
     );
   }
 }
@@ -654,24 +613,19 @@ class _Flecha extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white.withValues(alpha: .18),
-    borderRadius: BorderRadius.circular(10),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: SizedBox(
-        width: 40,
-        height: 38,
-        child: Center(
-          child: Text(
-            texto,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              height: 1,
-            ),
+  Widget build(BuildContext context) => _EnCabecera(
+    onTap: onTap,
+    child: SizedBox(
+      width: 40,
+      height: 38,
+      child: Center(
+        child: Text(
+          texto,
+          style: TextStyle(
+            color: C.sobrio ? C.texto : Colors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            height: 1,
           ),
         ),
       ),
@@ -688,9 +642,9 @@ Future<T?> hoja<T>(
   context: context,
   isScrollControlled: true,
   backgroundColor: C.papel,
-  shape: const RoundedRectangleBorder(
+  shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    side: BorderSide(color: C.tinta, width: 1.5),
+    side: BorderSide(color: C.tinta, width: C.sobrio ? 1 : 1.5),
   ),
   builder: (c) => SafeArea(
     child: ConstrainedBox(
@@ -734,9 +688,12 @@ void aviso(BuildContext context, String texto) {
       SnackBar(
         content: Text(
           texto,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
         ),
-        backgroundColor: C.tinta,
+        backgroundColor: C.mensaje,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -771,7 +728,7 @@ class Campo extends StatelessWidget {
       children: [
         Text(
           etiqueta,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 12.5,
             color: C.suave,
@@ -785,27 +742,27 @@ class Campo extends StatelessWidget {
           maxLines: lineas == 1 ? 1 : 8,
           autofocus: autofocus,
           textCapitalization: mayusculas,
-          style: const TextStyle(fontSize: 15, color: C.texto),
+          style: TextStyle(fontSize: 15, color: C.texto),
           decoration: InputDecoration(
             hintText: pista,
             isDense: true,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: C.carta,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 11,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: C.tinta, width: 1.5),
+              borderSide: BorderSide(color: C.tinta, width: 1.5),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: C.campoBorde, width: 1.5),
+              borderSide: BorderSide(color: C.campoBorde, width: 1.5),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: C.azul, width: 2),
+              borderSide: BorderSide(color: C.azul, width: 2),
             ),
           ),
         ),
@@ -831,8 +788,8 @@ class Opciones<T> extends StatelessWidget {
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
       color: C.campo,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: C.tinta, width: 1.5),
+      borderRadius: BorderRadius.circular(C.radio),
+      border: Border.all(color: C.tinta, width: C.sobrio ? 1 : 1.5),
     ),
     child: Row(
       children: [
@@ -846,9 +803,11 @@ class Opciones<T> extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: e.key == actual ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: e.key == actual
+                  color: e.key == actual
+                      ? (C.sobrio ? C.azul : C.carta)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(C.sobrio ? C.radio - 2 : 9),
+                  boxShadow: e.key == actual && !C.sobrio
                       ? const [
                           BoxShadow(color: Color(0x261F3B60), blurRadius: 4),
                         ]
@@ -859,7 +818,9 @@ class Opciones<T> extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13.5,
-                    color: e.key == actual ? C.texto : C.suave,
+                    color: e.key == actual
+                        ? (C.sobrio ? C.sobre : C.texto)
+                        : C.suave,
                   ),
                 ),
               ),
@@ -876,38 +837,53 @@ class BotonGrande extends StatelessWidget {
     super.key,
     required this.texto,
     required this.onTap,
-    this.color = C.amarillo,
-    this.colorTexto = C.tinta,
+    this.color,
+    this.colorTexto,
   });
   final String texto;
   final VoidCallback? onTap;
-  final Color color, colorTexto;
+
+  /// Sin color es el principal (amarillo en Cuaderno).
+  final Color? color, colorTexto;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) {
+    final letra =
+        colorTexto ??
+        (color == null || !C.sobrio ? C.sobreAmarillo : C.texto);
+    return GestureDetector(
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
       decoration: BoxDecoration(
-        color: onTap == null ? C.campo : color,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: C.tinta, width: 2),
-        boxShadow: const [BoxShadow(color: C.tinta, offset: Offset(2, 3))],
+        color: onTap == null ? C.campo : (color ?? C.amarillo),
+        borderRadius: BorderRadius.circular(C.sobrio ? C.radio : 24),
+        border: C.sobrio
+            ? Border.all(
+                color: color == C.carta
+                    ? C.campoBorde
+                    : (color ?? C.amarillo),
+              )
+            : Border.all(color: C.tinta, width: 2),
+        boxShadow: C.sobrio
+            ? null
+            : [BoxShadow(color: C.tinta, offset: const Offset(2, 3))],
       ),
       // A lo ancho, pero con su altura (no se estira si le sobra sitio).
       child: Center(
         heightFactor: 1,
-        child: Text(
+        child: TextoIcono(
           texto,
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 15,
-            color: onTap == null ? C.suave : colorTexto,
+            color: onTap == null ? C.suave : letra,
           ),
         ),
       ),
     ),
   );
+  }
 }
 
 /// Botón pequeño de contorno (acciones dentro de tarjetas).
@@ -923,9 +899,12 @@ class BotonChico extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: C.tinta, width: 1.5),
+        color: C.carta,
+        borderRadius: BorderRadius.circular(C.sobrio ? C.radio : 10),
+        border: Border.all(
+          color: C.sobrio ? C.campoBorde : C.tinta,
+          width: C.sobrio ? 1 : 1.5,
+        ),
       ),
       // Centrado si le dan ancho (Expanded); si no, del tamaño del texto.
       child: Center(
@@ -933,7 +912,7 @@ class BotonChico extends StatelessWidget {
         heightFactor: 1,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
+          child: TextoIcono(
             texto,
             maxLines: 1,
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
@@ -958,7 +937,7 @@ Future<bool> confirmar(
           Expanded(
             child: BotonGrande(
               texto: 'Cancelar',
-              color: Colors.white,
+              color: C.carta,
               onTap: () => Navigator.pop(c, false),
             ),
           ),
@@ -1030,7 +1009,7 @@ Future<void> elegirProfesorYCurso(
     builder: (c, _) => ListView(
       shrinkWrap: true,
       children: [
-        const Text(
+        Text(
           '¿Quién eres?',
           style: TextStyle(fontWeight: FontWeight.w800, color: C.suave),
         ),
@@ -1047,12 +1026,12 @@ Future<void> elegirProfesorYCurso(
               ),
             if (aula.profesores.length > 1)
               ChoiceChip(
-                label: const Text('👥 Todos'),
+                label: const TextoIcono('👥 Todos'),
                 selected: aula.esTodos,
                 onSelected: (_) => aula.elegirProfesor(Aula.todos),
               ),
             ActionChip(
-              label: const Text('＋ Otro profesor'),
+              label: const TextoIcono('＋ Otro profesor'),
               onPressed: () async {
                 final t = TextEditingController();
                 await hoja<void>(
@@ -1085,13 +1064,13 @@ Future<void> elegirProfesorYCurso(
           ],
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Cada profesor ve sus alumnos y apunta sus clases. Pagos e informes cuentan las de todos. '
           '«Todos» junta a todos los profesores: solo para consultar y para cobrar en Pagos.',
           style: TextStyle(fontSize: 12.5, color: C.suave),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Curso',
           style: TextStyle(fontWeight: FontWeight.w800, color: C.suave),
         ),
@@ -1116,7 +1095,7 @@ Future<void> elegirProfesorYCurso(
           ],
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Los cursos pasados son solo de consulta (salvo cobrar en Pagos). '
           'El siguiente se puede preparar antes de septiembre.',
           style: TextStyle(fontSize: 12.5, color: C.suave),

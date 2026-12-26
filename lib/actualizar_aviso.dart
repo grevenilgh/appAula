@@ -2,9 +2,11 @@
 // una versión nueva, el puntito rojo en «Más» y la fila de Ajustes.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'actualizar.dart';
 import 'estilo.dart';
+import 'iconos.dart';
 import 'piezas.dart';
 
 String _megas(int bytes) =>
@@ -54,11 +56,11 @@ List<Widget> _estado(Updater u, {VoidCallback? cerrar}) => switch (u.step) {
           ? 'Bajando…'
           : 'Bajando… ${(u.progress! * 100).floor()} %',
       textAlign: TextAlign.center,
-      style: const TextStyle(color: C.suave),
+      style: TextStyle(color: C.suave),
     ),
   ],
   UpdateStep.installing => [
-    const Text(
+    Text(
       'Abriendo el instalador…',
       textAlign: TextAlign.center,
       style: TextStyle(color: C.suave),
@@ -66,7 +68,7 @@ List<Widget> _estado(Updater u, {VoidCallback? cerrar}) => switch (u.step) {
   ],
   UpdateStep.failed || UpdateStep.idle => [
     if (u.step == UpdateStep.failed)
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(bottom: 8),
         child: Text(
           'No se pudo bajar. ¿Hay conexión? Prueba otra vez.',
@@ -76,7 +78,7 @@ List<Widget> _estado(Updater u, {VoidCallback? cerrar}) => switch (u.step) {
       ),
     BotonGrande(texto: '⬇️ Actualizar ahora', onTap: u.install),
     if (cerrar != null)
-      BotonGrande(texto: 'Luego', color: Colors.white, onTap: cerrar),
+      BotonGrande(texto: 'Luego', color: C.carta, onTap: cerrar),
   ],
 };
 
@@ -90,7 +92,7 @@ class EstadoActualizacion extends StatelessWidget {
     builder: (context, _) {
       final u = actualizador;
       if (!Updater.supported) {
-        return const Text(
+        return Text(
           'Las actualizaciones automáticas son del móvil.',
           style: TextStyle(fontSize: 12.5, color: C.suave),
         );
@@ -120,7 +122,7 @@ class EstadoActualizacion extends StatelessWidget {
                   : u.checkFailed
                   ? 'No se pudo comprobar. ¿Hay conexión?'
                   : 'Tienes la última versión.',
-              style: const TextStyle(fontSize: 12.5, color: C.suave),
+              style: TextStyle(fontSize: 12.5, color: C.suave),
             ),
           ),
           BotonChico(texto: '🔄 Buscar', onTap: u.check),
@@ -199,13 +201,16 @@ class CartelVersion extends StatelessWidget {
   const CartelVersion({super.key});
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: C.amarillo,
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: barrasMovil(papel: true),
+    child: Material(
+    // En los sobrios, ocre: del azul de la barra no se distinguiría.
+    color: C.sobrio ? C.festivoFuerte : C.amarillo,
     child: InkWell(
       onTap: () => ofrecerActualizacion(context),
       child: Container(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: C.tinta, width: 2)),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: C.sobrio ? C.festivoFuerte : C.tinta, width: 2)),
         ),
         child: SafeArea(
           bottom: false,
@@ -213,15 +218,15 @@ class CartelVersion extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
             child: Row(
               children: [
-                const Text('✨', style: TextStyle(fontSize: 20)),
+                Icono('✨', tam: 20, color: C.texto),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Hay una versión nueva de la app',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
-                      color: C.tinta,
+                      color: C.sobrio ? C.texto : C.sobreAmarillo,
                     ),
                   ),
                 ),
@@ -231,15 +236,15 @@ class CartelVersion extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: C.carta,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: C.tinta, width: 1.5),
                   ),
-                  child: const Text(
+                  child: TextoIcono(
                     '⬇️ Actualizar',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      color: C.tinta,
+                      color: C.texto,
                     ),
                   ),
                 ),
@@ -249,5 +254,6 @@ class CartelVersion extends StatelessWidget {
         ),
       ),
     ),
+  ),
   );
 }

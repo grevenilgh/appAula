@@ -119,21 +119,8 @@ class _Editar extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white.withValues(alpha: .18),
-    borderRadius: BorderRadius.circular(10),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        child: Text(
-          '✏️ Editar',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      AccionCabecera(texto: '✏️ Editar', onTap: onTap);
 }
 
 String _euros(num n) =>
@@ -186,10 +173,10 @@ class _Contacto extends StatelessWidget {
                   children: [
                     Text(
                       hayTel ? '📞 ${alumno.telefono}' : 'Sin teléfono',
-                      style: const TextStyle(fontSize: 14, color: C.texto),
+                      style: TextStyle(fontSize: 14, color: C.texto),
                     ),
                     if (tarifa.isNotEmpty)
-                      Text(tarifa, style: const TextStyle(fontSize: 13, color: C.suave)),
+                      Text(tarifa, style: TextStyle(fontSize: 13, color: C.suave)),
                   ],
                 ),
               ),
@@ -250,7 +237,7 @@ class _Horario extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (filas.isEmpty) const Text('Sin profesores asignados.', style: TextStyle(color: C.suave)),
+            if (filas.isEmpty) Text('Sin profesores asignados.', style: TextStyle(color: C.suave)),
             for (final (p, h) in filas) ...[
               Text('🧑‍🏫 ${p.nombre}', style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
@@ -285,7 +272,7 @@ class _Horario extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Toca para cambiar el horario',
               style: TextStyle(fontSize: 12, color: C.suave),
             ),
@@ -309,16 +296,16 @@ class _Dia extends StatelessWidget {
       decoration: BoxDecoration(
         color: viene ? C.amarilloSuave : C.campo,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: viene ? C.amarillo : C.campo, width: 1.5),
+        border: Border.all(color: viene ? (C.sobrio ? C.amarilloSuave : C.amarillo) : C.campo, width: 1.5),
       ),
       child: Column(
         children: [
-          Text(d, style: const TextStyle(fontSize: 12, color: C.suave, fontWeight: FontWeight.w700)),
+          Text(d, style: TextStyle(fontSize: 12, color: C.suave, fontWeight: FontWeight.w700)),
           Text(
             viene ? horasTexto(horas).replaceAll(' ', '') : '–',
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
           ),
-          Text(viene ? entrada : ' ', style: const TextStyle(fontSize: 11.5, color: C.suave)),
+          Text(viene ? entrada : ' ', style: TextStyle(fontSize: 11.5, color: C.suave)),
         ],
       ),
     );
@@ -339,11 +326,11 @@ class _Asistencia extends StatelessWidget {
     // Horas extra: solo en mensualidad (por horas, cada hora vale igual).
     final conExtra = !(m?.modoPago == 'hora' || m?.modoPago == 'dia');
     if (r.isEmpty) {
-      return const Pegatina(
+      return Pegatina(
         child: Text('Aún no hay clases este curso.', style: TextStyle(color: C.suave)),
       );
     }
-    TextStyle cab = const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
+    TextStyle cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
     return Pegatina(
       indice: 2,
       child: Column(
@@ -376,14 +363,14 @@ class _Asistencia extends StatelessWidget {
                     child: Text(
                       '${e.value.asiste}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: C.si, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: C.si, fontWeight: FontWeight.w800),
                     ),
                   ),
                   Expanded(
                     flex: 2,
                     child: Center(
                       child: e.value.faltas == 0
-                          ? const Text('0', style: TextStyle(color: C.suave))
+                          ? Text('0', style: TextStyle(color: C.suave))
                           : Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
                               decoration: BoxDecoration(
@@ -392,7 +379,7 @@ class _Asistencia extends StatelessWidget {
                               ),
                               child: Text(
                                 '${e.value.faltas}',
-                                style: const TextStyle(color: C.no, fontWeight: FontWeight.w800),
+                                style: TextStyle(color: C.no, fontWeight: FontWeight.w800),
                               ),
                             ),
                     ),
@@ -433,7 +420,7 @@ class _Examenes extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (pendientes.isNotEmpty) ...[
-            const Text(
+            Text(
               'Apuntados, sin nota:',
               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: C.suave),
             ),
@@ -443,7 +430,7 @@ class _Examenes extends StatelessWidget {
           ],
           if (notas.length > 1) GraficaNotas(notas: notas),
           if (notas.isEmpty && pendientes.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text('Sin exámenes todavía.', style: TextStyle(color: C.suave)),
             ),
@@ -452,7 +439,7 @@ class _Examenes extends StatelessWidget {
               onTap: () => editarExamen(context, aula, e),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 7),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: C.renglon, width: 1.5)),
                 ),
                 child: Row(
@@ -464,7 +451,7 @@ class _Examenes extends StatelessWidget {
                           Text(e.asignatura, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                           Text(
                             [fechaCorta(e.fecha), if (e.comentario.isNotEmpty) e.comentario].join(' · '),
-                            style: const TextStyle(fontSize: 12.5, color: C.suave),
+                            style: TextStyle(fontSize: 12.5, color: C.suave),
                           ),
                         ],
                       ),
@@ -503,10 +490,10 @@ class _FilaPendiente extends StatelessWidget {
               Text(g.asignatura, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
               Text(
                 [fechaCorta(g.fecha), if (g.descripcion.isNotEmpty) g.descripcion].join(' · '),
-                style: const TextStyle(fontSize: 12.5, color: C.suave),
+                style: TextStyle(fontSize: 12.5, color: C.suave),
               ),
               if (pasado)
-                const Text(
+                Text(
                   'ya pasó: falta la nota',
                   style: TextStyle(fontSize: 12, color: C.no, fontWeight: FontWeight.w800),
                 ),
@@ -563,13 +550,13 @@ class _Sesiones extends StatelessWidget {
     return Pegatina(
       indice: 4,
       child: l.isEmpty
-          ? const Text('Sin clases todavía.', style: TextStyle(color: C.suave))
+          ? Text('Sin clases todavía.', style: TextStyle(color: C.suave))
           : Column(
               children: [
                 for (final s in l)
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: Border(bottom: BorderSide(color: C.renglon, width: 1.5)),
                     ),
                     child: Row(
@@ -632,7 +619,7 @@ class _Facturacion extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = aula.facturacionAlumno(idAlumno, curso);
     if (l.isEmpty) {
-      return const Pegatina(
+      return Pegatina(
         child: Text('Nada facturado este curso.', style: TextStyle(color: C.suave)),
       );
     }
@@ -652,10 +639,10 @@ class _Facturacion extends StatelessWidget {
                 const TextSpan(text: 'Facturado '),
                 TextSpan(text: euros(total), style: const TextStyle(fontWeight: FontWeight.w800)),
                 const TextSpan(text: ' · Pagado '),
-                TextSpan(text: euros(pagado), style: const TextStyle(fontWeight: FontWeight.w800, color: C.si)),
+                TextSpan(text: euros(pagado), style: TextStyle(fontWeight: FontWeight.w800, color: C.si)),
                 if (pendiente > 0) ...[
                   const TextSpan(text: ' · Debe '),
-                  TextSpan(text: euros(pendiente), style: const TextStyle(fontWeight: FontWeight.w800, color: C.no)),
+                  TextSpan(text: euros(pendiente), style: TextStyle(fontWeight: FontWeight.w800, color: C.no)),
                 ],
               ],
             ),
@@ -698,7 +685,7 @@ class _Facturacion extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          const Text('Toca un mes para ver el detalle. Se cobra desde Pagos.',
+          Text('Toca un mes para ver el detalle. Se cobra desde Pagos.',
               style: TextStyle(fontSize: 12, color: C.suave)),
         ],
       ),
@@ -723,21 +710,21 @@ class _NotasEval extends StatelessWidget {
       asigs.putIfAbsent(n.asignatura.trim().toLowerCase(), () => n.asignatura.trim());
     }
     final filas = asigs.values.toList()..sort(comparaNombres);
-    const cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
+    final cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
     return Pegatina(
       indice: 4,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (filas.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text('Sin notas del boletín este curso.', style: TextStyle(color: C.suave)),
             )
           else ...[
             Row(
               children: [
-                const Expanded(flex: 4, child: Text('Asignatura', style: cab)),
+                Expanded(flex: 4, child: Text('Asignatura', style: cab)),
                 for (final (_, nombre) in evaluaciones)
                   Expanded(flex: 2, child: Text(nombre, style: cab, textAlign: TextAlign.center)),
               ],
@@ -784,12 +771,12 @@ class _NotasEval extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 6),
-            const Text('Toca una casilla para poner, cambiar o borrar esa nota.', style: TextStyle(fontSize: 12, color: C.suave)),
+            Text('Toca una casilla para poner, cambiar o borrar esa nota.', style: TextStyle(fontSize: 12, color: C.suave)),
           ],
           const SizedBox(height: 10),
           BotonGrande(
             texto: '＋ Nota del boletín',
-            color: Colors.white,
+            color: C.carta,
             onTap: () => notaBoletin(context, aula, idAlumno: idAlumno, curso: curso, evaluacion: evaluacionDe(hoy)),
           ),
         ],

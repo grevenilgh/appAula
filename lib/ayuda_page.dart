@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'datos/ayuda.dart';
 import 'estilo.dart';
+import 'iconos.dart';
 import 'piezas.dart';
 
 class AyudaPage extends StatelessWidget {
@@ -34,7 +35,7 @@ class AyudaPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(4, 0, 4, 10),
                 child: Text(
                   'Toca cada apartado para abrirlo. Lo del dinero está en «Pagos y cómo se calcula la facturación».',
@@ -52,9 +53,9 @@ class AyudaPage extends StatelessWidget {
                       tilePadding: const EdgeInsets.symmetric(horizontal: 8),
                       childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                      title: Text(
+                      title: TextoIcono(
                         titulo,
-                        style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 18, color: C.azul),
+                        style: TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 18, color: C.azul),
                       ),
                       children: [
                         for (final l in lineas)
@@ -64,7 +65,7 @@ class AyudaPage extends StatelessWidget {
                                 ? Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Padding(
+                                      Padding(
                                         padding: EdgeInsets.only(top: 1, right: 6),
                                         child: Text('•', style: TextStyle(fontSize: 15, color: C.azul, fontWeight: FontWeight.w800)),
                                       ),

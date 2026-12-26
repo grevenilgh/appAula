@@ -63,7 +63,7 @@ class ExamenesPage extends StatelessWidget {
                           Expanded(
                             child: BotonGrande(
                               texto: '👥 Para varios',
-                              color: Colors.white,
+                              color: C.carta,
                               onTap: () => examenVarios(context, aula, fecha: h),
                             ),
                           ),
@@ -82,7 +82,7 @@ class ExamenesPage extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                             children: [
                               if (porDia.isEmpty)
-                                const Pegatina(
+                                Pegatina(
                                   child: Text('Nada pendiente 🎉', style: TextStyle(fontFamily: F.mano, fontSize: 18, color: C.suave)),
                                 ),
                               for (final (i, e) in porDia.entries.indexed)
@@ -93,16 +93,16 @@ class ExamenesPage extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                             children: [
                               if (pasados.isEmpty)
-                                const Pegatina(
+                                Pegatina(
                                   child: Text('Todos tienen nota 🎉', style: TextStyle(fontFamily: F.mano, fontSize: 18, color: C.suave)),
                                 )
                               else
                                 Pegatina(
-                                  fondo: const Color(0xFFFFF4F2),
+                                  fondo: C.sobrio ? null : const Color(0xFFFFF4F2),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'Ya pasados. Al poner la nota, el examen pasa a la ficha del alumno.',
                                         style: TextStyle(fontSize: 12.5, color: C.suave),
                                       ),
@@ -116,7 +116,7 @@ class ExamenesPage extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                             children: [
                               if (notas.isEmpty)
-                                const Pegatina(
+                                Pegatina(
                                   child: Text('Aún no hay notas', style: TextStyle(fontFamily: F.mano, fontSize: 18, color: C.suave)),
                                 )
                               else
@@ -146,7 +146,7 @@ class ExamenesPage extends StatelessWidget {
                                                       ),
                                                       Text(
                                                         [fechaCorta(e.fecha), if (e.comentario.isNotEmpty) e.comentario].join(' · '),
-                                                        style: const TextStyle(fontSize: 12, color: C.suave),
+                                                        style: TextStyle(fontSize: 12, color: C.suave),
                                                       ),
                                                     ],
                                                   ),
@@ -196,7 +196,7 @@ class _Dia extends StatelessWidget {
     final d = fechaDe(fecha);
     return Pegatina(
       indice: indice,
-      fondo: pronto ? const Color(0xFFFFFBEA) : Colors.white,
+      fondo: pronto ? (C.sobrio ? C.carta : const Color(0xFFFFFBEA)) : C.carta,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -204,16 +204,16 @@ class _Dia extends StatelessWidget {
             children: [
               Text(
                 '${nombreDia(d)} ${d.day} ${fechaCorta(fecha).split(' ').last}',
-                style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 18, color: C.azul),
+                style: TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 18, color: C.azul),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: pronto ? C.amarillo : C.campo,
+                  color: pronto ? (C.sobrio ? C.avisoFondo : C.amarillo) : C.campo,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(cuando, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: C.tinta)),
+                child: Text(cuando, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: pronto ? (C.sobrio ? C.avisoTexto : C.sobreAmarillo) : (C.sobrio ? C.suave : C.tinta))),
               ),
             ],
           ),
@@ -256,7 +256,7 @@ class _FilaAgenda extends StatelessWidget {
                       g.asignatura,
                       if (g.descripcion.isNotEmpty) g.descripcion,
                     ].join(' · '),
-                    style: const TextStyle(fontSize: 12.5, color: C.suave),
+                    style: TextStyle(fontSize: 12.5, color: C.suave),
                   ),
                 ],
               ),
@@ -278,7 +278,7 @@ class _FilaAgenda extends StatelessWidget {
         Text(
           '${nombreDia(fechaDe(g.fecha))} ${fechaCorta(g.fecha)}${g.descripcion.isEmpty ? '' : ' · ${g.descripcion}'}'
           '${g.grupo.isEmpty ? '' : '\n👥 Examen de grupo'}',
-          style: const TextStyle(color: C.suave),
+          style: TextStyle(color: C.suave),
         ),
         const SizedBox(height: 12),
         BotonGrande(
@@ -291,7 +291,7 @@ class _FilaAgenda extends StatelessWidget {
         const SizedBox(height: 10),
         BotonGrande(
           texto: '📅 Cambiar la fecha',
-          color: Colors.white,
+          color: C.carta,
           onTap: () {
             Navigator.pop(c);
             cambiarFecha(context, aula, id: g.id, idAlumno: g.idAlumno, grupo: g.grupo, fecha: g.fecha, titulo: g.asignatura);
@@ -300,7 +300,7 @@ class _FilaAgenda extends StatelessWidget {
         const SizedBox(height: 10),
         BotonGrande(
           texto: '✓ Hecho sin nota (una entrega…)',
-          color: Colors.white,
+          color: C.carta,
           onTap: () {
             aula.archivarAgenda(g.id);
             Navigator.pop(c);

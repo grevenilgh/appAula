@@ -116,7 +116,7 @@ class _FormAlumnoState extends State<_FormAlumno> {
             ),
           ],
         ),
-        const Text(
+        Text(
           'Forma de pago',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave),
         ),
@@ -157,7 +157,7 @@ class _FormAlumnoState extends State<_FormAlumno> {
           modo == 'mes'
               ? 'Paga lo mismo cada mes; las horas fuera de su horario se cobran aparte.'
               : 'Paga cada hora a la que asiste.',
-          style: const TextStyle(fontSize: 12.5, color: C.suave),
+          style: TextStyle(fontSize: 12.5, color: C.suave),
         ),
         const SizedBox(height: 10),
         Campo(etiqueta: 'Observaciones', controller: obs, lineas: 2),
@@ -178,7 +178,7 @@ class _FormAlumnoState extends State<_FormAlumno> {
           const SizedBox(height: 10),
           BotonGrande(
             texto: 'Quitarme este alumno',
-            color: Colors.white,
+            color: C.carta,
             onTap: () async {
               final otros = widget.aula
                   .profesoresDe(widget.idAlumno!, widget.curso)
@@ -274,7 +274,7 @@ class _FormHorarioState extends State<_FormHorario> {
                     decoration: InputDecoration(
                       isDense: true,
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: C.carta,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     ),
@@ -301,7 +301,7 @@ class _FormHorarioState extends State<_FormHorario> {
               ],
             ),
           ),
-        const Text(
+        Text(
           'La hora de entrada es opcional: sirve para ordenar la lista de Hoy.',
           style: TextStyle(fontSize: 12.5, color: C.suave),
         ),

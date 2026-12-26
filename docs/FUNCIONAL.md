@@ -8,12 +8,13 @@
 La app tiene **siete secciones** en la barra de abajo: Hoy, Mes, Horario, Alumnos, Exámenes, Pagos y Más.
 
 - **No hay botón de guardar** en el día a día: marcar, cobrar o poner una nota se guarda al momento.
-- Arriba, el **círculo amarillo** con tu inicial abre **Profesor y curso**: quién eres y qué curso estás viendo.
+- Arriba, el **círculo** con tu inicial abre **Profesor y curso**: quién eres y qué curso estás viendo.
 - Las flechas **‹ ›** de arriba cambian de día, de mes o de curso según la pantalla.
 - Se entra con la **cuenta de Google**; solo pueden los correos de **Ajustes → Usuarios con acceso**. Los datos están **en la nube** (Firebase): todos veis lo mismo al momento, y sin conexión se sigue trabajando y se manda al volver.
 - **Ajustes → Traer mis datos de la hoja de Google**: en la hoja, Archivo → Descargar → Microsoft Excel, y elige ese fichero. **Sustituye todo** lo que hay.
 - **Ajustes → Exportar a Excel**: una copia de todo, con las mismas pestañas que la hoja, para guardarla en Drive o mandarla por correo.
 - **Traer**, **exportar** y cambiar los **usuarios con acceso** solo lo hace el **administrador** (👑 en la lista). Los demás usan la app para todo lo demás. Quién es administrador se pone en la consola de Firebase.
+- **Ajustes → Tema**: **Cuaderno** (el de siempre), **Oficina** (sobrio, azul marino) o **Noche** (oscuro). Cambia al momento y cada móvil recuerda el suyo: no afecta a los demás.
 - **Versiones nuevas**: la app mira sola si hay una nueva al abrirla. Si la hay, avisa (y sale un puntito rojo en **Más**): **Actualizar ahora** la baja y Android pregunta si la instalas encima. Los datos no se tocan. La primera vez Android pide permiso para «instalar aplicaciones de esta fuente». También se busca a mano al final de **Ajustes**.
 
 ## 📋 Hoy: pasar lista
@@ -21,7 +22,7 @@ La app tiene **siete secciones** en la barra de abajo: Hoy, Mes, Horario, Alumno
 Salen los alumnos que **te tocan ese día** según su horario, ordenados por hora de entrada.
 
 - **✓ Asiste** o **✕** (falta). Pulsar otra vez lo que ya está marcado lo deja **sin marcar**.
-- Al marcar «Asiste» aparece **¿Qué ha trabajado?** y las **horas** (en amarillo; tócalas para cambiarlas). Lo escrito se guarda con **Guardar**.
+- Al marcar «Asiste» aparece **¿Qué ha trabajado?** y las **horas** (tócalas para cambiarlas). Lo escrito se guarda con **Guardar**.
 - **＋ Alumno no previsto**: para quien viene un día que no le toca (cuenta como hora extra si paga mensualidad).
 - **Exámenes**: si tiene alguno apuntado de hoy en adelante, sale una línea con el siguiente («📝 Matemáticas · en 4 días · +1 más»; si hoy ha tenido alguno, delante «💬 hoy: 1»; si solo tiene el de hoy, «💬 Hoy: Lengua») del color de cuándo es: **rojo** esta semana, **amarillo** la que viene, **verde** más adelante. Tócala para ver todos (solo para mirar; la nota se pone en Exámenes o en la ficha).
 - Aviso de **clase movida** («↪ Clase movida al…» / «↪ Recupera la clase del…»).
@@ -54,7 +55,7 @@ La lista enseña **tus alumnos del curso**: activos primero, los de baja al fina
 Es la **agenda**: lo que está apuntado y aún no tiene nota.
 
 - **＋ Apuntar** (eliges el alumno) o **👥 Para varios**: el mismo examen a varios a la vez, con buscador y filtro por curso.
-- Tres pestañas: **📅 Próximos**, por día (los de esta semana en amarillo); **✏️ Sin nota**, los que ya pasaron y les falta la nota (al ponerla pasan a la ficha del alumno); y **⭐ Notas**, las últimas puestas.
+- Tres pestañas: **📅 Próximos**, por día (los de esta semana, resaltados); **✏️ Sin nota**, los que ya pasaron y les falta la nota (al ponerla pasan a la ficha del alumno); y **⭐ Notas**, las últimas puestas.
 - Al tocar uno: poner nota, **cambiar la fecha** (si es de grupo, ofrece cambiársela también a sus compañeros), **hecho sin nota** (entregas) o quitarlo.
 - Un examen también se puede apuntar directamente **con nota** desde la ficha.
 
@@ -91,7 +92,7 @@ Dos textos por alumno y mes, listos para mandar: **📚 para los padres** (asist
 
 ## 🧑‍🏫 Profesores y cursos
 
-Toca el **círculo amarillo** de arriba.
+Toca el **círculo con tu inicial**, arriba.
 
 - **¿Quién eres?**: cada profesor ve **sus** alumnos, su horario y apunta **sus** clases. Un alumno puede ser de dos profesores (compartido).
 - **👥 Todos**: junta a todos los profesores. Hoy, Mes, Alumnos y Horario enseñan las clases de todos (con el nombre del profesor), **solo para consultar**. En **Pagos sí se cobra**: sale la facturación de toda la academia de golpe, en la lista del mes y en la tabla del curso.

@@ -10,6 +10,7 @@ import 'ajustes_page.dart';
 import 'ayuda_page.dart';
 import 'festivos_page.dart';
 import 'informes_page.dart';
+import 'iconos.dart';
 import 'piezas.dart';
 
 class MasPage extends StatelessWidget {
@@ -33,7 +34,7 @@ class MasPage extends StatelessWidget {
           () => _abrir(context, (v) => FestivosPage(aula: aula, hoy: hoy, onVolver: v))),
       ('❔', 'Ayuda', 'Qué hace cada pantalla y cómo se calcula lo que paga cada uno',
           () => _abrir(context, (v) => AyudaPage(onVolver: v))),
-      ('⚙️', 'Ajustes', 'Tu nombre, los datos y quién puede entrar',
+      ('⚙️', 'Ajustes', 'Tu nombre, el tema, los datos y quién entra',
           () => _abrir(context, (v) => AjustesPage(aula: aula, onVolver: v))),
     ];
     return Column(
@@ -58,8 +59,8 @@ class MasPage extends StatelessWidget {
                               width: 40,
                               child: Center(
                                 child: i == opciones.length - 1
-                                    ? PuntoRojo(child: Text(icono, style: const TextStyle(fontSize: 28)))
-                                    : Text(icono, style: const TextStyle(fontSize: 28)),
+                                    ? PuntoRojo(child: Icono(icono, tam: 28))
+                                    : Icono(icono, tam: 28),
                               ),
                             ),
                             const SizedBox(width: 14),
@@ -73,12 +74,12 @@ class MasPage extends StatelessWidget {
                                   ),
                                   Text(
                                     sub,
-                                    style: const TextStyle(fontSize: 12.5, color: C.suave),
+                                    style: TextStyle(fontSize: 12.5, color: C.suave),
                                   ),
                                 ],
                               ),
                             ),
-                            const Text('›', style: TextStyle(fontSize: 26, color: C.suave)),
+                            Text('›', style: TextStyle(fontSize: 26, color: C.suave)),
                           ],
                         ),
                       ),

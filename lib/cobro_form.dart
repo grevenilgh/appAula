@@ -36,9 +36,9 @@ String mesLargo(String mes) =>
 /// pendiente rojo claro (los que eligió el usuario en la app web).
 ({Color fondo, Color borde, Color texto}) coloresEstado(String estado) =>
     switch (estado) {
-      'pagado' => (fondo: const Color(0xFFE8F6EE), borde: const Color(0xFF9DD6B4), texto: C.si),
-      'parcial' => (fondo: const Color(0xFFEDF6D2), borde: C.no, texto: const Color(0xFF4E6B12)),
-      _ => (fondo: const Color(0xFFFDECEA), borde: const Color(0xFFF2B8B5), texto: C.no),
+      'pagado' => (fondo: C.sobrio ? C.siFondo : const Color(0xFFE8F6EE), borde: C.sobrio ? C.siBorde : const Color(0xFF9DD6B4), texto: C.si),
+      'parcial' => (fondo: C.parcialFondo, borde: C.no, texto: C.parcialTexto),
+      _ => (fondo: C.noFondo, borde: C.noBorde, texto: C.no),
     };
 
 /// El detalle de un mes: desglose, estado del cobro y días asistidos.
@@ -85,7 +85,7 @@ Future<void> detalleMes(
           if ((f.pago?.nota ?? '').isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('📝 ${f.pago!.nota}', style: const TextStyle(color: C.suave)),
+              child: Text('📝 ${f.pago!.nota}', style: TextStyle(color: C.suave)),
             ),
           if (variosProfes)
             Padding(
@@ -93,14 +93,14 @@ Future<void> detalleMes(
               child: Text(
                 '🤝 Por profesor: ${f.porProfesor.entries.map((e) => '${e.key} ${_h(e.value.horas)} h'
                     '${e.value.extra > 0 ? ' (${_h(e.value.extra)} extra)' : ''}').join(' · ')}',
-                style: const TextStyle(fontSize: 13, color: C.suave),
+                style: TextStyle(fontSize: 13, color: C.suave),
               ),
             ),
           const SizedBox(height: 10),
           if (f.detalle.isEmpty)
-            const Text('Ningún día asistido este mes.', style: TextStyle(color: C.suave))
+            Text('Ningún día asistido este mes.', style: TextStyle(color: C.suave))
           else ...[
-            const Row(
+            Row(
               children: [
                 Expanded(flex: 3, child: Text('Día', style: _cab)),
                 Expanded(flex: 2, child: Text('Horas', style: _cab)),
@@ -127,16 +127,16 @@ Future<void> detalleMes(
                       flex: 3,
                       child: Text(
                         '${_h(d.previstas)} h${d.recuperadas > 0 ? '\n+${_h(d.recuperadas)} recuperada' : ''}',
-                        style: const TextStyle(fontSize: 13, color: C.suave),
+                        style: TextStyle(fontSize: 13, color: C.suave),
                       ),
                     ),
                     Expanded(
                       flex: 3,
                       child: d.extra > 0
                           ? Text('+${_h(d.extra)} h extra',
-                              style: const TextStyle(fontWeight: FontWeight.w800, color: C.avisoTexto))
+                              style: TextStyle(fontWeight: FontWeight.w800, color: C.avisoTexto))
                           : d.movida
-                          ? const Text('clase movida', style: TextStyle(fontSize: 12.5, color: C.suave))
+                          ? Text('clase movida', style: TextStyle(fontSize: 12.5, color: C.suave))
                           : const SizedBox(),
                     ),
                   ],
@@ -148,7 +148,7 @@ Future<void> detalleMes(
             if (f.pagado)
               BotonGrande(
                 texto: '↩ Quitar el cobro',
-                color: Colors.white,
+                color: C.carta,
                 onTap: () async {
                   if (await confirmar(c, '¿Quitar el cobro de ${mesLargo(mes)}?', si: 'Quitar')) {
                     aula.quitarCobro(idAlumno, mes);
@@ -167,7 +167,7 @@ Future<void> detalleMes(
   ),
 );
 
-const _cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
+TextStyle get _cab => TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
 
 /// Formulario de cobro: importe (por defecto lo calculado), fecha y nota.
 Future<void> cobrar(
@@ -213,7 +213,7 @@ class _FormCobroState extends State<_FormCobro> {
       children: [
         Text(
           '${mesLargo(f.mes)} · ${desglose(f)} = ${euros(f.importeCalc)}',
-          style: const TextStyle(color: C.suave),
+          style: TextStyle(color: C.suave),
         ),
         const SizedBox(height: 10),
         Campo(
@@ -223,7 +223,7 @@ class _FormCobroState extends State<_FormCobro> {
         ),
         Row(
           children: [
-            const Text('Fecha del pago: ', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+            Text('Fecha del pago: ', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
             BotonChico(
               texto: '📅 ${fechaCorta(fecha)}',
               onTap: () async {

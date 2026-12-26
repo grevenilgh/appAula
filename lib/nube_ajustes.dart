@@ -70,11 +70,11 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               '· $a',
-              style: const TextStyle(fontSize: 12.5, color: C.suave),
+              style: TextStyle(fontSize: 12.5, color: C.suave),
             ),
           ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '⚠️ Esto SUSTITUYE todo lo que hay ahora en la app, también en el otro móvil.',
           style: TextStyle(color: C.no, fontWeight: FontWeight.w800),
         ),
@@ -84,7 +84,7 @@ Future<void> traerDeLaHoja(BuildContext context, Aula aula) async {
             Expanded(
               child: BotonGrande(
                 texto: 'Cancelar',
-                color: Colors.white,
+                color: C.carta,
                 onTap: () => Navigator.pop(c, false),
               ),
             ),
@@ -173,7 +173,7 @@ Future<void> usuariosConAcceso(BuildContext context) async {
                 'Las cuentas de Google que pueden usar la app con estos datos. Todas pueden ver y apuntar todo; '
                 'traer y exportar los datos y cambiar esta lista, solo el administrador (👑).'
                 '${puede ? '' : '\n\nPara añadir o quitar a alguien, pídeselo al administrador.'}',
-                style: const TextStyle(color: C.suave, fontSize: 13),
+                style: TextStyle(color: C.suave, fontSize: 13),
               ),
               const SizedBox(height: 10),
               for (final correo in lista)
@@ -194,7 +194,7 @@ Future<void> usuariosConAcceso(BuildContext context) async {
                         !admins.contains(correo))
                       IconButton(
                         tooltip: 'Quitar',
-                        icon: const Icon(Icons.close, color: C.no),
+                        icon: Icon(Icons.close, color: C.no),
                         onPressed: () async {
                           if (await confirmar(
                             c,

@@ -11,6 +11,7 @@ import 'datos/informes.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'examen_form.dart';
+import 'iconos.dart';
 import 'piezas.dart';
 import 'separadores.dart';
 
@@ -80,7 +81,7 @@ class _InformesPageState extends State<InformesPage> {
                             if (a != null)
                               Avatar(iniciales: a.iniciales, color: colorAlumno(aula, a.id), tam: 40)
                             else
-                              const Text('🧒', style: TextStyle(fontSize: 30)),
+                              const Icono('🧒', tam: 30),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -93,7 +94,7 @@ class _InformesPageState extends State<InformesPage> {
                                 ),
                               ),
                             ),
-                            Text(a == null ? '›' : 'cambiar ›', style: const TextStyle(color: C.suave, fontWeight: FontWeight.w700)),
+                            Text(a == null ? '›' : 'cambiar ›', style: TextStyle(color: C.suave, fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),
@@ -108,27 +109,27 @@ class _InformesPageState extends State<InformesPage> {
                           padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                           children: [
                     if (a == null)
-                      const Pegatina(
+                      Pegatina(
                         child: Text(
                           'Elige un alumno y un mes (con las flechas de arriba) y aquí sale el texto, listo para mandarlo.',
                           style: TextStyle(color: C.suave),
                         ),
                       )
                     else if (texto == null)
-                      const Pegatina(
+                      Pegatina(
                         child: Text('Este alumno no tiene clases ni pagos ese mes.', style: TextStyle(color: C.suave)),
                       )
                     else ...[
                       Pegatina(
                         indice: 1,
-                        child: SelectableText(texto, style: const TextStyle(fontSize: 14, height: 1.45, color: C.texto)),
+                        child: SelectableText(texto, style: TextStyle(fontSize: 14, height: 1.45, color: C.texto)),
                       ),
                       Row(
                         children: [
                           Expanded(
                             child: BotonGrande(
                               texto: '📋 Copiar',
-                              color: Colors.white,
+                              color: C.carta,
                               onTap: () async {
                                 await Clipboard.setData(ClipboardData(text: texto));
                                 if (context.mounted) aviso(context, '✔ Copiado');
@@ -157,7 +158,7 @@ class _InformesPageState extends State<InformesPage> {
                         a.telefono.trim().isEmpty
                             ? 'Sin teléfono en la ficha: WhatsApp te dejará elegir a quién mandarlo.'
                             : 'Se abre WhatsApp con el ${a.telefono} y el texto escrito; revisa y envía.',
-                        style: const TextStyle(fontSize: 12.5, color: C.suave),
+                        style: TextStyle(fontSize: 12.5, color: C.suave),
                       ),
                     ],
                           ],

@@ -12,6 +12,7 @@ import 'datos/aula.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'mes_page.dart' show colorEstado, textoEstado;
+import 'iconos.dart';
 import 'piezas.dart';
 
 /// Los días del mes [mes] (cualquier día de ese mes).
@@ -40,14 +41,14 @@ class AsistenciaMes extends StatelessWidget {
     final lista = [for (final id in previstas.keys) aula.alumno(id)!]
       ..sort((a, b) => comparaNombres(a.nombre, b.nombre));
     if (lista.isEmpty) {
-      return const Pegatina(
+      return Pegatina(
         child: Text(
           'Nadie tiene clase este mes.',
           style: TextStyle(color: C.suave),
         ),
       );
     }
-    const cab = TextStyle(
+    final cab = TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w800,
       color: C.suave,
@@ -56,7 +57,7 @@ class AsistenciaMes extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 12, 6, 8),
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
               Expanded(flex: 5, child: Text('Alumno', style: cab)),
               Expanded(
@@ -100,7 +101,7 @@ class AsistenciaMes extends StatelessWidget {
     final conExtra = !(m?.modoPago == 'hora' || m?.modoPago == 'dia');
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: C.renglon, width: 1)),
       ),
       child: Row(
@@ -123,14 +124,14 @@ class AsistenciaMes extends StatelessWidget {
             child: Text(
               '${r.asiste}',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: C.si, fontWeight: FontWeight.w800),
+              style: TextStyle(color: C.si, fontWeight: FontWeight.w800),
             ),
           ),
           Expanded(
             flex: 2,
             child: Center(
               child: r.faltas == 0
-                  ? const Text('0', style: TextStyle(color: C.suave))
+                  ? Text('0', style: TextStyle(color: C.suave))
                   : Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -142,7 +143,7 @@ class AsistenciaMes extends StatelessWidget {
                       ),
                       child: Text(
                         '${r.faltas}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: C.no,
                           fontWeight: FontWeight.w800,
                         ),
@@ -169,7 +170,7 @@ class AsistenciaMes extends StatelessWidget {
               tooltip: 'Su calendario',
               visualDensity: VisualDensity.compact,
               onPressed: () => verCalendarioAlumno(context, aula, a, mes, hoy),
-              icon: const Text('📅', style: TextStyle(fontSize: 19)),
+              icon: const Icono('📅', tam: 19),
             ),
           ),
         ],
@@ -229,8 +230,8 @@ Future<void> verCalendarioAlumno(
       height: 46,
       decoration: BoxDecoration(
         color: festivo
-            ? const Color(0xFFFFE8B8)
-            : (d.weekday > 5 ? C.campo : Colors.white),
+            ? C.festivo
+            : (d.weekday > 5 ? C.campo : C.carta),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: f == hoy ? C.azul : C.renglon,
@@ -277,7 +278,7 @@ Future<void> verCalendarioAlumno(
                 child: Center(
                   child: Text(
                     l,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: C.suave,
                       fontSize: 12.5,
@@ -321,7 +322,7 @@ Future<void> verCalendarioAlumno(
                     const SizedBox(width: 4),
                     Text(
                       '${textoEstado(e)} ${cuenta[e]}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         color: C.texto,
                         fontWeight: FontWeight.w700,
@@ -334,7 +335,7 @@ Future<void> verCalendarioAlumno(
         const SizedBox(height: 12),
         BotonGrande(
           texto: '✕ Cerrar',
-          color: Colors.white,
+          color: C.carta,
           onTap: () => Navigator.pop(c),
         ),
       ],

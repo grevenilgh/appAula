@@ -10,15 +10,6 @@ import 'estilo.dart';
 /// Solo para capturas (?pest=n en el navegador): la pestaña que sale abierta.
 int? pestanaDeCaptura;
 
-/// Los colores de las cartulinas, en orden.
-const coloresSeparador = [
-  Color(0xFF1F5FA8), // azul
-  Color(0xFF2E9E5B), // verde
-  Color(0xFFE8A400), // amarillo
-  Color(0xFFD9534F), // rojo
-  Color(0xFF7B55B8), // morado
-];
-
 class Pestana {
   const Pestana(this.icono, this.texto, {this.cuenta});
   final String icono, texto;
@@ -57,7 +48,7 @@ class _SeparadoresState extends State<Separadores> {
 
   int get actual => widget.actual ?? _propia;
 
-  Color _color(int i) => coloresSeparador[i % coloresSeparador.length];
+  Color _color(int i) => C.separadores[i % C.separadores.length];
 
   void _elegir(int i) {
     if (widget.onCambio != null) {
@@ -76,8 +67,56 @@ class _SeparadoresState extends State<Separadores> {
           child: Text('$n', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: texto)),
         );
 
+  /// En los temas sobrios: los nombres en fila, subrayado el elegido.
+  Widget _sobrias() => Container(
+    margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.tinta, width: 1.5))),
+    child: Row(
+      children: [
+        for (final (i, p) in widget.pestanas.indexed)
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _elegir(i),
+              child: Container(
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: i == actual ? C.azul : Colors.transparent, width: 3)),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      Text(
+                        p.texto,
+                        style: TextStyle(
+                          fontWeight: i == actual ? FontWeight.w800 : FontWeight.w700,
+                          fontSize: 14.5,
+                          color: i == actual ? C.azul : C.suave,
+                        ),
+                      ),
+                      _cuenta(p.cuenta, fondo: C.azulSuave, texto: C.azul),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (C.sobrio) {
+      return Column(
+        children: [
+          _sobrias(),
+          Expanded(child: KeyedSubtree(key: ValueKey(actual), child: widget.hoja(actual))),
+        ],
+      );
+    }
     final color = _color(actual);
     final n = widget.pestanas.length;
     return Column(
@@ -107,7 +146,7 @@ class _SeparadoresState extends State<Separadores> {
                           color: i == actual ? _color(i) : _color(i).withValues(alpha: .25),
                           borderRadius: BorderRadius.vertical(top: Radius.circular(i == actual ? 11 : 8)),
                           border: Border.all(color: C.tinta, width: i == actual ? 2 : 1.2),
-                          boxShadow: i == actual ? const [BoxShadow(color: C.sombra, offset: Offset(2, -1))] : null,
+                          boxShadow: i == actual ? [BoxShadow(color: C.sombra, offset: Offset(2, -1))] : null,
                         ),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -145,7 +184,7 @@ class _SeparadoresState extends State<Separadores> {
           height: 7,
           decoration: BoxDecoration(
             color: color,
-            border: const Border.symmetric(horizontal: BorderSide(color: C.tinta, width: 1.5)),
+            border: Border.symmetric(horizontal: BorderSide(color: C.tinta, width: 1.5)),
           ),
         ),
         Expanded(child: KeyedSubtree(key: ValueKey(actual), child: widget.hoja(actual))),

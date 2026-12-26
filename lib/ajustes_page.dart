@@ -12,7 +12,9 @@ import 'datos/firebase.dart';
 import 'estilo.dart';
 import 'datos/fichero.dart';
 import 'nube_ajustes.dart';
+import 'iconos.dart';
 import 'piezas.dart';
+import 'tema_page.dart';
 
 class AjustesPage extends StatelessWidget {
   const AjustesPage({super.key, required this.aula, this.onVolver});
@@ -61,7 +63,7 @@ class AjustesPage extends StatelessWidget {
           children: [
             Cabecera(
               titulo: 'Ajustes',
-              sub: 'tu nombre, los datos y quién entra',
+              sub: 'tu nombre, el tema y los datos',
               profesor: aula.profesor?.nombre ?? '',
               onVolver: onVolver,
             ),
@@ -78,6 +80,8 @@ class AjustesPage extends StatelessWidget {
                       onTap: () => _cambiarNombre(context),
                       indice: 0,
                     ),
+                    const TituloSeccion('Tema'),
+                    const SelectorTema(),
                     const TituloSeccion('Datos'),
                     if (nubeAula == null)
                       _Fila(
@@ -156,7 +160,7 @@ class AjustesPage extends StatelessWidget {
                           applicationName: 'Aula de estudio',
                           applicationVersion: v.data?.version,
                           applicationLegalese:
-                              'Letra: Nunito (SIL Open Font License).',
+                              'Letra: Nunito. Iconos: Noto Emoji (SIL Open Font License).',
                         ),
                       ),
                     ),
@@ -215,7 +219,7 @@ class _Fila extends StatelessWidget {
             SizedBox(
               width: 38,
               child: Center(
-                child: Text(icono, style: const TextStyle(fontSize: 24)),
+                child: Icono(icono),
               ),
             ),
             const SizedBox(width: 12),
@@ -234,13 +238,13 @@ class _Fila extends StatelessWidget {
                   ),
                   Text(
                     sub,
-                    style: const TextStyle(fontSize: 12.5, color: C.suave),
+                    style: TextStyle(fontSize: 12.5, color: C.suave),
                   ),
                 ],
               ),
             ),
             if (onTap != null)
-              const Text('›', style: TextStyle(fontSize: 24, color: C.suave)),
+              Text('›', style: TextStyle(fontSize: 24, color: C.suave)),
           ],
         ),
       ),

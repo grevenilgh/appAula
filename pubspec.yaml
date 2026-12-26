@@ -39,6 +39,7 @@ flutter:
   # licencia OFL: tool/bajar-letras.js las vuelve a bajar.
   assets:
     - assets/fonts/OFL-nunito.txt
+    - assets/fonts/OFL-notoemoji.txt
   fonts:
     - family: Nunito
       fonts:
@@ -48,6 +49,11 @@ flutter:
           weight: 700
         - asset: assets/fonts/Nunito-800.ttf
           weight: 800
+    # Los emojis de la app en un solo trazo (temas Oficina y Noche); solo los
+    # que se usan: tool/bajar-iconos.js.
+    - family: NotoEmoji
+      fonts:
+        - asset: assets/fonts/NotoEmoji.ttf
 
 # Icono: assets/icono/ sale de tool/icono_test.dart (la escuadra del logo).
 #   flutter test tool/icono_test.dart && dart run flutter_launcher_icons
