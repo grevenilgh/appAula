@@ -12,13 +12,25 @@ class SelectorTema extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // De dos en dos, para que las muestras se vean bien.
+    child: Column(
       children: [
-        for (final (i, t) in TemaApp.values.indexed) ...[
-          if (i > 0) const SizedBox(width: 10),
-          Expanded(child: _muestra(t)),
-        ],
+        for (var i = 0; i < TemaApp.values.length; i += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _muestra(TemaApp.values[i])),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: i + 1 < TemaApp.values.length
+                      ? _muestra(TemaApp.values[i + 1])
+                      : const SizedBox(),
+                ),
+              ],
+            ),
+          ),
       ],
     ),
   );
@@ -103,15 +115,15 @@ class _Mini extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: raya(26, p.texto, 4),
+              child: raya(56, p.texto, 4),
             ),
           ),
-          raya(18, boton, 9),
+          raya(30, boton, 10),
         ],
       ),
     );
     return Container(
-      height: 118,
+      height: 112,
       color: p.papel,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,12 +133,12 @@ class _Mini extends StatelessWidget {
             color: p.barra,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.centerLeft,
-            child: raya(34, p.barraTexto, 4),
+            child: raya(56, p.barraTexto, 4),
           ),
-          if (p.sobrio)
+          if (p.sobrio && !p.vivo)
             Padding(
               padding: const EdgeInsets.fromLTRB(7, 8, 7, 8),
-              child: raya(44, p.texto, 7),
+              child: raya(70, p.texto, 7),
             )
           else
             Container(
@@ -136,14 +148,14 @@ class _Mini extends StatelessWidget {
               padding: const EdgeInsets.only(left: 6),
               alignment: Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: p.azul,
+                gradient: LinearGradient(colors: [p.azulClaro, p.azulOscuro]),
                 borderRadius: BorderRadius.circular(5),
-                border: Border.all(color: p.tinta),
+                border: p.vivo ? null : Border.all(color: p.tinta),
               ),
-              child: raya(34, Colors.white, 6),
+              child: raya(60, Colors.white, 6),
             ),
-          tarjeta(p.si, p.sobrio ? p.avatar : p.alumnos[0]),
-          tarjeta(p.amarillo, p.sobrio ? p.avatar : p.alumnos[1]),
+          tarjeta(p.si, p.sobrio && !p.vivo ? p.avatar : p.alumnos[0]),
+          tarjeta(p.amarillo, p.sobrio && !p.vivo ? p.avatar : p.alumnos[1]),
         ],
       ),
     );

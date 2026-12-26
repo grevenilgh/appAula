@@ -117,8 +117,10 @@ class _ChipCuando extends StatelessWidget {
   }
 }
 
-/// En los temas sobrios la línea va sin fondo: un punto de color y el texto.
-BoxDecoration? _caja(Color fuerte, Color fondo) => C.sobrio
+/// En Oficina y Noche la línea va sin fondo: un punto de color y el texto.
+BoxDecoration? _caja(Color fuerte, Color fondo) => C.vivo
+    ? BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(9))
+    : C.sobrio
     ? null
     : BoxDecoration(
         color: fondo,
@@ -126,7 +128,7 @@ BoxDecoration? _caja(Color fuerte, Color fondo) => C.sobrio
         border: Border(left: BorderSide(color: fuerte, width: 4)),
       );
 
-EdgeInsets get _margenCaja => EdgeInsets.symmetric(horizontal: C.sobrio ? 0 : 9, vertical: C.sobrio ? 3 : 5);
+EdgeInsets get _margenCaja => EdgeInsets.symmetric(horizontal: C.plano ? 0 : 9, vertical: C.plano ? 3 : 5);
 
 InlineSpan _marca(String emoji, Color fuerte) => C.sobrio
     ? WidgetSpan(

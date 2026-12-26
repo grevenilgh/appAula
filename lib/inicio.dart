@@ -205,7 +205,9 @@ class _Barra extends StatelessWidget {
                           height: 30,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: i == actual && !C.sobrio
+                            color: i == actual && C.vivo
+                                ? C.azulSuave
+                                : i == actual && !C.sobrio
                                 ? const Color(0xFFDBE8F7)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),

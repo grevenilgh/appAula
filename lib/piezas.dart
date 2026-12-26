@@ -35,8 +35,16 @@ class Pegatina extends StatelessWidget {
         color: fondo ?? C.carta,
         borderRadius: BorderRadius.circular(C.radio),
         border: Border.all(color: C.tinta, width: C.sobrio ? 1 : 1.5),
-        boxShadow: C.sobrio
+        boxShadow: C.plano
             ? null
+            : C.vivo
+            ? [
+                BoxShadow(
+                  color: C.sombra,
+                  offset: const Offset(0, 2),
+                  blurRadius: 7,
+                ),
+              ]
             : [BoxShadow(color: C.sombra, offset: const Offset(2, 3))],
       ),
       child: child,
@@ -97,8 +105,8 @@ class Avatar extends StatelessWidget {
     height: tam,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      // En los temas sobrios, todos iguales: el color no dice nada.
-      color: C.sobrio ? C.avatar : color,
+      // En Oficina y Noche, todos iguales: el color no dice nada.
+      color: C.plano ? C.avatar : color,
       shape: BoxShape.circle,
       border: C.sobrio ? null : Border.all(color: Colors.white, width: 2.5),
       boxShadow: C.sobrio
@@ -114,7 +122,7 @@ class Avatar extends StatelessWidget {
     child: Text(
       iniciales,
       style: TextStyle(
-        color: C.sobrio ? C.avatarTexto : Colors.white,
+        color: C.plano ? C.avatarTexto : Colors.white,
         fontWeight: FontWeight.w800,
         fontSize: tam * .36,
       ),
@@ -399,7 +407,9 @@ class Cabecera extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: C.sobrio ? C.barraTexto : C.amarillo,
+              color: C.vivo
+                  ? C.azulOscuro
+                  : (C.sobrio ? C.barraTexto : C.amarillo),
               shape: BoxShape.circle,
               border: C.sobrio ? null : Border.all(color: C.tinta, width: 2),
             ),
@@ -429,7 +439,7 @@ class Cabecera extends StatelessWidget {
             child: Text(
               '‹ Volver',
               style: TextStyle(
-                color: C.sobrio ? C.azul : const Color(0xE6FFFFFF),
+                color: C.plano ? C.azul : const Color(0xE6FFFFFF),
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
               ),
@@ -454,14 +464,14 @@ class Cabecera extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         fontSize: C.sobrio ? 26 : 30,
                         height: 1.15,
-                        color: C.sobrio ? C.texto : Colors.white,
+                        color: C.plano ? C.texto : Colors.white,
                       ),
                     ),
                   Text(
                     sub,
                     style: TextStyle(
                       fontSize: 13.5,
-                      color: C.sobrio ? C.suave : const Color(0xE6FFFFFF),
+                      color: C.plano ? C.suave : const Color(0xE6FFFFFF),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -509,13 +519,18 @@ class Cabecera extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(16, arriba + 6, 16, 8),
               decoration: BoxDecoration(
                 color: C.barra,
-                border: C.sobrio
+                border: C.plano
                     ? null
-                    : Border(bottom: BorderSide(color: C.tinta, width: 2)),
+                    : Border(
+                        bottom: BorderSide(
+                          color: C.tinta,
+                          width: C.vivo ? 1 : 2,
+                        ),
+                      ),
               ),
               child: _barraApp(context),
             ),
-            if (C.sobrio)
+            if (C.plano)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: _pagina(),
@@ -523,19 +538,27 @@ class Cabecera extends StatelessWidget {
             else
               Container(
                 width: double.infinity,
-                margin: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                // En Lila, sitio debajo para la sombra.
+                margin: EdgeInsets.fromLTRB(10, 10, 10, C.vivo ? 9 : 0),
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   gradient: _degradado,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: C.tinta, width: 2),
+                  borderRadius: BorderRadius.circular(C.vivo ? 18 : 20),
+                  border: C.vivo ? null : Border.all(color: C.tinta, width: 2),
                   boxShadow: [
-                    BoxShadow(color: C.tinta, offset: const Offset(2, 3)),
+                    if (C.vivo)
+                      BoxShadow(
+                        color: C.azul.withValues(alpha: .25),
+                        offset: const Offset(0, 2),
+                        blurRadius: 7,
+                      )
+                    else
+                      BoxShadow(color: C.tinta, offset: const Offset(2, 3)),
                   ],
                 ),
                 child: Stack(
                   children: [
-                    _marcaDeAgua(top: -50),
+                    if (!C.vivo) _marcaDeAgua(top: -50),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                       child: _pagina(),
@@ -564,7 +587,7 @@ class AccionCabecera extends StatelessWidget {
       child: TextoIcono(
         texto,
         style: TextStyle(
-          color: C.sobrio ? C.texto : Colors.white,
+          color: C.plano ? C.texto : Colors.white,
           fontWeight: FontWeight.w800,
         ),
       ),
@@ -582,10 +605,10 @@ class _EnCabecera extends StatelessWidget {
   Widget build(BuildContext context) {
     final forma = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(C.sobrio ? C.radio : 10),
-      side: C.sobrio ? BorderSide(color: C.tinta) : BorderSide.none,
+      side: C.plano ? BorderSide(color: C.tinta) : BorderSide.none,
     );
     return Material(
-      color: C.sobrio ? C.carta : Colors.white.withValues(alpha: .18),
+      color: C.plano ? C.carta : Colors.white.withValues(alpha: .18),
       shape: forma,
       child: InkWell(onTap: onTap, customBorder: forma, child: child),
     );
@@ -607,7 +630,7 @@ class _Flecha extends StatelessWidget {
         child: Text(
           texto,
           style: TextStyle(
-            color: C.sobrio ? C.texto : Colors.white,
+            color: C.plano ? C.texto : Colors.white,
             fontSize: 22,
             fontWeight: FontWeight.w700,
             height: 1,

@@ -51,12 +51,15 @@ como pegatina. Todo sale de `lib/estilo.dart` y `lib/piezas.dart`: las pantallas
 colores a mano.
 **Temas (2026-12-26):** ese estilo es el tema **Cuaderno** (el de por defecto). El usuario pidió
 otros más profesionales y eligió **Oficina** (azul marino) y **Noche** (oscuro) entre cuatro
-(`docs/maquetas/temas.html`; descartados Grafito y Salvia). Se eligen en Ajustes → Tema y cada
+(`docs/maquetas/temas.html`; descartados Grafito y Salvia). Luego pidió uno rosa y lila «más
+profesional pero no tan plano, con diferentes colores»: **Lila** (`docs/maquetas/lila.html`;
+descartado Malva), que es `C.sobrio` en las formas y además `C.vivo` (cabecera en degradado,
+sombras, un color por alumno). `C.plano` = Oficina y Noche. Se eligen en Ajustes → Tema y cada
 móvil recuerda el suyo. `C.xxx` da el color del tema elegido: **no puede ir en `const`**, ni
 guardarse en un `static final`. `C.sobrio` = sin adornos (tarjetas rectas, pestañas
 subrayadas, avatares iguales). Colores por su papel: `C.carta` (tarjetas, no `Colors.white`),
 `C.sobre` (letra sobre un relleno), `C.sobreAmarillo` (letra del botón principal). Al cambiar
-algo, mirarlo en los tres (`?tema=oficina|noche`). El logo es una aproximación dibujada; falta el logo real del aula.
+algo, mirarlo en los cuatro (`?tema=lila|oficina|noche`). El logo es una aproximación dibujada; falta el logo real del aula.
 
 ## Plan acordado (por fases)
 
