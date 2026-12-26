@@ -62,7 +62,7 @@ class _PagosPageState extends State<PagosPage> {
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
                   children: [
                     if (aula.esTodos)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
                         child: Text(
                           '👥 Cobros de todos los profesores: aquí sí puedes cobrar.',
@@ -90,7 +90,7 @@ class _PagosPageState extends State<PagosPage> {
     return [
       _Totales(total: total, cobrado: cobrado, pendiente: pendiente, textoTotal: 'a cobrar'),
       if (l.isEmpty)
-        const Pegatina(
+        Pegatina(
           child: Text('Nadie a quien cobrar este mes.', style: TextStyle(color: C.suave)),
         ),
       for (final (i, f) in l.indexed)
@@ -130,11 +130,11 @@ class _PagosPageState extends State<PagosPage> {
         decoration: InputDecoration(
           isDense: true,
           filled: true,
-          fillColor: Colors.white,
+          fillColor: C.carta,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: C.tinta, width: 1.5),
+            borderSide: BorderSide(color: C.tinta, width: 1.5),
           ),
         ),
         items: [
@@ -145,7 +145,7 @@ class _PagosPageState extends State<PagosPage> {
       ),
       const SizedBox(height: 14),
       if (filas.isEmpty)
-        const Pegatina(
+        Pegatina(
           child: Text('Sin facturación en este curso.', style: TextStyle(color: C.suave)),
         )
       else
@@ -169,7 +169,7 @@ class _PagosPageState extends State<PagosPage> {
         ],
       ),
       const SizedBox(height: 6),
-      const Text('Toca una casilla para ver el detalle y cobrar.',
+      Text('Toca una casilla para ver el detalle y cobrar.',
           style: TextStyle(fontSize: 12.5, color: C.suave)),
     ];
   }
@@ -193,7 +193,7 @@ class _Totales extends StatelessWidget {
           euros(n),
           style: TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 21, color: c, height: 1.2),
         ),
-        Text(t, style: const TextStyle(fontSize: 12, color: C.suave)),
+        Text(t, style: TextStyle(fontSize: 12, color: C.suave)),
       ],
     );
     final parte = total <= 0 ? 0.0 : (cobrado / total).clamp(0, 1).toDouble();
@@ -273,15 +273,15 @@ class _FilaCobro extends StatelessWidget {
                         ),
                       ),
                       if (f.baja)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(left: 6),
                           child: Text('baja', style: TextStyle(fontSize: 11.5, color: C.suave, fontWeight: FontWeight.w800)),
                         ),
                     ],
                   ),
-                  Text(desglose(f), style: const TextStyle(fontSize: 12, color: C.suave)),
+                  Text(desglose(f), style: TextStyle(fontSize: 12, color: C.suave)),
                   if ((f.pago?.nota ?? '').isNotEmpty)
-                    Text('📝 ${f.pago!.nota}', style: const TextStyle(fontSize: 12, color: C.suave)),
+                    Text('📝 ${f.pago!.nota}', style: TextStyle(fontSize: 12, color: C.suave)),
                 ],
               ),
             ),
@@ -312,7 +312,7 @@ class _FilaCobro extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: BotonMarca(
                       texto: 'Cobrar',
-                      color: C.tinta,
+                      color: C.sobreAmarillo,
                       fondo: C.amarillo,
                       borde: C.tinta,
                       activo: false,
@@ -358,7 +358,7 @@ class _Tabla extends StatelessWidget {
     }
     num pendienteDe(List<FacturaMes> l) =>
         l.where((f) => !f.pagado).fold<num>(0, (t, f) => t + f.importeCalc);
-    const cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
+    final cab = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.suave);
 
     Widget celdaNombre(Widget child) =>
         SizedBox(height: _alto, child: Align(alignment: Alignment.centerLeft, child: child));
@@ -372,7 +372,7 @@ class _Tabla extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              celdaNombre(const Text('Alumno', style: cab)),
+              celdaNombre(Text('Alumno', style: cab)),
               for (final x in filas)
                 celdaNombre(
                   Text(
@@ -391,7 +391,7 @@ class _Tabla extends StatelessWidget {
                 ),
               SizedBox(
                 height: _alto + 6,
-                child: const Align(
+                child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text('cobrado\nde total', style: cab),
                 ),
@@ -414,7 +414,7 @@ class _Tabla extends StatelessWidget {
                         height: _alto,
                         child: Center(child: Text(_mesesCortos[int.parse(m.substring(5)) - 1], style: cab)),
                       ),
-                    const SizedBox(width: 74, height: _alto, child: Center(child: Text('Debe', style: cab))),
+                    SizedBox(width: 74, height: _alto, child: Center(child: Text('Debe', style: cab))),
                   ],
                 ),
                 for (final x in filas)
@@ -444,7 +444,7 @@ class _Tabla extends StatelessWidget {
                   ),
                 Container(
                   margin: const EdgeInsets.only(top: 6),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(top: BorderSide(color: C.tinta, width: 1.2)),
                   ),
                   child: Row(
@@ -457,7 +457,7 @@ class _Tabla extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(euros(cobMes[m]!), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
-                              Text(euros(totMes[m]!), style: const TextStyle(fontSize: 10.5, color: C.suave)),
+                              Text(euros(totMes[m]!), style: TextStyle(fontSize: 10.5, color: C.suave)),
                             ],
                           ),
                         ),
@@ -467,7 +467,7 @@ class _Tabla extends StatelessWidget {
                         child: Center(
                           child: Text(
                             euros(filas.fold<num>(0, (t, x) => t + pendienteDe(x.meses))),
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: C.no),
+                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: C.no),
                           ),
                         ),
                       ),
@@ -483,7 +483,7 @@ class _Tabla extends StatelessWidget {
   }
 
   Widget _celda(FacturaMes? f) {
-    if (f == null) return const Text('·', style: TextStyle(color: C.suave));
+    if (f == null) return Text('·', style: TextStyle(color: C.suave));
     final col = coloresEstado(f.estado);
     return GestureDetector(
       onTap: () => onCelda(f),

@@ -101,7 +101,7 @@ class _FormExamenState extends State<_FormExamen> {
       children: [
         Row(
           children: [
-            const Text('Fecha: ', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+            Text('Fecha: ', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
             BotonChico(
               texto: '📅 ${nombreDia(fechaDe(fecha))} ${fechaCorta(fecha)}',
               onTap: _elegirFecha,
@@ -109,7 +109,7 @@ class _FormExamenState extends State<_FormExamen> {
           ],
         ),
         const SizedBox(height: 12),
-        const Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+        Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -161,7 +161,7 @@ Future<void> ponerNota(BuildContext context, Aula aula, Agenda g) async {
       children: [
         Text(
           '${fechaCorta(g.fecha)}${g.descripcion.isEmpty ? '' : ' · ${g.descripcion}'}',
-          style: const TextStyle(color: C.suave),
+          style: TextStyle(color: C.suave),
         ),
         const SizedBox(height: 10),
         Campo(
@@ -205,7 +205,7 @@ Future<void> editarExamen(BuildContext context, Aula aula, Examen e) async {
         ),
         BotonGrande(
           texto: '📅 Cambiar la fecha (${fechaCorta(e.fecha)})',
-          color: Colors.white,
+          color: C.carta,
           onTap: () {
             Navigator.pop(ctx);
             cambiarFecha(context, aula, id: e.id, idAlumno: e.idAlumno, grupo: e.grupo, fecha: e.fecha, titulo: e.asignatura);
@@ -288,7 +288,7 @@ Future<void> cambiarFecha(
           Text(
             '$titulo pasa al ${fechaCorta(nueva)}. Este examen lo tienen también estos alumnos: '
             'desmarca a quien no se le cambie.',
-            style: const TextStyle(color: C.suave),
+            style: TextStyle(color: C.suave),
           ),
           for (final x in comp)
             CheckboxListTile(
@@ -396,7 +396,7 @@ class _FormVariosState extends State<_FormVarios> {
       children: [
         Row(
           children: [
-            const Text('Fecha: ', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
+            Text('Fecha: ', style: TextStyle(fontWeight: FontWeight.w800, color: C.suave)),
             BotonChico(
               texto: '📅 ${nombreDia(fechaDe(fecha))} ${fechaCorta(fecha)}',
               onTap: () async {
@@ -412,7 +412,7 @@ class _FormVariosState extends State<_FormVarios> {
           ],
         ),
         const SizedBox(height: 10),
-        const Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+        Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,
@@ -426,7 +426,7 @@ class _FormVariosState extends State<_FormVarios> {
         const SizedBox(height: 10),
         if (asignatura == '') Campo(etiqueta: 'Asignatura nueva', controller: nueva),
         Campo(etiqueta: 'Descripción (opcional)', controller: desc, pista: 'Tema 4, entrega de redacción…'),
-        const Text('Alumnos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+        Text('Alumnos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
         const SizedBox(height: 6),
         TextField(
           controller: buscar,
@@ -435,7 +435,7 @@ class _FormVariosState extends State<_FormVarios> {
             hintText: '🔍 Buscar por nombre',
             isDense: true,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: C.carta,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
@@ -474,7 +474,7 @@ class _FormVariosState extends State<_FormVarios> {
               : marcados.length == 1
               ? '1 alumno elegido'
               : '${marcados.length} alumnos elegidos',
-          style: const TextStyle(color: C.suave, fontWeight: FontWeight.w700),
+          style: TextStyle(color: C.suave, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         BotonGrande(texto: '💾 Guardar', onTap: _guardar),
@@ -539,7 +539,7 @@ class _FormBoletinState extends State<_FormBoletin> {
       shrinkWrap: true,
       children: [
         if (widget.asignatura == null) ...[
-          const Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+          Text('Asignatura', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -552,7 +552,7 @@ class _FormBoletinState extends State<_FormBoletin> {
           ),
           const SizedBox(height: 8),
           if (asignatura == '') Campo(etiqueta: 'Asignatura nueva', controller: nueva),
-          const Text('Evaluación', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
+          Text('Evaluación', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: C.suave)),
           const SizedBox(height: 6),
           Opciones<String>(
             valores: {for (final (k, n) in evaluaciones) k: n},

@@ -82,7 +82,7 @@ class _FestivosPageState extends State<FestivosPage> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(4, 0, 4, 10),
                       child: Text(
                         'Toca un día para marcarlo o quitarlo como festivo. Esos días no sale nadie previsto en Hoy ni en Mes.',
@@ -114,7 +114,7 @@ class _FestivosPageState extends State<FestivosPage> {
                     const TituloSeccion('Festivos de este curso'),
                     Pegatina(
                       child: delCurso.isEmpty
-                          ? const Text('Ninguno todavía.', style: TextStyle(color: C.suave))
+                          ? Text('Ninguno todavía.', style: TextStyle(color: C.suave))
                           : Column(
                               children: [
                                 for (final e in delCurso)
@@ -132,8 +132,8 @@ class _FestivosPageState extends State<FestivosPage> {
                                               style: const TextStyle(fontWeight: FontWeight.w800),
                                             ),
                                           ),
-                                          Expanded(child: Text(e.value, style: const TextStyle(color: C.suave))),
-                                          const Text('✕', style: TextStyle(color: C.suave)),
+                                          Expanded(child: Text(e.value, style: TextStyle(color: C.suave))),
+                                          Text('✕', style: TextStyle(color: C.suave)),
                                         ],
                                       ),
                                     ),
@@ -164,7 +164,7 @@ class _MiniMes extends StatelessWidget {
     final dias = DateTime(anio, mes + 1, 0).day;
     final celdas = <Widget>[
       for (final l in ['L', 'M', 'X', 'J', 'V', 'S', 'D'])
-        Center(child: Text(l, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: C.suave))),
+        Center(child: Text(l, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: C.suave))),
       for (var i = 1; i < primero.weekday; i++) const SizedBox(),
       for (var d = 1; d <= dias; d++)
         () {
@@ -177,7 +177,7 @@ class _MiniMes extends StatelessWidget {
               margin: const EdgeInsets.all(1),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: fest ? const Color(0xFFFFC94D) : (finde ? C.campo : Colors.transparent),
+                color: fest ? C.festivoFuerte : (finde ? C.campo : Colors.transparent),
                 borderRadius: BorderRadius.circular(5),
                 border: f == hoy ? Border.all(color: C.azul, width: 1.5) : null,
               ),
@@ -200,7 +200,7 @@ class _MiniMes extends StatelessWidget {
         children: [
           Text(
             '${nombreMes(mes)[0].toUpperCase()}${nombreMes(mes).substring(1)} $anio',
-            style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 15, color: C.azul),
+            style: TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 15, color: C.azul),
           ),
           const SizedBox(height: 4),
           GridView.count(

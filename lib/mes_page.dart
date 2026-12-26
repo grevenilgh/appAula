@@ -35,8 +35,8 @@ class MesPage extends StatefulWidget {
 Color colorEstado(String estado) => switch (estado) {
   'asiste' => C.si,
   'falta' => C.no,
-  'movida' => const Color(0xFF8E5CC2),
-  _ => const Color(0xFFAAB4C3),
+  'movida' => C.movida,
+  _ => C.previsto,
 };
 
 String textoEstado(String estado) => switch (estado) {
@@ -103,7 +103,7 @@ class _MesPageState extends State<MesPage> {
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
                           children: [
                             AsistenciaMes(aula: aula, mes: mes, hoy: hoy),
-                            const Text(
+                            Text(
                               'Clases: asiste + faltas + las previstas que quedan. '
                               'Toca 📅 para ver su calendario del mes.',
                               style: TextStyle(fontSize: 12.5, color: C.suave),
@@ -161,14 +161,14 @@ class _MesPageState extends State<MesPage> {
         Expanded(
           child: Text(
             !verFinde && hayFinde ? '⚠️ Hay actividad en fin de semana' : '',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               color: C.avisoTexto,
               fontWeight: FontWeight.w700,
             ),
           ),
         ),
-        const Text(
+        Text(
           'Fines de semana',
           style: TextStyle(
             fontSize: 13,
@@ -238,7 +238,7 @@ class _Calendario extends StatelessWidget {
                 child: Center(
                   child: Text(
                     c,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: C.suave,
                       fontSize: 13,
@@ -301,17 +301,17 @@ class _Celda extends StatelessWidget {
           color: elegido
               ? C.amarilloSuave
               : festivo
-              ? const Color(0xFFFFE8B8)
+              ? C.festivo
               : finde
               ? C.campo
-              : Colors.white,
+              : C.carta,
           borderRadius: BorderRadius.circular(9),
           border: Border.all(
-            color: elegido ? C.tinta : (esHoy ? C.azul : C.renglon),
+            color: elegido ? C.elegido : (esHoy ? C.azul : C.renglon),
             width: elegido || esHoy ? 2 : 1.2,
           ),
-          boxShadow: elegido
-              ? const [BoxShadow(color: C.sombra, offset: Offset(1.5, 2))]
+          boxShadow: elegido && !C.sobrio
+              ? [BoxShadow(color: C.sombra, offset: Offset(1.5, 2))]
               : null,
         ),
         child: Column(
@@ -347,14 +347,14 @@ class _Celda extends StatelessWidget {
                       color: colorEstado(g.estado),
                       shape: BoxShape.circle,
                       border: g.estado == 'movida'
-                          ? Border.all(color: Colors.white, width: 1)
+                          ? Border.all(color: C.carta, width: 1)
                           : null,
                     ),
                   ),
                 if (gente.length > maxPuntos)
                   Text(
                     '+${gente.length - maxPuntos}',
-                    style: const TextStyle(fontSize: 9.5, color: C.suave),
+                    style: TextStyle(fontSize: 9.5, color: C.suave),
                   ),
               ],
             ),
@@ -384,7 +384,7 @@ class _Leyenda extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           textoEstado(estado),
-          style: const TextStyle(fontSize: 12, color: C.suave),
+          style: TextStyle(fontSize: 12, color: C.suave),
         ),
       ],
     );
@@ -398,7 +398,7 @@ class _Leyenda extends StatelessWidget {
           punto('falta'),
           punto('previsto'),
           punto('movida'),
-          const Text(
+          Text(
             '📝 examen  🎉 festivo',
             style: TextStyle(fontSize: 12, color: C.suave),
           ),
@@ -455,7 +455,7 @@ class _PanelDia extends StatelessWidget {
         const SizedBox(height: 12),
         if (festivo != null)
           Pegatina(
-            fondo: const Color(0xFFFFF1D6),
+            fondo: C.sobrio ? C.festivo : const Color(0xFFFFF1D6),
             child: Text(
               '🎉 Festivo${festivo.isEmpty ? '' : ': $festivo'}',
               style: const TextStyle(
@@ -471,7 +471,7 @@ class _PanelDia extends StatelessWidget {
               f.compareTo(hoy) < 0
                   ? 'Nada apuntado este día.'
                   : 'Nadie previsto este día.',
-              style: const TextStyle(color: C.suave),
+              style: TextStyle(color: C.suave),
             ),
           ),
         if (gente.isNotEmpty)
@@ -519,7 +519,7 @@ class _PanelDia extends StatelessWidget {
                                     ].join(' · '),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       color: C.suave,
                                     ),
@@ -546,7 +546,7 @@ class _PanelDia extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const Text(
+                          Text(
                             '  ›',
                             style: TextStyle(color: C.suave, fontSize: 20),
                           ),
@@ -605,7 +605,7 @@ class _PanelDia extends StatelessWidget {
       children: [
         BotonGrande(
           texto: '📝 Apuntar examen este día',
-          color: Colors.white,
+          color: C.carta,
           onTap: () {
             Navigator.pop(c);
             apuntarExamen(context, aula, idAlumno: g.alumno.id, fecha: f);
@@ -614,7 +614,7 @@ class _PanelDia extends StatelessWidget {
         const SizedBox(height: 10),
         BotonGrande(
           texto: '↪ Mover esta clase a otro día',
-          color: Colors.white,
+          color: C.carta,
           onTap: () {
             Navigator.pop(c);
             moverClase(context, aula, idAlumno: g.alumno.id, fecha: f);
@@ -623,7 +623,7 @@ class _PanelDia extends StatelessWidget {
         const SizedBox(height: 10),
         BotonGrande(
           texto: '📋 Abrir este día en Hoy',
-          color: Colors.white,
+          color: C.carta,
           onTap: () {
             Navigator.pop(c);
             onAbrirDia(dia);
@@ -749,7 +749,7 @@ class _FilaExamen extends StatelessWidget {
                 if (sub.isNotEmpty)
                   Text(
                     sub,
-                    style: const TextStyle(fontSize: 12, color: C.suave),
+                    style: TextStyle(fontSize: 12, color: C.suave),
                   ),
               ],
             ),
@@ -772,7 +772,7 @@ class _FilaExamen extends StatelessWidget {
               ),
             )
           else
-            const Text('✎', style: TextStyle(fontSize: 18, color: C.suave)),
+            Text('✎', style: TextStyle(fontSize: 18, color: C.suave)),
         ],
       ),
     ),

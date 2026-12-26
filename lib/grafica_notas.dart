@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'datos/modelo.dart';
 import 'estilo.dart';
 import 'piezas.dart';
-import 'separadores.dart' show coloresSeparador;
 
 /// Las notas de cada asignatura, por fecha; las asignaturas, por su primer examen.
 Map<String, List<Examen>> _porAsignatura(List<Examen> notas) {
@@ -23,7 +22,10 @@ Map<String, List<Examen>> _porAsignatura(List<Examen> notas) {
   return r;
 }
 
-Color _colorAsig(int i) => coloresSeparador[i % coloresSeparador.length];
+/// En los sobrios, los tonos apagados de los alumnos.
+List<Color> get _colores => C.sobrio ? C.alumnos : C.separadores;
+
+Color _colorAsig(int i) => _colores[i % _colores.length];
 
 class GraficaNotas extends StatelessWidget {
   const GraficaNotas({super.key, required this.notas});
@@ -44,7 +46,7 @@ class GraficaNotas extends StatelessWidget {
     final cambio = l.length > 1 ? ultima - l[l.length - 2].nota : null;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.renglon, width: 1.5))),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.renglon, width: 1.5))),
       child: Row(
         children: [
           SizedBox(
@@ -53,7 +55,7 @@ class GraficaNotas extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(nombre, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                Text('${l.length} ${l.length == 1 ? 'examen' : 'exámenes'}', style: const TextStyle(fontSize: 11.5, color: C.suave)),
+                Text('${l.length} ${l.length == 1 ? 'examen' : 'exámenes'}', style: TextStyle(fontSize: 11.5, color: C.suave)),
               ],
             ),
           ),
@@ -119,13 +121,13 @@ class _Lienzo extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset(0, yv(10)),
           Offset(0, yv(0)),
-          [C.si.withValues(alpha: .30), C.amarillo.withValues(alpha: .30), C.no.withValues(alpha: .30)],
+          [C.si.withValues(alpha: .30), (C.sobrio ? C.ambar : C.amarillo).withValues(alpha: .30), C.no.withValues(alpha: .30)],
           [0, .5, 1],
         ),
     );
     if (lo < 5 && 5 < hi) {
       final raya = Paint()
-        ..color = C.tinta.withValues(alpha: .4)
+        ..color = (C.sobrio ? C.suave : C.tinta).withValues(alpha: .4)
         ..strokeWidth = 1.2;
       for (var x = 0.0; x < size.width; x += 7) {
         canvas.drawLine(Offset(x, yv(5)), Offset(min(x + 4, size.width), yv(5)), raya);
@@ -149,7 +151,7 @@ class _Lienzo extends CustomPainter {
       );
     }
     for (final (i, p) in puntos.indexed) {
-      canvas.drawCircle(p, 3.6, Paint()..color = Colors.white);
+      canvas.drawCircle(p, 3.6, Paint()..color = C.carta);
       canvas.drawCircle(
         p,
         3.6,

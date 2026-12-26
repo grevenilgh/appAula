@@ -51,23 +51,12 @@ class HorarioPage extends StatelessWidget {
               onVolver: onVolver,
               accion: vacio
                   ? null
-                  : Material(
-                      color: Colors.white.withValues(alpha: .18),
-                      borderRadius: BorderRadius.circular(10),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => imprimirHorario(aula, curso),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                          child: Text('🖨 Imprimir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-                        ),
-                      ),
-                    ),
+                  : AccionCabecera(texto: '🖨 Imprimir', onTap: () => imprimirHorario(aula, curso)),
             ),
             Expanded(
               child: Papel(
                 child: vacio
-                    ? const Padding(
+                    ? Padding(
                         padding: EdgeInsets.all(12),
                         child: Pegatina(
                           child: Text(
@@ -78,7 +67,7 @@ class HorarioPage extends StatelessWidget {
                       )
                     : Column(
                         children: [
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.fromLTRB(14, 8, 14, 0),
                             child: Text(
                               'Con dos dedos (o dos toques) amplía y muévete. Toca un nombre para abrir su ficha.',
@@ -306,8 +295,8 @@ class _Parrilla extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 34),
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 1),
       decoration: BoxDecoration(
-        color: d == letraHoy ? C.amarilloSuave : (ocupado ? Colors.white : C.papel),
-        border: const Border(
+        color: d == letraHoy ? C.amarilloSuave : (ocupado ? C.carta : C.papel),
+        border: Border(
           left: BorderSide(color: C.renglon, width: 1),
           bottom: BorderSide(color: C.renglon, width: 1),
         ),
@@ -331,7 +320,7 @@ class _Parrilla extends StatelessWidget {
               ),
               child: Text(
                 '${_nombresDia[d]}${d == letraHoy ? ' •' : ''}',
-                style: const TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 15.5),
+                style: TextStyle(fontFamily: F.mano, fontWeight: FontWeight.w700, fontSize: 15.5, color: d == letraHoy && C.sobrio ? C.sobreAmarillo : null),
               ),
             ),
         ],
@@ -369,7 +358,7 @@ class _Parrilla extends StatelessWidget {
                             alignment: Alignment.centerRight,
                             child: Text(
                               '${presentes.length}',
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: C.suave),
+                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: C.suave),
                             ),
                           ),
                         for (final e in presentes) chip(e.alumno, sigue: !(e.ini >= t && e.ini < t + 30), prof: e.profesor),
@@ -385,7 +374,7 @@ class _Parrilla extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: _anchoHora,
                 child: Padding(
                   padding: EdgeInsets.only(top: 5),

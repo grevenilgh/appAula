@@ -35,7 +35,7 @@ int semanasHasta(String fecha, String desde) {
 /// adelante, verde. (fuerte, fondo).
 (Color, Color) colorCercania(String fecha, String desde) => switch (semanasHasta(fecha, desde)) {
   <= 0 => (C.no, C.noFondo),
-  1 => (const Color(0xFFB27800), C.avisoFondo),
+  1 => (C.ambar, C.avisoFondo),
   _ => (C.si, C.siFondo),
 };
 
@@ -58,7 +58,7 @@ Future<void> verProximos(BuildContext context, Aula aula, Alumno a, String desde
         for (final g in l)
           Container(
             padding: const EdgeInsets.symmetric(vertical: 9),
-            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.renglon, width: 1.5))),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.renglon, width: 1.5))),
             child: Row(
               children: [
                 _ChipCuando(fecha: g.fecha, desde: desde),
@@ -74,7 +74,7 @@ Future<void> verProximos(BuildContext context, Aula aula, Alumno a, String desde
                           if (g.descripcion.isNotEmpty) g.descripcion,
                           if (g.grupo.isNotEmpty) '👥 en grupo',
                         ].join(' · '),
-                        style: const TextStyle(fontSize: 12.5, color: C.suave),
+                        style: TextStyle(fontSize: 12.5, color: C.suave),
                       ),
                     ],
                   ),
@@ -83,7 +83,7 @@ Future<void> verProximos(BuildContext context, Aula aula, Alumno a, String desde
             ),
           ),
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'Para poner nota o cambiar algo, ve a Exámenes o a su ficha.',
           style: TextStyle(fontSize: 12, color: C.suave),
         ),
@@ -111,13 +111,34 @@ class _ChipCuando extends StatelessWidget {
       ),
       child: Text(
         dias == 0 ? 'HOY' : cuandoTexto(dias),
-        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: dias == 0 ? Colors.white : fuerte),
+        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: dias == 0 ? C.sobre : fuerte),
       ),
     );
   }
 }
 
-const _azulSuave = Color(0xFFE3EDF9);
+/// En los temas sobrios la línea va sin fondo: un punto de color y el texto.
+BoxDecoration? _caja(Color fuerte, Color fondo) => C.sobrio
+    ? null
+    : BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(10),
+        border: Border(left: BorderSide(color: fuerte, width: 4)),
+      );
+
+EdgeInsets get _margenCaja => EdgeInsets.symmetric(horizontal: C.sobrio ? 0 : 9, vertical: C.sobrio ? 3 : 5);
+
+InlineSpan _marca(String emoji, Color fuerte) => C.sobrio
+    ? WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Container(
+          width: 9,
+          height: 9,
+          margin: const EdgeInsets.only(right: 7),
+          decoration: BoxDecoration(color: fuerte, shape: BoxShape.circle),
+        ),
+      )
+    : TextSpan(text: emoji);
 
 /// La pastilla bajo el nombre: el siguiente examen (después de hoy) con su
 /// asignatura y cuándo, «+N más» si hay más y, si hoy ha tenido alguno, el
@@ -163,32 +184,29 @@ class _LineaHoy extends StatelessWidget {
     final uno = deHoy.length == 1 ? deHoy.first : null;
     return Container(
       margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: _azulSuave,
-        borderRadius: BorderRadius.circular(10),
-        border: const Border(left: BorderSide(color: C.azul, width: 4)),
-      ),
+      padding: _margenCaja,
+      decoration: _caja(C.azul, C.azulSuave),
       child: Row(
         children: [
           Expanded(
             child: Text.rich(
               TextSpan(
                 children: [
-                  const TextSpan(text: '💬 Hoy: ', style: TextStyle(fontWeight: FontWeight.w900, color: C.azul)),
+                  if (C.sobrio) _marca('', C.azul),
+                  TextSpan(text: C.sobrio ? 'Hoy: ' : '💬 Hoy: ', style: TextStyle(fontWeight: FontWeight.w900, color: C.azul)),
                   if (uno != null) ...[
                     TextSpan(text: uno.asignatura, style: const TextStyle(fontWeight: FontWeight.w800)),
-                    if (uno.descripcion.isNotEmpty) TextSpan(text: ' · ${uno.descripcion}', style: const TextStyle(color: C.suave)),
+                    if (uno.descripcion.isNotEmpty) TextSpan(text: ' · ${uno.descripcion}', style: TextStyle(color: C.suave)),
                   ] else
                     TextSpan(text: '${deHoy.length} exámenes', style: const TextStyle(fontWeight: FontWeight.w800)),
                 ],
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: C.texto),
+              style: TextStyle(fontSize: 13, color: C.texto),
             ),
           ),
-          const Text('›', style: TextStyle(fontSize: 18, color: C.azul, fontWeight: FontWeight.w800)),
+          Text('›', style: TextStyle(fontSize: 18, color: C.azul, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -210,12 +228,8 @@ class _Siguiente extends StatelessWidget {
     final (fuerte, fondo) = colorCercania(g.fecha, desde);
     return Container(
       margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: fondo,
-        borderRadius: BorderRadius.circular(10),
-        border: Border(left: BorderSide(color: fuerte, width: 4)),
-      ),
+      padding: _margenCaja,
+      decoration: _caja(fuerte, fondo),
       child: Row(
         children: [
           Expanded(
@@ -229,29 +243,29 @@ class _Siguiente extends StatelessWidget {
                         margin: const EdgeInsets.only(right: 7),
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(
-                          color: _azulSuave,
+                          color: C.azulSuave,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: C.azul, width: 1.2),
                         ),
                         child: Text(
-                          '💬 hoy: $hoy',
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: C.azul),
+                          C.sobrio ? 'hoy: $hoy' : '💬 hoy: $hoy',
+                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: C.azul),
                         ),
                       ),
                     ),
-                  const TextSpan(text: '📝 '),
+                  _marca('📝 ', fuerte),
                   TextSpan(text: g.asignatura, style: const TextStyle(fontWeight: FontWeight.w800)),
                   TextSpan(text: ' · ${cuandoTexto(dias)}', style: TextStyle(fontWeight: FontWeight.w900, color: fuerte)),
                   if (lista.length > 1)
-                    TextSpan(text: '  +${lista.length - 1} más', style: const TextStyle(color: C.suave, fontWeight: FontWeight.w700)),
+                    TextSpan(text: '  +${lista.length - 1} más', style: TextStyle(color: C.suave, fontWeight: FontWeight.w700)),
                 ],
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: C.texto),
+              style: TextStyle(fontSize: 13, color: C.texto),
             ),
           ),
-          Text('›', style: TextStyle(fontSize: 18, color: fuerte, fontWeight: FontWeight.w800)),
+          Text('›', style: TextStyle(fontSize: 18, color: C.sobrio ? C.suave : fuerte, fontWeight: FontWeight.w800)),
         ],
       ),
     );

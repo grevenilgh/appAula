@@ -14,6 +14,7 @@ import 'estilo.dart';
 import 'ficha_page.dart';
 import 'inicio.dart';
 import 'piezas.dart';
+import 'preferencias.dart';
 import 'separadores.dart';
 
 Future<void> main() async {
@@ -22,7 +23,10 @@ Future<void> main() async {
 
   // Las licencias de las letras (OFL), para «Acerca de → Licencias».
   LicenseRegistry.addLicense(() async* {
-    for (final (fuente, fichero) in [('Nunito', 'nunito')]) {
+    for (final (fuente, fichero) in [
+      ('Nunito', 'nunito'),
+      ('Noto Emoji', 'notoemoji'),
+    ]) {
       yield LicenseEntryWithLineBreaks([
         fuente,
       ], await rootBundle.loadString('assets/fonts/OFL-$fichero.txt'));
@@ -36,8 +40,9 @@ Future<void> main() async {
     DateTime.tryParse(q['hoy'] ?? '') ?? DateTime.now(),
   );
 
-  // Para comparar diseños en el navegador: ?cab=0..2 (ver Cabecera).
-  estiloCabecera = int.tryParse(q['cab'] ?? '') ?? estiloCabecera;
+  // El tema de este móvil; en el navegador, ?tema=oficina|noche.
+  await cargarTema();
+  if (kIsWeb) temaElegido.value = TemaApp.de(q['tema']);
   // ?pest=n: la pestaña que sale abierta (Separadores).
   pestanaDeCaptura = int.tryParse(q['pest'] ?? '');
   final aula = Aula(idProfesor: '')..hoy = hoy;
@@ -88,30 +93,57 @@ Future<void> main() async {
 /// Para avisar desde fuera de las pantallas (p. ej. «solo consulta»).
 final mensajes = GlobalKey<ScaffoldMessengerState>();
 
-class AppAula extends StatelessWidget {
+class AppAula extends StatefulWidget {
   const AppAula({super.key, required this.aula, required this.inicio});
   final Aula aula;
   final Widget inicio;
 
   @override
+  State<AppAula> createState() => _AppAulaState();
+}
+
+class _AppAulaState extends State<AppAula> {
+  @override
+  void initState() {
+    super.initState();
+    temaElegido.addListener(_cambioDeTema);
+  }
+
+  @override
+  void dispose() {
+    temaElegido.removeListener(_cambioDeTema);
+    super.dispose();
+  }
+
+  /// Repinta TODO, también lo que Flutter daría por igual (los `const`), sin
+  /// perder dónde se estaba: los colores salen de C, no del contexto.
+  void _cambioDeTema() {
+    void todo(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(todo);
+    }
+
+    todo(context as Element);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Iconos claros sobre la cabecera azul; la barra de gestos de abajo,
-      // del color de la barra de secciones.
-      value: SystemUiOverlayStyle.light.copyWith(
-        systemNavigationBarColor: const Color(0xFFFFFDF7),
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
+      // La hora arriba y la barra de gestos de abajo, según el tema.
+      value: barrasMovil(),
       child: MaterialApp(
         title: 'Aula de estudio',
         debugShowCheckedModeBanner: false,
         theme: temaApp(),
+        // Al momento: si no, las letras tardarían más que los colores.
+        themeAnimationDuration: Duration.zero,
         locale: const Locale('es'),
         supportedLocales: const [Locale('es')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         scaffoldMessengerKey: mensajes,
-        builder: (context, child) => AulaScope(aula: aula, child: child!),
-        home: inicio,
+        builder: (context, child) =>
+            AulaScope(aula: widget.aula, child: child!),
+        home: widget.inicio,
       ),
     );
   }

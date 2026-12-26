@@ -3,13 +3,10 @@
 // lista de correos con acceso, se dice claramente y se ofrece cambiar de cuenta.
 
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'datos/aula.dart';
 import 'datos/firebase.dart';
@@ -17,6 +14,7 @@ import 'datos/nube.dart';
 import 'estilo.dart';
 import 'inicio.dart';
 import 'piezas.dart';
+import 'preferencias.dart';
 
 /// La sincronización en marcha (Ajustes la usa para importar y para salir).
 Nube? nubeAula;
@@ -79,7 +77,7 @@ class _ArranqueState extends State<Arranque> {
     if (!mounted || nubeAula != nube) return;
     vigilarAdministrador();
     // Quién eres: lo último elegido en este móvil, si sigue existiendo.
-    final id = await _leerPreferencia();
+    final id = await leerPreferencia('idProfesor');
     final a = widget.aula..hoy = widget.hoy;
     final vale = id == Aula.todos || a.profesores.any((p) => p.id == id);
     a.idProfesor = vale ? id! : '';
@@ -87,36 +85,16 @@ class _ArranqueState extends State<Arranque> {
     setState(() => _fase = vale ? _Fase.listo : _Fase.elegir);
   }
 
-  // ───── Preferencias de este móvil (quién eres) ─────
-
-  static Future<File> get _fichero async => File(
-    '${(await getApplicationDocumentsDirectory()).path}/preferencias.json',
-  );
-
-  Future<String?> _leerPreferencia() async {
-    try {
-      final f = await _fichero;
-      if (!f.existsSync()) return null;
-      return (jsonDecode(await f.readAsString()) as Map)['idProfesor']
-          as String?;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  String? _guardado;
-  Future<void> _guardarPreferencias() async {
+  void _guardarPreferencias() {
     final id = widget.aula.idProfesor;
-    if (id == _guardado || id.isEmpty) return;
-    _guardado = id;
-    await (await _fichero).writeAsString(jsonEncode({'idProfesor': id}));
+    if (id.isNotEmpty) guardarPreferencia('idProfesor', id);
   }
 
   @override
   Widget build(BuildContext context) => switch (_fase) {
     _Fase.listo => Inicio(aula: widget.aula, hoy: widget.hoy),
     _Fase.entrar => const _Entrar(),
-    _Fase.cargando => const _Pantalla(
+    _Fase.cargando => _Pantalla(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -166,7 +144,7 @@ class _Pantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     // Sin cabecera azul: iconos oscuros arriba para que se vean sobre el papel.
-    value: SystemUiOverlayStyle.dark,
+    value: barrasMovil(papel: true),
     child: Scaffold(
       body: Papel(
         child: SafeArea(
@@ -176,9 +154,9 @@ class _Pantalla extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Logo(tam: 84, color: C.azul),
+                  Logo(tam: 84, color: C.azul),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Aula de estudio',
                     style: TextStyle(
                       fontFamily: F.mano,
@@ -223,7 +201,7 @@ class _Mensaje extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(texto, style: const TextStyle(color: C.suave)),
+        Text(texto, style: TextStyle(color: C.suave)),
         const SizedBox(height: 16),
         BotonGrande(texto: boton, onTap: alPulsar),
       ],
@@ -261,7 +239,7 @@ class _EntrarState extends State<_Entrar> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Entra con tu cuenta de Google. Solo pueden entrar los correos de la lista del aula.',
             style: TextStyle(color: C.suave),
           ),
@@ -274,7 +252,7 @@ class _EntrarState extends State<_Entrar> {
             const SizedBox(height: 12),
             Text(
               _error!,
-              style: const TextStyle(color: C.no, fontWeight: FontWeight.w700),
+              style: TextStyle(color: C.no, fontWeight: FontWeight.w700),
             ),
           ],
         ],
@@ -302,7 +280,7 @@ class _Elegir extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Verás tus alumnos y apuntarás tus clases. Se puede cambiar cuando quieras en el círculo amarillo de arriba.',
           style: TextStyle(color: C.suave),
         ),
@@ -310,7 +288,7 @@ class _Elegir extends StatelessWidget {
         for (final p in aula.profesores) ...[
           BotonGrande(
             texto: p.nombre,
-            color: Colors.white,
+            color: C.carta,
             onTap: () => alElegir(p.id),
           ),
           const SizedBox(height: 10),
@@ -318,11 +296,11 @@ class _Elegir extends StatelessWidget {
         if (aula.profesores.length > 1)
           BotonGrande(
             texto: '👥 Todos (solo consultar y cobrar)',
-            color: Colors.white,
+            color: C.carta,
             onTap: () => alElegir(Aula.todos),
           ),
         if (aula.profesores.isEmpty)
-          const Text(
+          Text(
             'Aún no hay datos. Entra en Más → Ajustes → «Traer mis datos de la hoja de Google».',
             style: TextStyle(color: C.suave),
           ),
